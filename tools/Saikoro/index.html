@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>關盒子_Saikoro</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=Roboto+Slab:wght@700&display=swap');
+
+        :root {
+            --bg-color: #a0785a; /* 較深的木質棕色 */
+            --primary-color: #654321; /* 深棕色 */
+            --secondary-color: #b8860b; /* 黃銅色 */
+            --text-color: #f5f5dc; /* 米白色 */
+            --border-color: #704214; /* 更深的邊框 */
+            --box-bg: #d2b48c; /* 淺棕色，木紋感 */
+            --box-inactive-bg: #8b4513; /* 深棕色，表示關閉 */
+            --box-selected-bg: #ffd700; /* 金色，表示選中 */
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 900px;
+            background-color: #f0e68c; /* 淺黃色羊皮紙感 */
+            border: 3px solid var(--border-color);
+            border-radius: 20px;
+            padding: 25px 35px;
+            box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+
+        h1 {
+            font-family: 'Roboto Slab', serif;
+            color: var(--primary-color);
+            margin-top: 0;
+            text-shadow: 2px 2px 2px rgba(0, 0, 0, 0.2);
+        }
+
+        .rules {
+            background-color: #f8f0e3; /* 更淺的羊皮紙感 */
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            padding: 18px;
+            margin-bottom: 30px;
+            text-align: left;
+            color: var(--primary-color);
+            box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        .rules h2 {
+            margin-top: 0;
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--primary-color);
+            padding-bottom: 8px;
+        }
+        .rules ol {
+            padding-left: 30px;
+            line-height: 1.7;
+        }
+
+        #box-container {
+            display: grid;
+            grid-template-columns: repeat(9, 1fr);
+            gap: 12px;
+            margin: 30px 0;
+        }
+
+        .number-box {
+            aspect-ratio: 1 / 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.2rem;
+            font-weight: bold;
+            border-radius: 8px;
+            border: 3px solid var(--border-color);
+            color: var(--primary-color);
+            transition: all 0.2s ease-in-out;
+            box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
+            text-shadow: 1px 1px 1px rgba(255, 255, 255, 0.5);
+        }
+        .number-box.active {
+            background-color: var(--box-bg);
+            cursor: pointer;
+        }
+        .number-box.active:hover {
+            transform: translateY(-5px);
+            box-shadow: 3px 3px 8px rgba(0,0,0,0.3);
+        }
+        .number-box.selected {
+            background-color: var(--box-selected-bg);
+            border-color: var(--secondary-color);
+            color: var(--primary-color);
+            transform: scale(1.08);
+            box-shadow: 3px 3px 8px rgba(0,0,0,0.4);
+            text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.5);
+        }
+        .number-box.inactive {
+            background-color: var(--box-inactive-bg);
+            color: var(--text-color);
+            border-color: var(--border-color);
+            text-decoration: line-through;
+            font-style: italic;
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 40px;
+            margin: 30px 0;
+        }
+
+        .dice-display {
+            display: flex;
+            gap: 25px;
+            font-size: 5rem;
+            color: var(--secondary-color);
+            text-shadow: 2px 2px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        .sum-display {
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            text-shadow: 1px 1px 1px rgba(255, 255, 255, 0.3);
+        }
+
+        #game-status {
+            font-size: 1.7rem;
+            font-weight: bold;
+            color: var(--secondary-color);
+            min-height: 35px;
+            text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.3);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .controls button {
+            padding: 18px 35px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text-color);
+            box-shadow: 3px 3px 8px rgba(0, 0, 0, 0.3);
+            text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.3);
+        }
+        #roll-btn { background-color: var(--primary-color); }
+        #confirm-btn { background-color: var(--secondary-color); }
+        #reset-btn { background-color: #c63637; /* 深紅色 */ }
+        .controls button:hover {
+            transform: translateY(-3px);
+            filter: brightness(1.1);
+        }
+        .controls button:disabled {
+            background-color: #776e65; /* 灰棕色 */
+            cursor: not-allowed;
+            transform: none;
+            filter: none;
+        }
+
+        @media (max-width: 768px) {
+            .game-container { padding: 15px; }
+            .number-box { font-size: 1.7rem; }
+            .dice-display { font-size: 3.5rem; }
+            .sum-display { font-size: 2rem; }
+            .controls button { padding: 12px 25px; font-size: 1rem; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <h1>🍻 關盒子_Saikoro</h1>
+
+        <div class="rules">
+            <h2>遊戲規則</h2>
+            <ol>
+                <li><strong>遊戲目標：</strong>想辦法利用骰子總和，將 1 到 9 的所有數字方塊都「關閉」(劃掉)。</li>
+                <li><strong>開始：</strong>每位同學在心中記住 1 到 9 的數字。</li>
+                <li><strong>擲骰：</strong>老師點擊 <strong><span style="color: var(--secondary-color);">擲骰子</span></strong> 按鈕。</li>
+                <li><strong>湊數：</strong>學生需要用自己尚未「關閉」的數字，湊出骰子的「總和」。(例如：總和是 8，可以選 `8`，或 `1+7`，或 `3+5` 等組合)</li>
+                <li><strong>關閉數字：</strong>老師根據學生的選擇，點擊螢幕上對應的數字方塊，再按下 <strong><span style="color: var(--secondary-color);">確認關閉</span></strong>。</li>
+                <li><strong>繼續遊戲：</strong>重複擲骰與關閉數字的步驟。如果剩餘數字無法湊出總和，遊戲就結束了。</li>
+            </ol>
+        </div>
+
+        <p id="game-status">請按下「擲骰子」開始遊戲！</p>
+
+        <div class="game-info">
+            <div class="dice-display">
+                <span id="die1">⚀</span>
+                <span>+</span>
+                <span id="die2">⚀</span>
+            </div>
+            <div class="sum-display">
+                <span>=</span>
+                <span id="dice-sum">?</span>
+            </div>
+        </div>
+
+        <div id="box-container"></div>
+
+        <div class="controls">
+            <button id="roll-btn">擲骰子</button>
+            <button id="confirm-btn">確認關閉</button>
+            <button id="reset-btn">重新開始</button>
+        </div>
+    </div>
+
+    <script>
+        // --- DOM Elements ---
+        const boxContainer = document.getElementById('box-container');
+        const rollBtn = document.getElementById('roll-btn');
+        const confirmBtn = document.getElementById('confirm-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const die1El = document.getElementById('die1');
+        const die2El = document.getElementById('die2');
+        const diceSumEl = document.getElementById('dice-sum');
+        const gameStatusEl = document.getElementById('game-status');
+
+        // --- Game State ---
+        let boxNumbers;
+        let selectedNumbers;
+        let targetSum;
+        let gameState; // 'ROLLING', 'SELECTING', 'GAME_OVER'
+
+        const diceUnicode = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+
+        /**
+         * Initializes or resets the game
+         */
+        function init() {
+            boxNumbers = Array(9).fill(null).map((_, i) => ({ value: i + 1, active: true, selected: false }));
+            selectedNumbers = [];
+            targetSum = 0;
+            gameState = 'ROLLING';
+            diceSumEl.textContent = '?';
+            render();
+            updateStatus('請按下「擲骰子」開始遊戲！');
+        }
+
+        /**
+         * Renders the entire game board based on the current state
+         */
+        function render() {
+            // Render number boxes
+            boxContainer.innerHTML = '';
+            boxNumbers.forEach(num => {
+                const boxEl = document.createElement('div');
+                boxEl.className = 'number-box';
+                boxEl.textContent = num.value;
+                if (!num.active) {
+                    boxEl.classList.add('inactive');
+                } else {
+                    boxEl.classList.add('active');
+                    if (num.selected) {
+                        boxEl.classList.add('selected');
+                    }
+                    boxEl.addEventListener('click', () => handleNumberClick(num.value));
+                }
+                boxContainer.appendChild(boxEl);
+            });
+
+            // Update button states
+            rollBtn.disabled = gameState !== 'ROLLING';
+            confirmBtn.disabled = gameState !== 'SELECTING' || selectedNumbers.length === 0;
+        }
+
+        /**
+         * Handles clicks on the number boxes
+         */
+        function handleNumberClick(value) {
+            if (gameState !== 'SELECTING') return;
+
+            const num = boxNumbers.find(n => n.value === value);
+            if (num && num.active) {
+                num.selected = !num.selected;
+
+                // Update selectedNumbers array
+                if (num.selected) {
+                    selectedNumbers.push(num.value);
+                } else {
+                    selectedNumbers = selectedNumbers.filter(n => n !== value);
+                }
+                render();
+            }
+        }
+
+        /**
+         * Handles the dice roll with animation
+         */
+        function handleRoll() {
+            if (gameState !== 'ROLLING') return;
+
+            // --- NEW: Dice Animation Logic ---
+            // 1. Disable buttons and set status
+            rollBtn.disabled = true;
+            confirmBtn.disabled = true;
+            updateStatus('滾動中...');
+            diceSumEl.textContent = '?';
+
+            // 2. Start animation interval
+            const animationDuration = 1000; // 1 second
+            const animationInterval = 80; // flicker every 80ms
+
+            const animation = setInterval(() => {
+                die1El.textContent = diceUnicode[Math.floor(Math.random() * 6)];
+                die2El.textContent = diceUnicode[Math.floor(Math.random() * 6)];
+            }, animationInterval);
+
+            // 3. Stop animation and run game logic after 1 second
+            setTimeout(() => {
+                clearInterval(animation);
+
+                // --- Original Game Logic (now runs after animation) ---
+                const d1 = Math.floor(Math.random() * 6) + 1;
+                const d2 = Math.floor(Math.random() * 6) + 1;
+                targetSum = d1 + d2;
+
+                die1El.textContent = diceUnicode[d1 - 1];
+                die2El.textContent = diceUnicode[d2 - 1];
+                diceSumEl.textContent = targetSum;
+
+                const activeNumbers = boxNumbers.filter(n => n.active).map(n => n.value);
+                if (!canMakeSum(activeNumbers, targetSum)) {
+                    gameState = 'GAME_OVER';
+                    const remainingSum = activeNumbers.reduce((sum, val) => sum + val, 0);
+                    updateStatus(`遊戲結束！無法湊出 ${targetSum}。剩餘分數：${remainingSum}`);
+                } else {
+                    gameState = 'SELECTING';
+                    updateStatus(`請選擇數字，湊出總和 ${targetSum}`);
+                }
+                render(); // Re-render to update button states
+
+            }, animationDuration);
+        }
+
+        /**
+         * Handles confirming the selection of numbers
+         */
+        function handleConfirm() {
+            if (gameState !== 'SELECTING') return;
+
+            const currentSum = selectedNumbers.reduce((sum, val) => sum + val, 0);
+
+            if (currentSum === targetSum) {
+                // Correct selection
+                boxNumbers.forEach(num => {
+                    if (selectedNumbers.includes(num.value)) {
+                        num.active = false;
+                        num.selected = false;
+                    }
+                });
+                selectedNumbers = [];
+                gameState = 'ROLLING';
+
+                const allClosed = boxNumbers.every(n => !n.active);
+                if (allClosed) {
+                    gameState = 'GAME_OVER';
+                    updateStatus('恭喜！所有盒子都關上了！');
+                } else {
+                    updateStatus('選擇正確！請繼續擲骰子。');
+                }
+
+            } else {
+                // Incorrect selection
+                updateStatus(`選擇錯誤！總和為 ${currentSum}，不是 ${targetSum}。請重新選擇。`);
+                boxNumbers.forEach(num => num.selected = false);
+                selectedNumbers = [];
+            }
+            render();
+        }
+
+        /**
+         * Updates the status message
+         */
+        function updateStatus(message) {
+            gameStatusEl.textContent = message;
+        }
+
+        /**
+         * Checks if a target sum can be made from a set of numbers (subset sum problem)
+         */
+        function canMakeSum(numbers, target) {
+            const dp = new Array(target + 1).fill(false);
+            dp[0] = true;
+            for (const num of numbers) {
+                for (let i = target; i >= num; i--) {
+                    if (dp[i - num]) {
+                        dp[i] = true;
+                    }
+                }
+            }
+            return dp[target];
+        }
+
+        // --- Event Listeners ---
+        rollBtn.addEventListener('click', handleRoll);
+        confirmBtn.addEventListener('click', handleConfirm);
+        resetBtn.addEventListener('click', init);
+
+        // --- Initial Load ---
+        init();
+
+    </script>
+</body>
+</html>

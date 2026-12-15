@@ -1,0 +1,17 @@
+<!DOCTYPE html><html lang="zh-TW"><head><meta charset="UTF-8"><title>閱讀紀錄查詢（本機版）</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{font-family:"Noto Sans TC",system-ui,sans-serif;background:#f8f9fa;padding:20px;margin:0}.container{background:#fff;padding:30px;border-radius:15px;box-shadow:0 4px 12px #0002;max-width:900px;margin:auto}h2{text-align:center;color:#2c3e50}.filters{display:flex;gap:12px;flex-wrap:wrap}select,button{padding:12px;font-size:16px;border-radius:8px;border:2px solid #cbd5e1}select{flex:1;min-width:180px}button{background:#357abd;color:#fff;border-color:#357abd;cursor:pointer;font-weight:700}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:20px}.card{background:#f1f5f9;border:2px solid #cbd5e1;border-radius:8px;padding:14px 6px;text-align:center}.done{background:#fef9c3;border-color:#eab308}.seat{color:#64748b;font-size:14px}.page{font-size:20px;font-weight:700}.note{color:#64748b}</style></head><body>
+<div class="container"><h2>📊 班級閱讀紀錄查詢（本機版）</h2><p class="note">只顯示這台裝置瀏覽器裡的紀錄，不連接外部後端。</p>
+<div class="filters"><select id="classNum"></select><select id="book"></select><button id="csv">匯出 CSV</button><a href="index.html" style="align-self:center">回登記頁</a></div>
+<div class="grid" id="grid"></div></div>
+<script>
+const KEY='readingRecordsLocalV1';const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}};const $=id=>document.getElementById(id);
+function fill(id,vals,label){$(id).innerHTML='<option value="">'+label+'</option>'+vals.map(v=>'<option>'+String(v).replace(/</g,'&lt;')+'</option>').join('')}
+function init(){const r=load();fill('classNum',[...new Set(r.map(x=>x.classNum))],'1. 請選擇班級…');fill('book',[...new Set(r.map(x=>x.book))],'2. 請選擇書籍…');render()}
+function render(){const c=$('classNum').value,b=$('book').value,g=$('grid');g.innerHTML='';if(!c||!b){g.textContent='請完整選擇班級與書籍';return}
+const latest={};load().filter(r=>r.classNum===c&&r.book===b).forEach(r=>latest[r.studentNum]=r);
+const nums=Object.keys(latest).map(Number);if(!nums.length){g.textContent='目前該班級尚無資料';return}
+for(let i=1;i<=Math.max(...nums);i++){const r=latest[i],d=document.createElement('div');d.className='card'+(r&&r.totalPages&&Number(r.pages)>=Number(r.totalPages)?' done':'');d.innerHTML='<div class="seat">'+i+'號</div><div class="page">'+(r?r.pages:'-')+'</div>'+(r&&r.totalPages&&Number(r.pages)>=Number(r.totalPages)?'<div>✔️ 完讀</div>':'');g.appendChild(d)}}
+$('classNum').onchange=render;$('book').onchange=render;
+$('csv').onclick=()=>{const rows=[['日期','班級','座號','姓名','書籍','總頁數','目前頁數'],...load().map(r=>[r.date,r.classNum,r.studentNum,r.studentName,r.book,r.totalPages,r.pages])];const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='reading-records.csv';a.click();URL.revokeObjectURL(a.href)};
+init();
+</script></body></html>

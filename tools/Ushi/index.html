@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ushi</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=Patrick+Hand&display=swap');
+
+        :root {
+            --chalkboard-bg: #2d3436;
+            --chalk-text-color: #dfe6e9;
+            --chalk-yellow: #fdcb6e;
+            --chalk-red: #fab1a0;
+            --chalk-green: #55efc4;
+            --border-color: #636e72;
+        }
+
+        body {
+            font-family: 'Patrick Hand', 'Noto Sans TC', cursive;
+            background-color: #636e72;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 500px;
+            background-color: var(--chalkboard-bg);
+            border: 15px solid #8a6e4b; /* Wood frame */
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            color: var(--chalk-text-color);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: var(--chalk-yellow);
+            margin-top: 0;
+            margin-bottom: 20px;
+            border-bottom: 2px dashed var(--border-color);
+            padding-bottom: 15px;
+        }
+
+        #game-status {
+            font-size: 1.5rem;
+            min-height: 30px;
+            margin-bottom: 20px;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        #guess-input {
+            flex-grow: 1;
+            padding: 15px;
+            font-size: 2rem;
+            font-family: inherit;
+            text-align: center;
+            background-color: transparent;
+            border: 2px solid var(--border-color);
+            color: white;
+            border-radius: 5px;
+            letter-spacing: 0.2em;
+        }
+        #guess-input::placeholder {
+            color: #636e72;
+        }
+
+        .controls button, .input-area button {
+            padding: 15px 25px;
+            font-size: 1.2rem;
+            font-family: inherit;
+            border: 2px solid var(--border-color);
+            border-radius: 5px;
+            cursor: pointer;
+            background-color: transparent;
+            color: var(--chalk-text-color);
+            transition: all 0.2s;
+        }
+        .input-area button {
+            background-color: var(--chalk-green);
+            color: var(--chalkboard-bg);
+            border-color: var(--chalk-green);
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        #reset-btn { color: var(--chalk-yellow); border-color: var(--chalk-yellow); }
+        #reveal-btn { color: var(--chalk-red); border-color: var(--chalk-red); }
+
+        button:hover {
+            background-color: var(--border-color);
+        }
+        .input-area button:hover { background-color: #00b894; }
+
+        .history-container {
+            margin-top: 25px;
+            background-color: rgba(0,0,0,0.1);
+            border-radius: 5px;
+            padding: 15px;
+            min-height: 200px;
+            max-height: 30vh;
+            overflow-y: auto;
+        }
+        
+        #history-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            font-size: 1.8rem;
+            text-align: left;
+        }
+        #history-list li {
+            padding: 8px 5px;
+            border-bottom: 1px dashed var(--border-color);
+            display: flex;
+            justify-content: space-between;
+        }
+        #history-list li:last-child {
+            border-bottom: none;
+        }
+        .history-guess {
+            letter-spacing: 0.1em;
+        }
+        .history-result {
+            font-weight: bold;
+            color: var(--chalk-yellow);
+        }
+
+        @media (max-width: 480px) {
+            h1 { font-size: 2.2rem; }
+            .game-container { padding: 15px; border-width: 10px; }
+            #guess-input { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <h1>🐮 猜數字 (幾A幾B)_Ushi</h1>
+        
+        <p id="game-status">猜一個不重複的4位數字</p>
+
+        <div class="input-area">
+            <input type="tel" id="guess-input" maxlength="4" placeholder="----">
+            <button id="guess-btn">猜！</button>
+        </div>
+        
+        <div class="history-container">
+            <ul id="history-list">
+                </ul>
+        </div>
+        
+        <div class="controls">
+            <button id="reset-btn">新遊戲</button>
+            <button id="reveal-btn">放棄看答案</button>
+        </div>
+
+    </div>
+
+    <script>
+        // --- DOM Elements ---
+        const guessInput = document.getElementById('guess-input');
+        const guessBtn = document.getElementById('guess-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const revealBtn = document.getElementById('reveal-btn');
+        const gameStatusEl = document.getElementById('game-status');
+        const historyList = document.getElementById('history-list');
+
+        // --- Game State ---
+        let secretNumber = '';
+        let history = [];
+        let isGameOver = false;
+
+        /**
+         * Generates a 4-digit secret number with unique digits
+         */
+        function generateSecretNumber() {
+            const digits = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+            let result = '';
+            for (let i = 0; i < 4; i++) {
+                const randomIndex = Math.floor(Math.random() * digits.length);
+                result += digits.splice(randomIndex, 1)[0];
+            }
+            return result;
+        }
+
+        /**
+         * Initializes or resets the game
+         */
+        function newGame() {
+            secretNumber = generateSecretNumber();
+            history = [];
+            isGameOver = false;
+            
+            guessInput.value = '';
+            guessInput.disabled = false;
+            guessBtn.disabled = false;
+            revealBtn.disabled = false;
+            gameStatusEl.textContent = '猜一個不重複的4位數字';
+            gameStatusEl.style.color = 'var(--chalk-text-color)';
+            renderHistory();
+            // For debugging: console.log(`Answer is: ${secretNumber}`);
+        }
+
+        /**
+         * Renders the history of guesses
+         */
+        function renderHistory() {
+            historyList.innerHTML = '';
+            history.forEach(item => {
+                const li = document.createElement('li');
+                const guessSpan = document.createElement('span');
+                guessSpan.className = 'history-guess';
+                guessSpan.textContent = item.guess;
+
+                const resultSpan = document.createElement('span');
+                resultSpan.className = 'history-result';
+                resultSpan.textContent = item.result;
+
+                li.appendChild(guessSpan);
+                li.appendChild(resultSpan);
+                historyList.prepend(li); // Add new guesses to the top
+            });
+        }
+        
+        /**
+         * Handles the guess submission
+         */
+        function handleGuess() {
+            if (isGameOver) return;
+
+            const guess = guessInput.value;
+
+            // --- Input Validation ---
+            if (guess.length !== 4 || !/^\d{4}$/.test(guess)) {
+                gameStatusEl.textContent = '請輸入「4個」數字！';
+                gameStatusEl.style.color = 'var(--chalk-red)';
+                return;
+            }
+            if (new Set(guess).size !== 4) {
+                gameStatusEl.textContent = '數字不可重複！';
+                gameStatusEl.style.color = 'var(--chalk-red)';
+                return;
+            }
+
+            gameStatusEl.textContent = '猜一個不重複的4位數字';
+            gameStatusEl.style.color = 'var(--chalk-text-color)';
+
+            // --- Calculate Result ---
+            let a = 0;
+            let b = 0;
+            for (let i = 0; i < 4; i++) {
+                if (guess[i] === secretNumber[i]) {
+                    a++;
+                } else if (secretNumber.includes(guess[i])) {
+                    b++;
+                }
+            }
+            const result = `${a}A${b}B`;
+            history.push({ guess, result });
+            renderHistory();
+
+            guessInput.value = ''; // Clear input after guess
+
+            // --- Check for Win ---
+            if (a === 4) {
+                isGameOver = true;
+                gameStatusEl.textContent = '🎉 恭喜！你猜對了！';
+                gameStatusEl.style.color = 'var(--chalk-green)';
+                guessInput.disabled = true;
+                guessBtn.disabled = true;
+                revealBtn.disabled = true;
+            }
+        }
+
+        /**
+         * Reveals the answer and ends the game
+         */
+        function revealAnswer() {
+            isGameOver = true;
+            gameStatusEl.textContent = `答案是：${secretNumber}`;
+            gameStatusEl.style.color = 'var(--chalk-red)';
+            guessInput.disabled = true;
+            guessBtn.disabled = true;
+            revealBtn.disabled = true;
+        }
+
+
+        // --- Event Listeners ---
+        guessBtn.addEventListener('click', handleGuess);
+        // Allow pressing Enter to guess
+        guessInput.addEventListener('keyup', (event) => {
+            if (event.key === 'Enter') {
+                handleGuess();
+            }
+        });
+        resetBtn.addEventListener('click', newGame);
+        revealBtn.addEventListener('click', revealAnswer);
+
+        // --- Initial Load ---
+        newGame();
+    </script>
+</body>
+</html>

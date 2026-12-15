@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <title>Hako</title>
+   <style>
+    /* 全局樣式 */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; /* 更現代的字體 */
+      background: #e6f4ea; /* 柔和的淺綠色背景 */
+      padding: 20px;
+      text-align: center;
+      color: #2e7d32; /* 深綠色文字 */
+      line-height: 1.6;
+      margin: 0; /* 移除默認邊距 */
+    }
+
+    h1 {
+      color: #1b5e20; /* 更深的綠色標題 */
+      margin-bottom: 25px;
+      font-size: 2.5em; /* 讓標題更大 */
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+    }
+
+    /* 控制區塊樣式 */
+    #controls {
+      margin: 20px auto;
+      padding: 20px;
+      background-color: #dcedc8; /* 淺綠色控制區塊背景 */
+      border-radius: 12px; /* 更圓潤的邊角 */
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15); /* 更明顯的陰影 */
+      display: flex; /* 使用 flexbox 佈局 */
+      flex-wrap: wrap; /* 當空間不足時換行 */
+      justify-content: center; /* 居中對齊 */
+      align-items: center;
+      gap: 15px; /* 元素間距 */
+      max-width: 800px; /* 控制最大寬度 */
+    }
+
+    /* 輸入框、選擇框和按鈕的基礎樣式 */
+    input[type="text"],
+    input[type="number"],
+    select,
+    button {
+      padding: 12px 20px;
+      font-size: 1.1em; /* 稍微放大字體 */
+      border: 1px solid #aed581; /* 柔和的綠色邊框 */
+      border-radius: 8px; /* 圓角 */
+      margin: 5px 0;
+      box-sizing: border-box; /* 確保 padding 不增加寬度 */
+      transition: all 0.3s ease; /* 添加過渡效果 */
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    select:focus {
+      outline: none;
+      border-color: #689f38; /* 聚焦時更深的綠色邊框 */
+      box-shadow: 0 0 8px rgba(104, 159, 56, 0.4); /* 聚焦時的陰影 */
+    }
+
+    /* 按鈕樣式 */
+    button {
+      background-color: #8bc34a; /* 綠色按鈕 */
+      color: #ffffff; /* 白色文字 */
+      cursor: pointer;
+      font-weight: bold;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      flex-shrink: 0; /* 防止按鈕縮小 */
+    }
+
+    button:hover {
+      background-color: #689f38; /* 懸停時更深的綠色 */
+      transform: translateY(-2px); /* 輕微上浮效果 */
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    /* 畫布樣式 */
+    #gameCanvas {
+      border: 3px solid #1b5e20; /* 更粗更深的綠色邊框 */
+      margin: 30px auto; /* 增加上下間距 */
+      display: block;
+      background: #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2); /* 更明顯的陰影 */
+      touch-action: none; /* 禁用觸摸瀏覽器行為 */
+    }
+
+    #canvasLabel {
+      margin-top: -15px; /* 調整位置，靠近畫布 */
+      margin-bottom: 25px;
+      font-size: 1.1em;
+      color: #33691e; /* 綠色標籤 */
+      font-weight: bold;
+    }
+
+    /* 問題和計時器樣式 */
+    #question, #timer {
+      font-size: 1.4em;
+      margin: 20px;
+      color: #333;
+      font-weight: bold;
+    }
+
+    /* 答案區塊樣式 */
+    #answerBlock {
+        margin: 20px auto;
+        display: flex; /* 使用 flexbox 佈局 */
+        justify-content: center; /* 居中對齊 */
+        align-items: center;
+        gap: 10px; /* 元素間距 */
+    }
+
+    /* 排行榜樣式 */
+    #leaderboard {
+      margin-top: 50px; /* 增加與上方元素的距離 */
+      background-color: #f9fbe7; /* 淺黃綠色背景 */
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+      max-width: 600px; /* 控制最大寬度 */
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    #leaderboard h2 {
+      color: #33691e; /* 與標籤一致的綠色 */
+      margin-top: 0;
+      margin-bottom: 20px;
+      font-size: 2em;
+    }
+
+    table {
+      margin: 15px auto;
+      border-collapse: separate; /* 使用分離邊框方便圓角 */
+      border-spacing: 0; /* 移除單元格間距 */
+      width: 100%;
+      border-radius: 8px; /* 圓角表格 */
+      overflow: hidden; /* 隱藏超出圓角的部分 */
+    }
+
+    th, td {
+      border: none; /* 移除單元格邊框 */
+      padding: 12px 15px;
+      text-align: center; /* 居中對齊文字 */
+    }
+
+    th {
+      background-color: #c5e1a5; /* 淺綠色表頭 */
+      color: #33691e;
+      font-weight: bold;
+      text-transform: uppercase; /* 大寫字母 */
+      letter-spacing: 0.5px;
+    }
+    
+    th:first-child { border-top-left-radius: 8px; }
+    th:last-child { border-top-right-radius: 8px; }
+    
+    tr:nth-child(even) {
+      background-color: #f1f8e9; /* 隔行更淺的綠色 */
+    }
+    tr:nth-child(odd) {
+        background-color: #ffffff; /* 奇數行白色 */
+    }
+
+    /* 反向模式按鈕樣式 */
+    #reverseModeControls {
+        margin: 20px auto;
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    #reverseModeControls button {
+        background-color: #ffb74d; /* 溫暖的橘色 */
+        color: #fff;
+    }
+
+    #reverseModeControls button:hover {
+        background-color: #fb8c00; /* 懸停時更深的橘色 */
+    }
+
+    /* 反向模式選中和結果格子的樣式 (保持不變) */
+    /* 這裡的顏色定義在 JavaScript 的 drawShape 函數中，所以這裡的 CSS 類是備用或視覺輔助 */
+    .selected-cell {
+        /* background-color: #ffeb3b !important; */
+    }
+    .correct-cell {
+        /* background-color: #4caf50 !important; */
+    }
+    .wrong-cell {
+        /* background-color: #f44336 !important; */
+    }
+
+    /* 確保 canvas 網格線顏色和填充色與新主題搭配 */
+    /* 這部分是在 JavaScript 中的 drawGrid 和 drawShape 函數中定義的， */
+    /* 這裡只是為了提醒您如果需要，也可以在 JS 中調整這些顏色 */
+    /* ctx.strokeStyle = "#9ccc65"; */ /* 淺綠色網格線 */
+    /* ctx.fillStyle = "#aed581";  */ /* 預設填充色 */
+
+</style>
+</head>
+<body>
+  <h1>周長與面積遊戲_Hako</h1>
+  <div id="controls">
+    <input type="text" id="playerName" placeholder="請輸入暱稱">
+    <select id="difficulty">
+      <option value="easy">四邊形模式</option>
+      <option value="hard">混合模式（含非四邊形）</option>
+    </select>
+    <select id="gameMode">
+      <option value="quiz">問答模式（預設）</option>
+      <option value="reverse">點擊模式（教學用）</option>
+    </select>
+    <button onclick="startSession()">開始遊戲</button>
+    <button onclick="fetchLeaderboard()">查看排行榜</button>
+  </div>
+
+  <div id="timer"></div>
+  <canvas id="gameCanvas" width="400" height="400"></canvas>
+  <div id="canvasLabel">每格為 1cm × 1cm</div>
+
+  <div id="question"></div>
+  <div id="answerBlock" style="display:none;">
+    <input type="number" id="answer" placeholder="輸入你的答案">
+    <button onclick="submitAnswer()">提交答案</button>
+  </div>
+
+  <div id="reverseModeControls" style="display:none;">
+    <button onclick="checkReverseAnswer()">確認選擇</button>
+    <button onclick="resetReverseSelection()">重新選擇</button>
+    <button onclick="nextReverseQuestion()">下一題</button>
+  </div>
+
+
+  <div id="leaderboard" style="display:none;">
+    <h2>排行榜</h2>
+    <table>
+      <thead>
+        <tr><th>暱稱</th><th>分數</th></tr>
+      </thead>
+      <tbody id="rankTable"></tbody>
+    </table>
+  </div>
+
+  <script>
+    // 本機排行榜：只存這台裝置的瀏覽器，不連接任何外部資料庫
+    const SCORE_KEY = 'hakoLocalScoresV1';
+    function loadScores() { try { return JSON.parse(localStorage.getItem(SCORE_KEY)) || {}; } catch (e) { return {}; } }
+    function saveScore(record) {
+      const scores = loadScores();
+      if (!scores[record.name] || record.score > scores[record.name].score) {
+        scores[record.name] = record;
+        localStorage.setItem(SCORE_KEY, JSON.stringify(scores));
+      }
+    }
+
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    const gridSize = 20;
+    const cellSize = 20;
+    let shape = [], score = 0, question = "", correctAnswer = 0;
+    let playerName = null, timer = null, timeLeft = 60;
+    let difficulty = "easy";
+    let currentGameMode = "quiz"; // 新增遊戲模式變數
+
+    // 反向模式相關變數
+    let selectedCells = new Set(); // 儲存點擊選中的格子
+    let reverseModeTargetValue = 0; // 反向模式的目標值 (面積或周長)
+    let reverseModeQuestionType = ''; // 'area' 或 'perimeter'
+
+    // *** 新增：教學模式中可行周長和面積值的列表 ***
+    const possiblePerimeterValues = [4, 6, 8, 10, 12, 14, 16, 18, 20]; // 這些周長較容易在網格上組成
+    const possibleAreaValues = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]; // 面積通常比較靈活，限制在小範圍
+
+    // 1. 輸入答案的地方可以支援按下Enter也能輸入
+    document.getElementById("answer").addEventListener("keypress", function(event) {
+      if (event.key === "Enter") {
+        event.preventDefault(); // 阻止預設的 Enter 行為 (如表單提交)
+        submitAnswer();
+      }
+    });
+
+    function drawGrid() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = "#388e3c";
+      ctx.lineWidth = 2;
+      for (let i = 0; i <= gridSize; i++) {
+        ctx.beginPath();
+        ctx.moveTo(0, i * cellSize);
+        ctx.lineTo(gridSize * cellSize, i * cellSize);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(i * cellSize, 0);
+        ctx.lineTo(i * cellSize, gridSize * cellSize);
+        ctx.stroke();
+      }
+    }
+
+    function drawShape(shape, fillStyle = "#66bb6a") {
+      ctx.fillStyle = fillStyle;
+      shape.forEach(([x, y]) => {
+        ctx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
+      });
+    }
+
+    // 輔助函數：將 [x,y] 轉換為字符串鍵
+    function cellToKey(x, y) {
+        return `${x},${y}`;
+    }
+
+    // 輔助函數：將字符串鍵轉換為 [x,y] 陣列
+    function keyToCell(key) {
+        return key.split(',').map(Number);
+    }
+
+    // 點擊事件監聽器，用於反向模式
+    canvas.addEventListener('click', function(event) {
+        if (currentGameMode !== 'reverse') return; // 只在反向模式下啟用
+
+        const rect = canvas.getBoundingClientRect();
+        const x = event.clientX - rect.left;
+        const y = event.clientY - rect.top;
+
+        const cellX = Math.floor(x / cellSize);
+        const cellY = Math.floor(y / cellSize);
+
+        // 確保點擊在畫布範圍內
+        if (cellX >= 0 && cellX < gridSize && cellY >= 0 && cellY < gridSize) {
+            const cellKey = cellToKey(cellX, cellY);
+            if (selectedCells.has(cellKey)) {
+                selectedCells.delete(cellKey); // 如果已選中，則取消選中
+            } else {
+                selectedCells.add(cellKey); // 如果未選中，則選中
+            }
+            redrawReverseCanvas(); // 重新繪製畫布以顯示選擇
+        }
+    });
+
+    function redrawReverseCanvas() {
+        drawGrid(); // 先繪製網格
+        // 繪製選中的格子
+        selectedCells.forEach(key => {
+            const [x, y] = keyToCell(key);
+            ctx.fillStyle = "#ffeb3b"; // 黃色表示選中
+            ctx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
+        });
+    }
+
+    // 3. 圖形大小與隨機性優化
+    function generateShape() {
+        const shape = [];
+        let minWidth = 2, maxWidth = 7; // 擴大矩形尺寸範圍
+        let minHeight = 2, maxHeight = 7;
+
+        // 計算最大起始位置，確保圖形不會超出邊界
+        const safeMaxStartX = gridSize - maxWidth;
+        const safeMaxStartY = gridSize - maxHeight;
+        const startX = Math.floor(Math.random() * (safeMaxStartX > 0 ? safeMaxStartX : 1));
+        const startY = Math.floor(Math.random() * (safeMaxStartY > 0 ? safeMaxStartY : 1));
+
+        const basicRect = () => {
+            const width = Math.floor(Math.random() * (maxWidth - minWidth + 1)) + minWidth;
+            const height = Math.floor(Math.random() * (maxHeight - minHeight + 1)) + minHeight;
+            const rect = [];
+            for (let y = 0; y < height; y++) {
+                for (let x = 0; x < width; x++) {
+                    // 確保不超出畫布邊界
+                    if (startX + x < gridSize && startY + y < gridSize) {
+                        rect.push([startX + x, startY + y]);
+                    }
+                }
+            }
+            return rect;
+        };
+
+        if (difficulty === "easy") {
+            return basicRect();
+        } else {
+            // 混合模式的複雜圖形，擴大尺寸並確保不會過大
+            // 這些形狀的坐標是相對坐標，會根據 startX, startY 位移
+            const complexShapesTemplates = [
+                // 增加更多樣化的圖形，注意控制最大尺寸
+                [[0,0],[1,0],[2,0],[1,1]], // T型
+                [[0,0],[1,0],[0,1],[1,1],[2,1],[1,2]], // L型擴展版
+                [[0,0],[1,0],[1,1],[2,1],[2,2]], // Z型擴展版
+                [[0,1],[1,0],[1,1],[1,2],[2,1]], // 十字型
+                [[0,0],[1,0],[2,0],[3,0],[3,1],[2,1]], // 長條帶鉤
+                [[0,0],[0,1],[0,2],[1,2],[2,2],[2,1]], // C型
+                [[0,0],[1,0],[2,0],[0,1],[1,1],[2,1],[0,2],[1,2],[2,2]], // 3x3 方塊
+                [[0,0],[1,0],[2,0],[3,0],[0,1],[3,1],[0,2],[3,2],[0,3],[1,3],[2,3],[3,3]], // 中空矩形
+                "basic" // 仍然包含基本矩形
+            ];
+
+            const choice = complexShapesTemplates[Math.floor(Math.random() * complexShapesTemplates.length)];
+            let generatedShape;
+
+            if (choice === "basic") {
+                generatedShape = basicRect();
+            } else {
+                generatedShape = choice.map(([x, y]) => [x + startX, y + startY]).filter(([x,y]) => x < gridSize && y < gridSize);
+            }
+            
+            // 如果生成的圖形為空（例如，起始位置太靠近邊緣導致所有格子都被過濾掉），則重新生成一個基本矩形
+            if (generatedShape.length === 0) {
+                return basicRect();
+            }
+            return generatedShape;
+        }
+    }
+
+
+    function calculateArea(shape) {
+      return shape.length;
+    }
+
+    function calculatePerimeter(shape) {
+      const map = {};
+      shape.forEach(([x, y]) => map[cellToKey(x, y)] = true); // 使用輔助函數
+      let perimeter = 0;
+      const dirs = [[1,0], [-1,0], [0,1], [0,-1]];
+      shape.forEach(([x, y]) => {
+        dirs.forEach(([dx, dy]) => {
+          if (!map[cellToKey(x + dx, y + dy)]) perimeter++; // 使用輔助函數
+        });
+      });
+      return perimeter;
+    }
+
+    function startSession() {
+      playerName = document.getElementById("playerName").value.trim();
+      difficulty = document.getElementById("difficulty").value;
+      currentGameMode = document.getElementById("gameMode").value; // 取得遊戲模式
+      
+      if (!playerName) {
+        alert("請輸入暱稱");
+        return;
+      }
+      
+      score = 0;
+      timeLeft = 60;
+      clearInterval(timer); // 清除任何舊的計時器
+      document.getElementById("leaderboard").style.display = "none";
+      document.getElementById("question").textContent = ""; // 清空問題
+      document.getElementById("answer").value = ""; // 清空答案輸入框
+
+      if (currentGameMode === "quiz") {
+        document.getElementById("answerBlock").style.display = "block";
+        document.getElementById("reverseModeControls").style.display = "none";
+        startTimer();
+        nextQuestion();
+      } else { // reverse mode
+        document.getElementById("answerBlock").style.display = "none";
+        document.getElementById("reverseModeControls").style.display = "block";
+        // 反向模式不需要計時和排名，用於教學
+        document.getElementById("timer").textContent = ""; 
+        nextReverseQuestion();
+      }
+    }
+
+    function startTimer() {
+      document.getElementById("timer").textContent = `剩餘時間：${timeLeft} 秒`;
+      timer = setInterval(() => {
+        timeLeft--;
+        document.getElementById("timer").textContent = `剩餘時間：${timeLeft} 秒`;
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          endGame();
+        }
+      }, 1000);
+    }
+
+    function nextQuestion() {
+      drawGrid();
+      shape = generateShape();
+      drawShape(shape);
+      if (Math.random() < 0.5) {
+        correctAnswer = calculateArea(shape);
+        question = "請問此圖形的面積為何？";
+      } else {
+        correctAnswer = calculatePerimeter(shape);
+        question = "請問此圖形的周長為何？";
+      }
+      document.getElementById("question").textContent = question;
+      document.getElementById("answer").value = ""; // 清空答案輸入框
+    }
+
+    function submitAnswer() {
+      const input = document.getElementById("answer").value;
+      if (input === "" || isNaN(input)) {
+        alert("請輸入一個有效的數字答案。");
+        return;
+      }
+      if (parseInt(input) === correctAnswer) {
+        score += (difficulty === "hard") ? 15 : 10;
+        console.log(`回答正確！當前分數：${score}`);
+      } else {
+        console.log(`回答錯誤！正確答案是 ${correctAnswer}`);
+      }
+      document.getElementById("answer").value = ""; // 清空輸入框
+      nextQuestion();
+    }
+
+    async function endGame() { // 遊戲結束：儲存本機分數
+      alert(`時間到！你的分數是 ${score} 分。`);
+      const record = {
+        name: playerName,
+        score: score,
+        time: Date.now()
+      };
+      
+      try { saveScore(record); } catch (error) { console.error("儲存本機分數失敗：", error); } finally {
+        fetchLeaderboard(); // 無論是否更新都顯示排行榜
+        document.getElementById("question").textContent = ""; // 隱藏問題和答案區塊
+        document.getElementById("answerBlock").style.display = "none";
+      }
+    }
+
+    function fetchLeaderboard() {
+      document.getElementById("leaderboard").style.display = "block";
+      const table = document.getElementById("rankTable");
+      table.innerHTML = "";
+      const sorted = Object.values(loadScores()).sort((a, b) => (Number(b.score) || 0) - (Number(a.score) || 0));
+      if (sorted.length === 0) {
+        table.innerHTML = "<tr><td colspan='2'>目前沒有排名資料。</td></tr>";
+        return;
+      }
+      sorted.forEach((item) => {
+        if (item && item.name && typeof item.score === 'number') {
+          const row = document.createElement('tr');
+          const nameCell = document.createElement('td'); nameCell.textContent = item.name;
+          const scoreCell = document.createElement('td'); scoreCell.textContent = item.score;
+          row.append(nameCell, scoreCell); table.appendChild(row);
+        }
+      });
+    }
+
+    // 4. 新增反向模式（點擊表格回答）
+    function nextReverseQuestion() {
+        selectedCells.clear(); // 清空選擇
+        drawGrid(); // 重新繪製空白網格
+        
+        // *** 修改部分：從預定義的可行值列表中選擇目標值 ***
+        if (Math.random() < 0.5) {
+            reverseModeQuestionType = 'area';
+            reverseModeTargetValue = possibleAreaValues[Math.floor(Math.random() * possibleAreaValues.length)];
+            document.getElementById("question").textContent = `請點擊格子，組合成面積為 ${reverseModeTargetValue} cm² 的圖形。`;
+        } else {
+            reverseModeQuestionType = 'perimeter';
+            reverseModeTargetValue = possiblePerimeterValues[Math.floor(Math.random() * possiblePerimeterValues.length)];
+            document.getElementById("question").textContent = `請點擊格子，組合成周長為 ${reverseModeTargetValue} cm 的圖形。`;
+        }
+        // 清除上一次的結果高亮
+        canvas.classList.remove('correct-cell', 'wrong-cell');
+    }
+
+    function checkReverseAnswer() {
+        if (selectedCells.size === 0) {
+            alert("請先點擊格子來選擇一個圖形！");
+            return;
+        }
+
+        const currentShape = Array.from(selectedCells).map(keyToCell);
+        let calculatedValue;
+        let isCorrect = false;
+
+        if (reverseModeQuestionType === 'area') {
+            calculatedValue = calculateArea(currentShape);
+            if (calculatedValue === reverseModeTargetValue) {
+                isCorrect = true;
+            }
+        } else { // perimeter
+            calculatedValue = calculatePerimeter(currentShape);
+            if (calculatedValue === reverseModeTargetValue) {
+                isCorrect = true;
+            }
+        }
+
+        drawGrid(); // 重新繪製網格
+        if (isCorrect) {
+            drawShape(currentShape, "#4caf50"); // 綠色高亮正確圖形
+            document.getElementById("question").textContent = `回答正確！ (${reverseModeQuestionType === 'area' ? '面積' : '周長'} ${calculatedValue} ${reverseModeQuestionType === 'area' ? 'cm²' : 'cm'})`;
+            // 可以選擇在這裡自動跳到下一題或者讓用戶手動點擊下一題
+            // setTimeout(nextReverseQuestion, 1500); 
+        } else {
+            drawShape(currentShape, "#f44336"); // 紅色高亮錯誤圖形
+            document.getElementById("question").textContent = `回答錯誤！你選擇的圖形${reverseModeQuestionType === 'area' ? '面積' : '周長'}是 ${calculatedValue} ${reverseModeQuestionType === 'area' ? 'cm²' : 'cm'}。目標是 ${reverseModeTargetValue}。`;
+        }
+    }
+
+    function resetReverseSelection() {
+        selectedCells.clear();
+        redrawReverseCanvas();
+        // 重設問題文字到初始狀態
+        document.getElementById("question").textContent = `請點擊格子，組合成${reverseModeQuestionType === 'area' ? '面積' : '周長'}為 ${reverseModeTargetValue} 的圖形。`; // 注意這裡變數名稱修正為 reverseModeTargetValue
+    }
+
+    // 初始繪製
+    drawGrid();
+
+  </script>
+</body>
+</html>

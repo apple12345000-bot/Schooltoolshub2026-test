@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>観 (Kan)</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=Playfair+Display:wght@700&family=Cutive+Mono&display=swap');
+
+        :root {
+            /* --- NEW: Detective Agency Color Palette --- */
+            --bg-color: #dcd0c0; /* Old wall / background texture */
+            --container-bg: #f5f5dc; /* Beige - Old paper */
+            --primary-color: #3a3a3a; /* Ink black for text */
+            --secondary-color: #a94442; /* Deep red for stamps/emphasis */
+            --border-color: #8a6e4b; /* Wood frame / dark brown */
+            --puzzle-bg: #fffef0; /* Lighter paper for puzzle */
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--primary-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 800px;
+            background-color: var(--container-bg);
+            border: 10px solid var(--border-color);
+            border-radius: 5px;
+            padding: 30px 40px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+            text-align: center;
+        }
+
+        h1 {
+            /* NEW: Serif font for a case file title look */
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            color: var(--primary-color);
+            margin-top: 0;
+            margin-bottom: 25px;
+            border-bottom: 3px double var(--primary-color);
+            padding-bottom: 10px;
+        }
+        
+        .rules {
+            background-color: transparent;
+            border: 1px solid #c0b5a5;
+            border-radius: 3px;
+            padding: 15px 20px;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+        .rules h2 {
+            margin-top: 0;
+            color: var(--primary-color);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 8px;
+            font-size: 1.5rem;
+            font-family: 'Playfair Display', serif;
+        }
+        .rules ol {
+            padding-left: 25px;
+            line-height: 1.7;
+            font-size: 1rem;
+        }
+        .rules strong {
+            color: var(--secondary-color);
+            font-weight: bold;
+        }
+
+        #puzzle-display {
+            /* NEW: Typewriter font */
+            font-family: 'Cutive Mono', 'Courier New', monospace;
+            font-size: 3.5rem;
+            font-weight: bold;
+            background-color: var(--puzzle-bg);
+            padding: 30px;
+            border-radius: 2px;
+            letter-spacing: 0.1em;
+            margin-bottom: 30px;
+            word-wrap: break-word;
+            min-height: 80px;
+            border: 1px solid #ddd;
+            box-shadow: 2px 2px 8px rgba(0,0,0,0.1) inset;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+
+        #answer-container {
+            background-color: #fff8f8;
+            border: 2px dashed var(--secondary-color);
+            border-radius: 3px;
+            padding: 20px;
+            margin-top: 25px;
+        }
+
+        #answer-container p {
+            margin: 10px 0;
+            font-size: 1.5rem;
+        }
+        #answer-rule {
+            font-family: 'Cutive Mono', monospace;
+            font-weight: bold;
+            color: var(--secondary-color);
+            background: #fff0f0;
+            padding: 5px 10px;
+            border-radius: 2px;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .controls button {
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            font-family: 'Playfair Display', serif;
+            font-weight: bold;
+            border: 2px solid var(--primary-color);
+            border-radius: 2px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--primary-color);
+            background-color: #ffffff;
+            box-shadow: 2px 2px 0px var(--primary-color);
+        }
+        #start-game-btn { background-color: #d4edda; border-color: #3c763d; color: #3c763d; box-shadow: 2px 2px 0px #3c763d;}
+        #new-puzzle-btn { background-color: #d9edf7; border-color: #31708f; color: #31708f; box-shadow: 2px 2px 0px #31708f;}
+        #show-answer-btn { background-color: #f2dede; border-color: var(--secondary-color); color: var(--secondary-color); box-shadow: 2px 2px 0px var(--secondary-color); }
+        .controls button:disabled {
+             background-color: #e0e0e0;
+             color: #999;
+             border-color: #ccc;
+             box-shadow: none;
+             cursor: not-allowed;
+        }
+        .controls button:not(:disabled):active {
+            transform: translate(2px, 2px);
+            box-shadow: none;
+        }
+
+        @media (max-width: 600px) {
+            #puzzle-display { font-size: 2rem; }
+            h1 { font-size: 2.2rem; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <h1>🕵️‍♂️ 観 (Kan)</h1>
+
+        <div class="rules">
+            <h2>案件說明</h2>
+            <ol>
+                <li><strong>觀察線索：</strong>探員，這是一組神秘數字，最後一個線索遺失了。</li>
+                <li><strong>找出模式：</strong>你的任務是找出這組線索之間的關聯模式。</li>
+                <li><strong>推斷結果：</strong>根據你發現的模式，推斷出遺失的線索為何。</li>
+                <li><strong>核對檔案：</strong>完成後，按下 <strong>[查看檔案]</strong> 來核對你的推論是否正確。</li>
+            </ol>
+        </div>
+
+        <div id="puzzle-display">準備好辦案了嗎？</div>
+        
+        <div class="controls">
+            <button id="start-game-btn">開始調查</button>
+            <div id="game-controls" class="hidden">
+                <button id="new-puzzle-btn">新案件</button>
+                <button id="show-answer-btn">查看檔案</button>
+            </div>
+        </div>
+
+        <div id="answer-container" class="hidden">
+            <p>真相：<span id="answer-number"></span></p>
+            <p>線索：<span id="answer-rule"></span></p>
+        </div>
+
+    </div>
+
+    <script>
+        // --- DOM Elements ---
+        const puzzleDisplayEl = document.getElementById('puzzle-display');
+        const answerContainerEl = document.getElementById('answer-container');
+        const answerNumberEl = document.getElementById('answer-number');
+        const answerRuleEl = document.getElementById('answer-rule');
+        const startGameBtn = document.getElementById('start-game-btn');
+        const gameControlsEl = document.getElementById('game-controls');
+        const newPuzzleBtn = document.getElementById('new-puzzle-btn');
+        const showAnswerBtn = document.getElementById('show-answer-btn');
+
+        // --- Puzzle Data ---
+        const puzzles = [
+            { sequence: '5, 8, 11, 14', rule: '每一個數字都 +3', answer: 17 },
+            { sequence: '3, 6, 12, 24', rule: '每一個數字都 ×2', answer: 48 },
+            { sequence: '50, 45, 40, 35', rule: '每一個數字都 -5', answer: 30 },
+            { sequence: '1, 3, 6, 10', rule: '依序 +2, +3, +4, ...', answer: 15 },
+            { sequence: '2, 6, 18, 54', rule: '每一個數字都 ×3', answer: 162 },
+            { sequence: '100, 85, 70, 55', rule: '每一個數字都 -15', answer: 40 },
+            { sequence: '1, 2, 4, 7, 11', rule: '依序 +1, +2, +3, +4, ...', answer: 16 },
+            { sequence: '4, 9, 14, 19', rule: '每一個數字都 +5', answer: 24 },
+            { sequence: '160, 80, 40, 20', rule: '每一個數字都 ÷2', answer: 10 },
+            { sequence: '3, 7, 15, 31', rule: '每一個數字都 ×2 再 +1', answer: 63 }
+        ];
+
+        let currentPuzzle = null;
+        let lastPuzzleIndex = -1;
+
+        const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+        
+        async function loadNewPuzzle() {
+            newPuzzleBtn.disabled = true;
+            showAnswerBtn.disabled = true;
+            answerContainerEl.classList.add('hidden');
+            puzzleDisplayEl.textContent = '';
+
+            let newPuzzleIndex;
+            do {
+                newPuzzleIndex = Math.floor(Math.random() * puzzles.length);
+            } while (puzzles.length > 1 && newPuzzleIndex === lastPuzzleIndex);
+            
+            lastPuzzleIndex = newPuzzleIndex;
+            currentPuzzle = puzzles[newPuzzleIndex];
+            
+            const sequenceParts = currentPuzzle.sequence.split(', ');
+            let currentText = '';
+
+            for (const part of sequenceParts) {
+                const prefix = currentText === '' ? '' : ', ';
+                currentText += prefix;
+                puzzleDisplayEl.textContent = currentText;
+                
+                const animation = setInterval(() => {
+                    const randomPart = Math.floor(Math.random() * 100);
+                    puzzleDisplayEl.textContent = currentText + randomPart;
+                }, 50);
+
+                await wait(400);
+                clearInterval(animation);
+                puzzleDisplayEl.textContent = currentText + part;
+                currentText += part;
+
+                await wait(500);
+            }
+
+            puzzleDisplayEl.textContent += ', ?';
+
+            newPuzzleBtn.disabled = false;
+            showAnswerBtn.disabled = false;
+        }
+
+        function showAnswer() {
+            if (!currentPuzzle) return;
+            answerNumberEl.textContent = currentPuzzle.answer;
+            answerRuleEl.textContent = currentPuzzle.rule;
+            answerContainerEl.classList.remove('hidden');
+            showAnswerBtn.disabled = true;
+        }
+
+        function handleStartGame() {
+            startGameBtn.classList.add('hidden');
+            gameControlsEl.classList.remove('hidden');
+            loadNewPuzzle();
+        }
+
+        // --- Event Listeners ---
+        startGameBtn.addEventListener('click', handleStartGame);
+        newPuzzleBtn.addEventListener('click', loadNewPuzzle);
+        showAnswerBtn.addEventListener('click', showAnswer);
+        
+    </script>
+</body>
+</html>

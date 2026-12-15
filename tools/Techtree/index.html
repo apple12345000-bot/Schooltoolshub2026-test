@@ -1,0 +1,2876 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>台灣科技島國策：1987 轉型與永續抉擇 (第二十版)</title>
+<style>
+  :root {
+    --bg-dark: #060b14;
+    --bg-panel: #0f172a;
+    --bg-card: #1e293b;
+    --border: #334155;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --blue: #38bdf8;
+    --amber: #fbbf24;
+    --green: #34d399;
+    --purple: #c084fc;
+    --red: #f87171;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif; }
+  body {
+    background: var(--bg-dark);
+    color: var(--text-main);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* 頂部極簡戰情列 */
+  header {
+    background: #0b1120;
+    border-bottom: 1px solid var(--border);
+    padding: 0 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 54px;
+    flex-shrink: 0;
+  }
+  .h-left { display: flex; align-items: center; gap: 10px; }
+  .h-left h1 { font-size: 1.06rem; color: var(--blue); }
+  .badge-pill {
+    background: #1e293b;
+    border: 1px solid #475569;
+    padding: 3px 10px;
+    border-radius: 16px;
+    font-size: 0.78rem;
+    font-weight: bold;
+  }
+  .election-alert {
+    background: rgba(239, 68, 68, 0.2);
+    border: 1px solid var(--red);
+    color: #fca5a5;
+    animation: pulseBorder 1.5s infinite;
+  }
+  @keyframes pulseBorder { 0%, 100% { opacity: 1; } 50% { opacity: 0.65; } }
+
+  .turn-status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #111827;
+    border: 1px solid var(--amber);
+    padding: 4px 12px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+  }
+  .h-btns { display: flex; align-items: center; gap: 6px; }
+  .h-btns button {
+    background: var(--bg-card);
+    color: var(--text-main);
+    border: 1px solid var(--border);
+    padding: 5px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.78rem;
+  }
+  .h-btns button:hover { border-color: var(--blue); }
+
+  /* 主視圖：左側 72% 乾淨台灣大地圖 + 右側 28% 指揮總部 */
+  main {
+    display: grid;
+    grid-template-columns: 1fr 370px;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  /* 左側：純淨無遮擋台灣高精細地圖 */
+  .map-stage {
+    position: relative;
+    background: radial-gradient(circle at 48% 50%, #0b2240 0%, #040811 100%);
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  svg#taiwanMapSvg {
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    user-select: none;
+  }
+  svg#taiwanMapSvg:active { cursor: grabbing; }
+  .tw-cell { cursor: pointer; transition: filter 0.12s; }
+  .tw-cell:hover path {
+    stroke: #ffffff !important;
+    stroke-width: 1.8px !important;
+    filter: brightness(1.22);
+  }
+  .tw-cell.selected path {
+    stroke: #38bdf8 !important;
+    stroke-width: 2.5px !important;
+    filter: brightness(1.3);
+  }
+  .tw-cell.adj-free path {
+    stroke: #fbbf24 !important;
+    stroke-width: 1.4px !important;
+    stroke-dasharray: 3,2;
+  }
+  .tw-cell.adj-enemy path {
+    stroke: #f87171 !important;
+    stroke-width: 1.4px !important;
+    stroke-dasharray: 3,2;
+  }
+
+  .map-zoom-bar {
+    position: absolute;
+    bottom: 14px;
+    left: 14px;
+    display: flex;
+    gap: 6px;
+    background: rgba(15, 23, 42, 0.9);
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .map-zoom-bar button {
+    background: var(--bg-card);
+    color: #fff;
+    border: 1px solid #475569;
+    padding: 4px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 0.78rem;
+    font-weight: bold;
+  }
+
+  /* 右側：國家指揮總部 */
+  .cmd-sidebar {
+    background: var(--bg-panel);
+    border-left: 1px solid var(--border);
+    padding: 11px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+  }
+
+  /* 即時民調對決條（平時就能看見選舉壓力） */
+  .poll-box {
+    background: #090e1a;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 9px;
+  }
+  .poll-bar {
+    height: 10px;
+    border-radius: 5px;
+    overflow: hidden;
+    display: flex;
+    margin: 5px 0;
+    background: #1e293b;
+  }
+  .poll-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+  }
+
+  .quadrant-box {
+    background: #090e1a;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 6px 9px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.74rem;
+  }
+  .eco-warn-tag {
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: bold;
+    font-size: 0.68rem;
+  }
+  .regime-box {
+    background: #111827;
+    border: 1px solid var(--amber);
+    border-radius: 8px;
+    padding: 6px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .res-2x2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+  .res-item {
+    background: #090e1a;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 5px 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .stat-4col {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    text-align: center;
+  }
+  .stat-cell {
+    background: #090e1a;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 2px;
+  }
+
+  /* 雙核心行動大按鈕列（開啟國策樹 + 主動提升攻擊力/選戰造勢） */
+  .action-launch-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 6px;
+  }
+  .btn-tree-main {
+    padding: 10px 8px;
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    color: #fff;
+    font-weight: bold;
+    font-size: 0.88rem;
+    border: 1px solid #93c5fd;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+  }
+  .btn-tree-main:hover { filter: brightness(1.12); }
+  .btn-mil-boost {
+    padding: 8px 6px;
+    background: #1e293b;
+    color: #fde68a;
+    font-weight: bold;
+    font-size: 0.78rem;
+    border: 1px solid var(--amber);
+    border-radius: 8px;
+    cursor: pointer;
+    line-height: 1.25;
+  }
+  .btn-mil-boost:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* 選前造勢專區（選舉年自動亮起） */
+  .rally-bar {
+    background: rgba(251, 191, 36, 0.12);
+    border: 1px dashed var(--amber);
+    border-radius: 7px;
+    padding: 6px 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.76rem;
+  }
+  .rally-bar button {
+    background: var(--amber);
+    color: #000;
+    border: none;
+    padding: 4px 8px;
+    border-radius: 5px;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 0.75rem;
+  }
+  .rally-bar button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* 地塊操作台 */
+  .tile-card {
+    background: var(--bg-card);
+    border: 1px solid #475569;
+    border-radius: 9px;
+    padding: 9px 10px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .op-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+  .btn-sub {
+    padding: 7px 5px;
+    border-radius: 6px;
+    border: 1px solid #475569;
+    background: #0f172a;
+    color: #fff;
+    font-size: 0.76rem;
+    font-weight: bold;
+    cursor: pointer;
+    line-height: 1.25;
+  }
+  .btn-sub:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-primary {
+    width: 100%;
+    padding: 9px;
+    border: none;
+    border-radius: 7px;
+    font-weight: bold;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* 彈出視窗通用 */
+  .modal-mask {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.88);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+  }
+  .modal-window {
+    background: var(--bg-panel);
+    border: 2px solid var(--blue);
+    border-radius: 14px;
+    padding: 18px;
+    width: 95%;
+    max-width: 1200px;
+    max-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .modal-sm { max-width: 660px; overflow-y: auto; }
+
+  /* 國策樹視窗（含 SVG 動態連接線） */
+  .tree-modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 10px;
+  }
+  .tree-modal-body {
+    display: grid;
+    grid-template-columns: 1fr 310px;
+    gap: 14px;
+    flex: 1;
+    overflow: hidden;
+  }
+  .tree-scroll-wrap {
+    position: relative;
+    overflow-y: auto;
+    padding-right: 6px;
+  }
+  .tree-3cols {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    z-index: 2;
+  }
+  svg#treeLinesSvg {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .domain-col {
+    background: rgba(12, 19, 34, 0.85);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px; /* 留出空間讓連接線清晰可見 */
+  }
+  .domain-head {
+    text-align: center;
+    font-weight: bold;
+    font-size: 0.94rem;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  .tier-row { display: flex; gap: 7px; justify-content: center; }
+  .f-card {
+    flex: 1;
+    background: #151e31;
+    border: 2px solid #334155;
+    border-radius: 8px;
+    padding: 8px;
+    cursor: pointer;
+    transition: transform 0.12s, border-color 0.15s;
+  }
+  .f-card:hover { transform: translateY(-2px); border-color: #94a3b8; }
+  .f-card.available { border-color: var(--amber); box-shadow: 0 0 10px rgba(251, 191, 36, 0.2); }
+  .f-card.completed { border-color: var(--green); background: #064e3b; }
+  .f-card.locked-mutex { opacity: 0.35; border-color: #7f1d1d; }
+  .f-card.locked-prereq { opacity: 0.58; }
+  .f-card.selected { outline: 3px solid var(--blue); }
+
+  .hidden-section {
+    position: relative;
+    z-index: 2;
+    margin-top: 16px;
+    background: rgba(88, 28, 135, 0.18);
+    border: 1px dashed var(--purple);
+    border-radius: 11px;
+    padding: 10px;
+  }
+  .hidden-5grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .f-card.secret-unlocked {
+    border-color: #e879f9;
+    background: linear-gradient(135deg, #2e1065, #1e1b4b);
+    box-shadow: 0 0 16px rgba(217, 70, 239, 0.45);
+    animation: secretGlow 2s infinite alternate;
+  }
+  @keyframes secretGlow {
+    from { box-shadow: 0 0 8px rgba(217, 70, 239, 0.35); }
+    to { box-shadow: 0 0 18px rgba(251, 191, 36, 0.65); }
+  }
+  .inspector-side {
+    background: #090e1a;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow-y: auto;
+  }
+
+  .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+  .mode-opt {
+    background: var(--bg-card);
+    border: 2px solid var(--border);
+    border-radius: 9px;
+    padding: 12px;
+    cursor: pointer;
+  }
+  .mode-opt.selected { border-color: var(--amber); background: #172554; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .form-grid select {
+    width: 100%; background: #090e1a; color: #fff; border: 1px solid #475569; padding: 7px; border-radius: 6px;
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="h-left">
+    <h1>🇹🇼 台灣科技島國策：1987 轉型與永續抉擇</h1>
+    <span class="badge-pill" id="timeDisplay" style="color:var(--blue);border-color:var(--blue);">1987年 (民國76年) 春季</span>
+    <span class="badge-pill" id="electionBadge" style="color:var(--amber);border-color:var(--amber);">🗳️ 距離大選：16 季</span>
+  </div>
+  <div class="turn-status">
+    <span id="curDot" style="width:12px;height:12px;border-radius:50%;display:inline-block;"></span>
+    <strong id="curTeamName">準備開局</strong>
+    <button id="timerBtn" onclick="toggleTimer()" style="background:#090e1a;color:#fbbf24;border:1px solid #334155;padding:2px 7px;border-radius:4px;font-family:monospace;cursor:pointer;">⏱ 01:30</button>
+  </div>
+  <div class="h-btns">
+    <button id="bgmBtn" onclick="toggleBGM()">🔇 音樂：關</button>
+    <button onclick="openVoteModal()">🗳️ 小組計票</button>
+    <button onclick="openSyncModal()">💻 多機同步</button>
+    <button onclick="openGuideModal()">📖 玩法說明</button>
+    <button onclick="location.reload()">🔄 重開</button>
+  </div>
+</header>
+
+<main>
+  <!-- 左側 72%：純淨無遮擋台灣本島曲折輪廓地圖（96個具名生活圈） -->
+  <section class="map-stage">
+    <svg id="taiwanMapSvg" viewBox="0 0 640 700"></svg>
+    <div class="map-zoom-bar">
+      <button onclick="zoomMap(1.25)">➕ 放大（顯示鄉鎮地名）</button>
+      <button onclick="zoomMap(0.8)">➖ 縮小</button>
+      <button onclick="resetMapView()">🎯 重置視野</button>
+      <span style="font-size:0.75rem;color:var(--text-muted);align-self:center;margin-left:4px;">滾輪或按鈕放大可檢視全島 96 個具名鄉鎮生活圈</span>
+    </div>
+  </section>
+
+  <!-- 右側 28%：國家指揮總部 -->
+  <aside class="cmd-sidebar">
+    <!-- 即時民調支持率條 -->
+    <div class="poll-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.74rem;">
+        <strong style="color:var(--blue);">📊 全島即時選情民調對比</strong>
+        <span id="pollGapText" style="color:var(--amber);">選情膠著</span>
+      </div>
+      <div class="poll-bar" id="pollBarContainer"></div>
+      <div class="poll-labels" id="pollLabelsContainer"></div>
+    </div>
+
+    <!-- 執政路線與治國體制 -->
+    <div class="regime-box">
+      <div>
+        <div style="font-size:0.68rem;color:var(--text-muted);">當前執政口號 / 治國體制</div>
+        <div id="curPolicyLabel" style="font-weight:bold;font-size:0.84rem;color:var(--amber);">經濟奇蹟．產業起飛</div>
+      </div>
+      <span id="curRegimeLabel" style="font-size:0.72rem;background:#1e293b;padding:3px 7px;border-radius:5px;border:1px solid #475569;">常規憲政</span>
+    </div>
+
+    <!-- 科技與環境雙軸路線即時診斷 -->
+    <div class="quadrant-box">
+      <div>
+        <span style="color:var(--text-muted);">🧭 發展光譜：</span>
+        <strong id="quadrantLabel" style="color:var(--blue);">轉型探索期</strong>
+      </div>
+      <span id="ecoStatusTag" class="eco-warn-tag" style="background:#064e3b;color:#34d399;">🌿 生態穩定</span>
+    </div>
+
+    <!-- 四大戰略資源 -->
+    <div class="res-2x2">
+      <div class="res-item">
+        <div><div style="font-size:0.72rem;color:var(--text-muted);">🔬 科研點數</div><div id="rateRP" style="font-size:0.68rem;color:var(--green);">+30/季</div></div>
+        <div id="valRP" style="font-weight:bold;font-size:0.94rem;color:var(--blue);">70</div>
+      </div>
+      <div class="res-item">
+        <div><div style="font-size:0.72rem;color:var(--text-muted);">⚡ 電力儲備</div><div id="rateEng" style="font-size:0.68rem;color:var(--green);">+12/季</div></div>
+        <div id="valEng" style="font-weight:bold;font-size:0.94rem;color:var(--amber);">35</div>
+      </div>
+      <div class="res-item">
+        <div><div style="font-size:0.72rem;color:var(--text-muted);">🌾 生質原料</div><div id="rateBio" style="font-size:0.68rem;color:var(--green);">+12/季</div></div>
+        <div id="valBio" style="font-weight:bold;font-size:0.94rem;color:var(--green);">35</div>
+      </div>
+      <div class="res-item">
+        <div><div style="font-size:0.72rem;color:var(--text-muted);">🔩 礦產零件</div><div id="rateMin" style="font-size:0.68rem;color:var(--green);">+10/季</div></div>
+        <div id="valMin" style="font-weight:bold;font-size:0.94rem;color:#e2e8f0;">25</div>
+      </div>
+    </div>
+
+    <!-- 社會與攻防指標 -->
+    <div class="stat-4col">
+      <div class="stat-cell">
+        <div style="font-size:0.66rem;color:var(--text-muted);">🏛️ 民意(上限)</div>
+        <div id="valStab" style="font-weight:bold;font-size:0.86rem;color:var(--green);">78%</div>
+      </div>
+      <div class="stat-cell">
+        <div style="font-size:0.66rem;color:var(--text-muted);">🌿 永續</div>
+        <div id="valEco" style="font-weight:bold;font-size:0.86rem;color:var(--amber);">70</div>
+      </div>
+      <div class="stat-cell">
+        <div style="font-size:0.66rem;color:var(--text-muted);">👥 人口(萬)</div>
+        <div id="valPop" style="font-weight:bold;font-size:0.86rem;color:#93c5fd;">450</div>
+      </div>
+      <div class="stat-cell">
+        <div style="font-size:0.66rem;color:var(--text-muted);">⚔️攻 / 🛡️防</div>
+        <div id="valMil" style="font-weight:bold;font-size:0.86rem;color:var(--purple);">1 / 1</div>
+      </div>
+    </div>
+
+    <!-- 雙核心按鈕：開啟國策樹（含連接線） + 主動強化科技進攻力 -->
+    <div class="action-launch-grid">
+      <button class="btn-tree-main" onclick="openTreeModal()">
+        <span>🌳 開啟國策樹</span>
+        <span id="availBadge" style="background:#fbbf24;color:#000;padding:1px 7px;border-radius:10px;font-size:0.72rem;">可點 0 項</span>
+      </button>
+      <button class="btn-mil-boost" id="btnBoostAtk" onclick="upgradeGlobalAttack()">
+        ⚔️ 強化科技攻勢 (+1攻)<br>
+        <span id="boostAtkCost" style="font-size:0.68rem;color:#94a3b8;font-weight:normal;">耗 35⚡ + 35🔩</span>
+      </button>
+    </div>
+
+    <!-- 選前造勢與民生補貼（隨時可花物資拉抬民意，選舉年效果加倍） -->
+    <div class="rally-bar">
+      <div>
+        <strong style="color:var(--amber);" id="rallyTitle">📢 民生政績說明會</strong><br>
+        <span style="color:var(--text-muted);font-size:0.7rem;" id="rallySub">耗 20🌾 + 15⚡ ➔ 民意 +8%</span>
+      </div>
+      <button id="btnRally" onclick="holdElectionRally()">舉辦造勢</button>
+    </div>
+
+    <!-- 地塊互動操作台 -->
+    <div class="tile-card">
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #334155;padding-bottom:4px;margin-bottom:5px;">
+          <strong style="font-size:0.84rem;color:var(--blue);" id="inspTitle">📍 點擊台灣地圖任一生活圈</strong>
+          <span style="font-size:0.74rem;color:var(--amber);" id="inspOwner"></span>
+        </div>
+        <div id="inspBody" style="font-size:0.78rem;color:var(--text-muted);line-height:1.45;">
+          點選地圖上的鄉鎮生活圈，可執行<strong>拓荒插旗</strong>、<strong>發動科技攻勢或圍攻破防</strong>、<strong>升級地方設施 (Lv.1→3)</strong>，或<strong>建造防禦要塞</strong>。
+        </div>
+      </div>
+      <div id="inspActions" style="margin-top:6px;"></div>
+    </div>
+
+    <!-- 季末調度與結束本季 -->
+    <div style="display:flex;flex-direction:column;gap:5px;">
+      <select id="focusResourceSel" style="width:100%;background:#090e1a;color:#fff;border:1px solid #475569;border-radius:6px;padding:5px;font-size:0.76rem;">
+        <option value="rp">📦 季末調度：加碼科研 (+25 RP)</option>
+        <option value="eng">⚡ 季末調度：加碼電力 (+18 ⚡)</option>
+        <option value="bio">🌾 季末調度：加碼生質 (+18 🌾)</option>
+        <option value="min">🔩 季末調度：加碼零件 (+18 🔩)</option>
+      </select>
+      <button id="btnEndTurn" onclick="requestEndTurnConfirm()" class="btn-primary" style="background:linear-gradient(90deg,#10b981,#059669);color:#000;font-size:0.94rem;">
+        ⏭️ 結束本季並鎖定決策
+      </button>
+    </div>
+  </aside>
+</main>
+
+<!-- ==================== 彈窗 1：開局設定 ==================== -->
+<div class="modal-mask" id="setupModal">
+  <div class="modal-window modal-sm">
+    <div id="setupStep1">
+      <h2 style="color:var(--amber);margin-bottom:8px;">🇹🇼 台灣科技島國策：1987 轉型與永續抉擇</h2>
+      <p style="font-size:0.85rem;color:var(--text-muted);line-height:1.55;">
+        1987 年（民國 76 年）台灣解嚴與開放新政元年！在真實台灣輪廓的 96 個具名鄉鎮生活圈上，透過科技研發、攻防建設與每四年一次的全國大選開票夜角逐台灣未來。
+      </p>
+      <div class="mode-grid">
+        <div class="mode-opt selected" id="mCardSolo" onclick="selectGameMode('solo')">
+          <h3>🧑‍💻 單人策略模式</h3>
+          <p style="font-size:0.78rem;color:var(--text-muted);margin-top:4px;">含 1987 年前情故事提要，可自選發跡重鎮、執政口號與 AI 強度。</p>
+        </div>
+        <div class="mode-opt" id="mCardTeam" onclick="selectGameMode('team')">
+          <h3>🏫 全班分組對抗模式</h3>
+          <p style="font-size:0.78rem;color:var(--text-muted);margin-top:4px;">支援每組一台筆電參與！開局透過命運轉盤抽籤決定各組發跡地與路線。</p>
+        </div>
+      </div>
+
+      <div id="soloOptions">
+        <div class="form-grid">
+          <div>
+            <label style="font-size:0.78rem;color:var(--blue);">1. 選擇發跡重鎮：</label>
+            <select id="soloStartRegion">
+              <option value="0">🏙️ 北台灣（竹北新竹科學城：高科研）</option>
+              <option value="1">🌬️ 中台灣（台中盆地與風場：高電力）</option>
+              <option value="2">🌾 南台灣（台南嘉南平原：高生質/人口）</option>
+              <option value="3">⛰️ 東台灣（花蓮縱谷保育帶：高零件/防禦）</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:0.78rem;color:var(--blue);">2. 選擇初始執政口號：</label>
+            <select id="soloPolicy">
+              <option value="econ">🏭 經濟奇蹟．產業起飛</option>
+              <option value="green">🌿 綠色矽島．永續家園</option>
+              <option value="digital">💻 數位國家．智慧島嶼</option>
+              <option value="bio">💉 生技醫療．健康護國</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:0.78rem;color:var(--blue);">3. 賽制長度：</label>
+            <select id="soloDuration">
+              <option value="32">⚡ 精華 8 年制（1987–1994，32季）</option>
+              <option value="60" selected>🌍 完整 15 年制（1987–2001，60季）</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:0.78rem;color:var(--blue);">4. 對手 AI 強度：</label>
+            <select id="soloDiff">
+              <option value="normal">🌱 標準歷史節奏</option>
+              <option value="hard">⚔️ 菁英戰略挑戰</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="teamOptions" class="hidden">
+        <div class="form-grid">
+          <div>
+            <label style="font-size:0.78rem;color:var(--blue);">參與組別數量：</label>
+            <select id="teamCount" onchange="resetRoulette()">
+              <option value="2">2 組對決</option>
+              <option value="3">3 組鼎立</option>
+              <option value="4" selected>4 組爭霸（每組一台筆電）</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:0.78rem;color:var(--blue);">課堂賽程長度：</label>
+            <select id="teamDuration">
+              <option value="32" selected>⚡ 課堂 8 年制（32季，含兩次大選）</option>
+              <option value="60">🌍 完整 15 年制（60季，含三次大選）</option>
+            </select>
+          </div>
+        </div>
+        <div style="background:#090e1a;border:1px solid var(--amber);border-radius:9px;padding:10px;margin-top:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <strong style="font-size:0.84rem;color:var(--amber);">🎰 班級命運抽籤儀</strong>
+            <button onclick="spinClassRoulette()" style="background:var(--amber);color:#000;border:none;padding:4px 10px;border-radius:5px;font-weight:bold;cursor:pointer;">🎲 啟動全班抽籤</button>
+          </div>
+          <div id="rouletteResult"></div>
+        </div>
+      </div>
+
+      <button onclick="proceedFromSetup()" class="btn-primary" style="background:var(--amber);color:#000;margin-top:14px;">➡️ 下一步</button>
+    </div>
+
+    <div id="setupStoryStep" class="hidden">
+      <h2 style="color:var(--blue);margin-bottom:10px;">📜 1987 年（民國 76 年）：歷史轉折的起點</h2>
+      <div style="background:#090e1a;border-left:4px solid var(--amber);padding:14px;border-radius:8px;font-size:0.9rem;line-height:1.7;margin-bottom:14px;">
+        <p><strong>1987 年春季，台灣正式迎來解嚴與開放新時代。</strong></p>
+        <p style="margin-top:8px;">過去單一威權主導的格局瓦解，全島各地湧現出代表不同願景的新興政團與科技拓荒者。新竹科學園區的晶圓廠日夜運轉，但隨之而來的是龐大的用電危機、環境污染抗爭、網路資訊安全，以及基因改造與疫苗防疫的重大抉擇。</p>
+        <p style="margin-top:8px;color:#fde68a;">請密切關注右側的<strong>「全島即時選情民調條」</strong>——每滿 4 年的選舉夜開票，將直接讓低民意陣營的邊境鄉鎮翻盤倒戈！</p>
+      </div>
+      <button onclick="showGuideBeforeStart()" class="btn-primary" style="background:var(--blue);color:#000;">📖 查看玩法與操作指南</button>
+    </div>
+
+    <div id="setupGuideStep" class="hidden">
+      <h2 style="color:var(--green);margin-bottom:10px;">🧭 四步掌握《台灣科技島國策》</h2>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:0.82rem;line-height:1.5;margin-bottom:14px;">
+        <div style="background:#090e1a;padding:10px;border-radius:8px;border:1px solid #334155;">
+          <strong style="color:var(--amber);">1️⃣ 地圖縮放與攻防破陣</strong><br>
+          滾輪放大台灣地圖可看清 96 個鄉鎮地名！點擊<strong>「⚔️ 強化科技攻勢」</strong>可隨時提升國家進攻力；若敵方要塞太厚，可用兩側領土接壤發動<strong>「💥 圍攻摧毀要塞」</strong>。
+        </div>
+        <div style="background:#090e1a;padding:10px;border-radius:8px;border:1px solid #334155;">
+          <strong style="color:var(--blue);">2️⃣ 國策樹連接線與政策轉向</strong><br>
+          開啟國策樹可看到完整科技演化連線；若走錯互斥路線，可花費 <code>80🔬 + 30🔩</code> 與 <code>-18% 民意</code> 廢止重選。
+        </div>
+        <div style="background:#090e1a;padding:10px;border-radius:8px;border:1px solid #334155;">
+          <strong style="color:var(--red);">3️⃣ 選前造勢與開票夜翻盤</strong><br>
+          每逢選舉年（1990、1994、1998）造勢效果翻倍！開票夜將依相對民意差距，直接讓落後陣營的邊境鄉鎮<strong>翻盤變色</strong>。
+        </div>
+        <div style="background:#090e1a;padding:10px;border-radius:8px;border:1px solid #334155;">
+          <strong style="color:var(--purple);">4️⃣ 隱藏領域專精與神秘體制</strong><br>
+          點滿任一科技線可解鎖終極專精；此外，當你的民意與武力走向<strong>極端路線</strong>時，還會觸發<strong>隱藏治國體制成就</strong>驚喜現身！
+        </div>
+      </div>
+      <button onclick="launchGame()" class="btn-primary" style="background:var(--green);color:#000;font-size:1rem;">🚀 正式進入 1987 台灣戰略地圖！</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 彈窗 2：三欄精美國策樹視窗（含 SVG 動態連接線） ==================== -->
+<div class="modal-mask hidden" id="treeModal">
+  <div class="modal-window">
+    <div class="tree-modal-head">
+      <div>
+        <h2 style="color:var(--blue);font-size:1.18rem;">🌳 國家發展國策樹與隱藏治國體制</h2>
+        <span style="font-size:0.78rem;color:var(--text-muted);">連線代表科技演進前置關係（綠線：已打通 ／ 金線：可研發）；點選已完成國策可執行政策廢止轉向</span>
+      </div>
+      <button onclick="closeModal('treeModal')" style="background:#ef4444;color:#fff;border:none;padding:7px 14px;border-radius:7px;font-weight:bold;cursor:pointer;">✕ 返回台灣地圖</button>
+    </div>
+
+    <div class="tree-modal-body">
+      <div class="tree-scroll-wrap" id="treeScrollWrap">
+        <svg id="treeLinesSvg"></svg>
+        <div class="tree-3cols" id="treeColsContainer"></div>
+        <div class="hidden-section">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="color:#e9d5ff;font-size:0.9rem;">🔮 隱藏終極領域專精（三選一）與 ？？？神秘治國體制</strong>
+            <span style="font-size:0.75rem;color:#c084fc;">達成特定政治與社會極端條件時，將觸發隱藏成就驚喜現身！</span>
+          </div>
+          <div class="hidden-5grid" id="hiddenCardsContainer"></div>
+        </div>
+      </div>
+
+      <div class="inspector-side">
+        <div>
+          <div style="font-size:0.76rem;color:var(--amber);font-weight:bold;">📋 國策審查與政治評估</div>
+          <h3 id="tInspTitle" style="margin:6px 0;font-size:1.05rem;">請點選左側任一國策</h3>
+          <p id="tInspDesc" style="font-size:0.8rem;color:var(--text-muted);line-height:1.45;">
+            查看研發所需的科研點數、電力、生質與礦產零件，以及對民意上限與環境的影響。
+          </p>
+          <div id="tInspCost" style="margin:8px 0;padding:7px;background:#1e293b;border-radius:6px;font-size:0.8rem;color:var(--blue);"></div>
+          <div id="tInspEffects" style="font-size:0.8rem;line-height:1.5;"></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;margin-top:10px;">
+          <button id="btnDoResearch" disabled onclick="executeFocusResearch()" class="btn-primary" style="background:var(--amber);color:#000;">
+            選擇可用國策
+          </button>
+          <button id="btnRepealFocus" class="hidden" onclick="requestRepealConfirm()" class="btn-primary" style="background:#7f1d1d;color:#fecaca;border:1px solid #ef4444;font-size:0.8rem;">
+            🔄 廢止此國策（耗 80🔬 + 30🔩，民意 -18%）
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 彈窗 3：多機筆電同步碼 ==================== -->
+<div class="modal-mask hidden" id="syncModal">
+  <div class="modal-window modal-sm">
+    <h2 style="color:var(--blue);margin-bottom:8px;">💻 小組筆電協作與進度同步器</h2>
+    <p style="font-size:0.84rem;color:var(--text-muted);line-height:1.5;margin-bottom:10px;">
+      各組在自己筆電操作完本季後，複製下方的<strong>「戰局同步碼」</strong>貼到下一組筆電或老師投影機中接力進行！
+    </p>
+    <textarea id="syncCodeBox" rows="4" style="width:100%;background:#090e1a;color:#34d399;border:1px solid #475569;border-radius:8px;padding:8px;font-family:monospace;font-size:0.78rem;"></textarea>
+    <div style="display:flex;gap:8px;margin-top:10px;">
+      <button onclick="copySyncCode()" style="flex:1;padding:9px;background:var(--blue);color:#000;font-weight:bold;border:none;border-radius:6px;cursor:pointer;">📋 複製本季戰局碼</button>
+      <button onclick="loadSyncCode()" style="flex:1;padding:9px;background:var(--green);color:#000;font-weight:bold;border:none;border-radius:6px;cursor:pointer;">📥 匯入他組戰局碼</button>
+      <button onclick="closeModal('syncModal')" style="padding:9px 14px;background:#334155;color:#fff;border:none;border-radius:6px;cursor:pointer;">關閉</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 彈窗 4：小組計票器 ==================== -->
+<div class="modal-mask hidden" id="voteModal">
+  <div class="modal-window modal-sm">
+    <h2 style="color:var(--amber);margin-bottom:8px;">🗳️ 小組內部決策投票器</h2>
+    <div id="voteItemsList" style="max-height:320px;overflow-y:auto;"></div>
+    <div style="display:flex;gap:8px;margin-top:12px;">
+      <button onclick="applyVoteChoice()" style="flex:1;padding:10px;background:var(--amber);color:#000;font-weight:bold;border:none;border-radius:7px;cursor:pointer;">✅ 採用最高票選項</button>
+      <button onclick="closeModal('voteModal')" style="padding:10px 14px;background:#334155;color:#fff;border:none;border-radius:7px;cursor:pointer;">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 彈窗 5：選舉夜開票大洗牌 / 事件通報 ==================== -->
+<div class="modal-mask hidden" id="eventModal">
+  <div class="modal-window modal-sm" style="border-color:var(--amber);">
+    <h2 id="evTitle" style="color:var(--amber);margin-bottom:10px;">📢 情勢通報</h2>
+    <div id="evBody" style="font-size:0.9rem;line-height:1.6;margin-bottom:14px;"></div>
+    <div id="evChoices"></div>
+  </div>
+</div>
+
+<script>
+// ==================== 1. Web Audio API 動態合成背景音樂 ====================
+let audioCtx = null, bgmPlaying = false, bgmTimer = null;
+function initAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+function toggleBGM() {
+  initAudio();
+  bgmPlaying = !bgmPlaying;
+  const btn = document.getElementById('bgmBtn');
+  if (bgmPlaying) {
+    btn.textContent = '🔊 音樂：開'; btn.style.borderColor = '#34d399';
+    startAmbientLoop();
+  } else {
+    btn.textContent = '🔇 音樂：關'; btn.style.borderColor = '#334155';
+    clearInterval(bgmTimer);
+  }
+}
+function startAmbientLoop() {
+  clearInterval(bgmTimer);
+  const scale = [130.81, 146.83, 164.81, 196.00, 220.00, 261.63, 293.66, 329.63];
+  let step = 0;
+  const playNote = () => {
+    if (!bgmPlaying || !audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = step % 4 === 0 ? 'triangle' : 'sine';
+    osc.frequency.setValueAtTime(scale[(step * 3 + Math.floor(step / 4)) % scale.length], now);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.exponentialRampToValueAtTime(0.032, now + 0.4);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + 2.2);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(now); osc.stop(now + 2.3);
+    step++;
+  };
+  playNote();
+  bgmTimer = setInterval(playNote, 1800);
+}
+function playSFX(type) {
+  if (!bgmPlaying || !audioCtx) return;
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.connect(gain); gain.connect(audioCtx.destination);
+  osc.type = type === 'alert' ? 'sawtooth' : 'triangle';
+  osc.frequency.setValueAtTime(type === 'alert' ? 280 : 440, now);
+  osc.frequency.setValueAtTime(type === 'alert' ? 210 : 659.25, now + 0.12);
+  gain.gain.setValueAtTime(0.055, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+  osc.start(now); osc.stop(now + 0.36);
+}
+
+// ==================== 2. 執政口號與發跡地 ====================
+const POLICIES = {
+  econ:    { name: '🏭 經濟奇蹟．產業起飛' },
+  green:   { name: '🌿 綠色矽島．永續家園' },
+  digital: { name: '💻 數位國家．智慧島嶼' },
+  bio:     { name: '💉 生技醫療．健康護國' }
+};
+
+const START_REGIONS = [
+  { name: '北台灣（竹北新竹科學城）', target: { x: 325, y: 125 }, bonus: { rp: 45, eng: 10, bio: 10, min: 10, def: 1 } },
+  { name: '中台灣（台中盆地與風場）', target: { x: 295, y: 235 }, bonus: { rp: 15, eng: 35, bio: 15, min: 15, def: 1 } },
+  { name: '南台灣（台南嘉南平原）', target: { x: 245, y: 425 }, bonus: { rp: 15, eng: 10, bio: 40, min: 10, def: 1 } },
+  { name: '東台灣（花蓮縱谷保育帶）', target: { x: 395, y: 290 }, bonus: { rp: 15, eng: 15, bio: 10, min: 40, def: 2 } }
+];
+
+// ==================== 3. 國策樹資料（修正鐵腕民意上限鎖死 45% + 互斥） ====================
+const FOCUSES = [
+  // 資訊線
+  { id: 'info_1', cat: 'info', tier: 1, name: '全民寬頻與智慧交通', icon: '📱', cost: { rp: 70, eng: 15, bio: 0, min: 15 }, prereq: [], mutex: [],
+    desc: '普及即時交通資訊與數位網路服務，突破時空限制。',
+    fx: { rpRate: 14, stab: 5, def: 1 }, pros: ['每季科研 +14', '民意穩定 +5%', '基礎防禦 +1'], cons: [] },
+  { id: 'info_2a', cat: 'info', tier: 2, name: 'AI 算力中心狂潮', icon: '🤖', cost: { rp: 135, eng: 40, bio: 0, min: 25 }, prereq: ['info_1'], mutex: ['info_2b'],
+    desc: '建設大型運算機房，科研與經濟爆發，但高耗電與假訊息引發爭議。',
+    fx: { rpRate: 34, engRate: -10, stab: -14, eco: -10, atk: 2 }, pros: ['每季科研 +34', '進攻力 +2'], cons: ['民意 -14%', '永續 -10 / 電力 -10/季'] },
+  { id: 'info_2b', cat: 'info', tier: 2, name: '資安立法與停看查防線', icon: '🛡️', cost: { rp: 135, eng: 20, bio: 0, min: 25 }, prereq: ['info_1'], mutex: ['info_2a'],
+    desc: '制定《資通安全管理法》與識讀教育，強力抵禦資訊滲透與詐騙。',
+    fx: { rpRate: 16, stab: 12, def: 3 }, pros: ['基礎防禦 +3', '民意穩定 +12%', '科研 +16/季'], cons: [] },
+  { id: 'info_3a', cat: 'info', tier: 3, name: '大數據輿情監控網', icon: '👁️', cost: { rp: 210, eng: 55, bio: 0, min: 45 }, prereq: ['info_2a'], mutex: [],
+    desc: '全面監測社會動態與網路言論，強化控制力但壓縮公民自由。',
+    fx: { rpRate: 30, engRate: -8, stab: -18, atk: 2, def: 2 }, pros: ['科研 +30/季', '攻防各 +2'], cons: ['民意大幅下降 -18%'] },
+  { id: 'info_3b', cat: 'info', tier: 3, name: '無人自動化智慧工廠', icon: '🦾', cost: { rp: 210, eng: 60, bio: 0, min: 50 }, prereq: ['info_2a', 'info_2b'], reqAny: true, mutex: [],
+    desc: '導入工業機器人與自動化產線，大幅提升精密零件與科研產出。',
+    fx: { rpRate: 26, engRate: -8, minRate: 16, stab: -4, eco: -5, atk: 1, def: 1 }, pros: ['零件 +16/季 / 科研 +26/季'], cons: ['民意 -4% / 永續 -5'] },
+  { id: 'info_3c', cat: 'info', tier: 3, name: '全民數位素養教育', icon: '🎓', cost: { rp: 200, eng: 25, bio: 15, min: 20 }, prereq: ['info_2b'], mutex: [],
+    desc: '將媒體識讀與負責使用科技納入國民教育，厚植公民社會信任。',
+    fx: { rpRate: 22, stab: 16, eco: 5, def: 2 }, pros: ['民意穩定 +16%', '防禦 +2 / 永續 +5'], cons: [] },
+  { id: 'info_4', cat: 'info', tier: 4, name: 'GPS 智慧城鄉執法網', icon: '🛰️', cost: { rp: 310, eng: 65, bio: 0, min: 80 }, prereq: ['info_3a', 'info_3b', 'info_3c'], reqAny: true, mutex: [],
+    desc: '結合即時交通導引與偏鄉廢棄物 GPS 追蹤攝影，杜絕環境破壞。',
+    fx: { rpRate: 32, minRate: 10, stab: 10, eco: 16, atk: 1, def: 2 }, pros: ['環境永續 +16', '科研 +32/季 / 民意 +10%'], cons: [] },
+  { id: 'info_5', cat: 'info', tier: 5, name: '💠 量子雲端國家大腦', icon: '💠', cost: { rp: 450, eng: 110, bio: 0, min: 120 }, prereq: ['info_4'], mutex: [],
+    desc: '建成國家級量子運算中心，資訊科技線終極奇點！',
+    fx: { rpRate: 65, engRate: -15, minRate: 15, stab: 10, eco: 5, atk: 3, def: 3 }, pros: ['科研 +65/季', '攻防各 +3'], cons: [] },
+
+  // 能源線
+  { id: 'eng_1', cat: 'energy', tier: 1, name: '工業基載供電擴張', icon: '🏭', cost: { rp: 70, eng: 10, bio: 0, min: 20 }, prereq: [], mutex: [],
+    desc: '供應科學園區與工廠穩定電力，帶動經濟起飛，但火力排碳增加。',
+    fx: { rpRate: 16, engRate: 18, eco: -10, atk: 1 }, pros: ['電力 +18/季 / 科研 +16/季'], cons: ['環境永續 -10'] },
+  { id: 'eng_2a', cat: 'energy', tier: 2, name: '重啟核能與大型火力', icon: '☢️', cost: { rp: 140, eng: 20, bio: 0, min: 40 }, prereq: ['eng_1'], mutex: ['eng_2b'],
+    desc: '提供海量穩定基載電力，但核廢料儲放與空污抗議使民意劇烈動盪。',
+    fx: { rpRate: 30, engRate: 36, minRate: 8, stab: -16, eco: -12, atk: 2 }, pros: ['電力 +36/季 / 科研 +30/季'], cons: ['民意 -16% / 永續 -12'] },
+  { id: 'eng_2b', cat: 'energy', tier: 2, name: '太陽能與離岸風力轉型', icon: '🌬️', cost: { rp: 140, eng: 25, bio: 0, min: 40 }, prereq: ['eng_1'], mutex: ['eng_2a'],
+    desc: '建置再生能源並【解鎖開發西部離岸風場海域】！',
+    fx: { rpRate: 18, engRate: 24, stab: -5, eco: 18, def: 1, seaUnlock: true }, pros: ['🌊 解鎖佔領「離岸風場海域」！', '永續 +18 / 電力 +24/季'], cons: ['民意 -5%'] },
+  { id: 'eng_3a', cat: 'energy', tier: 3, name: '超高壓重工業特區', icon: '⚡', cost: { rp: 215, eng: 40, bio: 0, min: 65 }, prereq: ['eng_2a'], mutex: [],
+    desc: '打造高耗能重工業與石化園區，物資產出驚人但生態嚴重惡化。',
+    fx: { rpRate: 28, engRate: 25, minRate: 22, stab: -12, eco: -16, atk: 2, def: 1 }, pros: ['零件 +22/季 / 電力 +25/季'], cons: ['環境永續 -16 / 民意 -12%'] },
+  { id: 'eng_3b', cat: 'energy', tier: 3, name: '智慧電網與儲能電池', icon: '🔋', cost: { rp: 210, eng: 35, bio: 0, min: 60 }, prereq: ['eng_2a', 'eng_2b'], reqAny: true, mutex: [],
+    desc: '建置大型儲能站與智慧調度電網，大幅降低跳電與限電風險。',
+    fx: { rpRate: 22, engRate: 28, minRate: 8, stab: 8, eco: 10, def: 2 }, pros: ['電力 +28/季 / 民意 +8% / 防禦 +2'], cons: [] },
+  { id: 'eng_3c', cat: 'energy', tier: 3, name: '潮汐與地熱深層探勘', icon: '🌋', cost: { rp: 210, eng: 35, bio: 0, min: 55 }, prereq: ['eng_2b'], mutex: [],
+    desc: '開發台灣豐富的地熱與海洋能，成為穩定潔淨的再生基載電力。',
+    fx: { rpRate: 20, engRate: 32, minRate: 6, stab: 10, eco: 16, def: 1 }, pros: ['電力 +32/季 / 永續 +16'], cons: [] },
+  { id: 'eng_4', cat: 'energy', tier: 4, name: '環保稽查與光電回收法', icon: '♻️', cost: { rp: 310, eng: 55, bio: 20, min: 65 }, prereq: ['eng_3a', 'eng_3b', 'eng_3c'], reqAny: true, mutex: [],
+    desc: '嚴格稽查電廠排放並建立太陽能板回收基金，兼顧用電與環保。',
+    fx: { rpRate: 25, engRate: 20, bioRate: 10, minRate: 12, stab: 18, eco: 24, def: 2 }, pros: ['永續 +24 / 民意 +18%'], cons: [] },
+  { id: 'eng_5', cat: 'energy', tier: 5, name: '☀️ 可控核融合人造太陽', icon: '☀️', cost: { rp: 460, eng: 95, bio: 0, min: 140 }, prereq: ['eng_4'], mutex: [],
+    desc: '點燃終極潔淨核融合，能源科技線終極奇點！',
+    fx: { rpRate: 60, engRate: 80, minRate: 20, stab: 15, eco: 25, atk: 2, def: 3 }, pros: ['電力 +80/季 / 科研 +60/季'], cons: [] },
+
+  // 生技線
+  { id: 'bio_1', cat: 'bio', tier: 1, name: '現代生技農業與公衛', icon: '🌱', cost: { rp: 70, eng: 10, bio: 15, min: 10 }, prereq: [], mutex: [],
+    desc: '改良農業技術並建立基礎防疫網，人口與生質原料穩健成長。',
+    fx: { rpRate: 14, bioRate: 18, stab: 6, eco: 6, pop: 40, def: 1 }, pros: ['生質 +18/季 / 人口 +40萬'], cons: [] },
+  { id: 'bio_2a', cat: 'bio', tier: 2, name: '抗病蟲害基改作物量產', icon: '🌽', cost: { rp: 135, eng: 20, bio: 35, min: 20 }, prereq: ['bio_1'], mutex: ['bio_2b'],
+    desc: '大量種植基改作物使生質原料暴增，但缺乏標示引發食安恐慌。',
+    fx: { rpRate: 24, bioRate: 38, stab: -15, eco: 8, pop: 60, atk: 1 }, pros: ['生質 +38/季 / 人口 +60萬'], cons: ['民意 -15%（食安疑慮）'] },
+  { id: 'bio_2b', cat: 'bio', tier: 2, name: '國家級疫苗研發與審查', icon: '💉', cost: { rp: 135, eng: 25, bio: 35, min: 20 }, prereq: ['bio_1'], mutex: ['bio_2a'],
+    desc: '嚴格審查疫苗安全並公開透明公告副作用，築起最強邊境防疫壁壘！',
+    fx: { rpRate: 18, bioRate: 16, stab: 15, pop: 50, def: 4 }, pros: ['基礎防禦 +4 / 民意 +15%'], cons: [] },
+  { id: 'bio_3a', cat: 'bio', tier: 3, name: '商業生物複製與基因專利', icon: '🐑', cost: { rp: 215, eng: 45, bio: 60, min: 35 }, prereq: ['bio_2a'], mutex: [],
+    desc: '開放高價商業複製服務賺取巨額資金，但生命商品化引發道德抗議。',
+    fx: { rpRate: 38, bioRate: 25, minRate: 10, stab: -20, eco: -8, pop: 20, atk: 2 }, pros: ['科研 +38/季 / 生質 +25/季'], cons: ['民意劇降 -20%'] },
+  { id: 'bio_3b', cat: 'bio', tier: 3, name: 'mRNA 快速應變平台', icon: '🧪', cost: { rp: 210, eng: 40, bio: 55, min: 35 }, prereq: ['bio_2a', 'bio_2b'], reqAny: true, mutex: [],
+    desc: '建立模組化核酸疫苗產線，面對突發新型病毒能迅速量產防護。',
+    fx: { rpRate: 28, engRate: -5, bioRate: 20, stab: 12, pop: 60, def: 3 }, pros: ['基礎防禦 +3 / 人口 +60萬'], cons: [] },
+  { id: 'bio_3c', cat: 'bio', tier: 3, name: '瀕危物種基因庫與復育', icon: '🦦', cost: { rp: 205, eng: 25, bio: 50, min: 30 }, prereq: ['bio_2b'], mutex: [],
+    desc: '復育台灣黑熊、石虎等瀕危物種，贏得國際環保與永續讚譽。',
+    fx: { rpRate: 20, bioRate: 22, stab: 14, eco: 24, pop: 30, def: 1 }, pros: ['環境永續 +24 / 民意 +14%'], cons: [] },
+  { id: 'bio_4', cat: 'bio', tier: 4, name: '食安標示與生命倫理法', icon: '📜', cost: { rp: 310, eng: 40, bio: 75, min: 50 }, prereq: ['bio_3a', 'bio_3b', 'bio_3c'], reqAny: true, mutex: [],
+    desc: '強制基改食品標示並立法規範複製技術邊界，全面化解食安爭議。',
+    fx: { rpRate: 25, bioRate: 25, stab: 20, eco: 15, pop: 70, def: 2 }, pros: ['民意穩定 +20% / 永續 +15'], cons: [] },
+  { id: 'bio_5', cat: 'bio', tier: 5, name: '🧬 通用型全病毒免疫護盾', icon: '🧬', cost: { rp: 450, eng: 85, bio: 130, min: 85 }, prereq: ['bio_4'], mutex: [],
+    desc: '掌握細胞修復與廣譜免疫核心技術，生物醫療線終極奇點！',
+    fx: { rpRate: 55, bioRate: 50, stab: 20, eco: 15, pop: 150, atk: 1, def: 5 }, pros: ['防禦 +5 / 人口 +150萬'], cons: [] },
+
+  // 隱藏國策與治國體制
+  { id: 'hid_info_master', cat: 'hidden', tier: 6, name: '【專精】絕對數位神權', icon: '🧠', cost: { rp: 380, eng: 90, bio: 0, min: 90 }, mutex: ['hid_eng_master', 'hid_bio_master'],
+    ruleText: '條件：完成「量子雲端國家大腦」',
+    checkRule: (c) => c.completed.includes('info_5'),
+    desc: '資訊算力達到神級境界，獲得巨量科研與進攻紅利！',
+    fx: { rpRate: 90, minRate: 20, stab: 10, atk: 4, def: 4, regime: '數位神權體制' },
+    pros: ['每季科研 +90', '進攻 +4 / 防禦 +4'], cons: [] },
+
+  { id: 'hid_eng_master', cat: 'hidden', tier: 6, name: '【專精】永動機零碳帝國', icon: '⚡', cost: { rp: 380, eng: 80, bio: 0, min: 110 }, mutex: ['hid_info_master', 'hid_bio_master'],
+    ruleText: '條件：完成「可控核融合人造太陽」',
+    checkRule: (c) => c.completed.includes('eng_5'),
+    desc: '徹底擺脫能源匱乏，全島電力與零件產出呈幾何級數爆發！',
+    fx: { rpRate: 50, engRate: 120, bioRate: 30, minRate: 40, stab: 15, eco: 30, atk: 3, def: 3, regime: '零碳能源帝國' },
+    pros: ['電力 +120/季 / 零件 +40/季', '永續 +30'], cons: [] },
+
+  { id: 'hid_bio_master', cat: 'hidden', tier: 6, name: '【專精】新人類基因飛昇', icon: '🦋', cost: { rp: 380, eng: 80, bio: 110, min: 80 }, mutex: ['hid_info_master', 'hid_eng_master'],
+    ruleText: '條件：完成「通用型全病毒免疫護盾」',
+    checkRule: (c) => c.completed.includes('bio_5'),
+    desc: '國民壽命與健康大幅飛躍，人口與防疫壁壘達到不可撼動之境！',
+    fx: { rpRate: 60, bioRate: 80, stab: 25, eco: 20, pop: 300, atk: 2, def: 6, regime: '基因飛昇文明' },
+    pros: ['人口 +300萬 / 防禦 +6', '民意 +25%'], cons: [] },
+
+  { id: 'hid_secret_ally', cat: 'hidden', tier: 6, name: '【秘密結盟】跨陣營綠能與技術互助協定', icon: '🤝', cost: { rp: 180, eng: 30, bio: 30, min: 30 },
+    mutex: ['hid_shadow_coalition'],
+    ruleText: '暗藏條件：連續多季與他國和平共處且路線互補',
+    checkRule: (c) => (G.peaceSeasons[c.id] || 0) >= 6 && c.eco >= 68 && G.countries.length >= 2,
+    desc: '【外交彩蛋】透過私下技術交流與互不侵犯默契，全島科研與生質產出提升，且與他國同時搶地時優先和平協調！',
+    fx: { rpRate: 30, bioRate: 20, stab: 8, eco: 8, regime: '跨陣營互助協定', secretAlly: true },
+    pros: ['科研 +30/季 / 生質 +20/季 / 永續 +8', '搶地衝突時享有外交優先協調權！'], cons: ['不可與在野制衡同盟並存'] },
+
+  { id: 'hid_shadow_coalition', cat: 'hidden', tier: 6, name: '【秘密結盟】影子內閣．在野制衡同盟', icon: '🕵️', cost: { rp: 160, eng: 35, bio: 20, min: 35 },
+    mutex: ['hid_secret_ally'],
+    ruleText: '暗藏條件：民意落後領先陣營但保有防禦與科技底蘊',
+    checkRule: (c) => {
+      const topStab = Math.max(...G.countries.map(x => x.stability));
+      return (topStab - c.stability) >= 10 && c.completed.length >= 4 && c.baseDef >= 2;
+    },
+    desc: '【在野彩蛋】串聯各路在野力量制衡執政強權！大幅提升大選抗磁吸韌性，並降低所有國策研發消耗。',
+    fx: { rpRate: 35, stab: 10, def: 3, regime: '影子制衡同盟', shadowAlly: true },
+    pros: ['基礎防禦 +3 / 科研 +35/季', '四年大選免疫被領先者磁吸翻盤！'], cons: ['不可與跨陣營互助協定並存'] },
+
+  { id: 'hid_charter_eco', cat: 'hidden', tier: 6, name: '【價值覺醒】世代正義．百年永續憲章', icon: '🌏', cost: { rp: 200, eng: 25, bio: 40, min: 25 },
+    mutex: ['hid_fast_dev', 'hid_transparent_gov'],
+    ruleText: '暗藏條件：年度考驗多次堅定選擇守護環境與下一代',
+    checkRule: (c) => (c.quizTendency?.eco || 0) >= 2 && c.eco >= 75,
+    desc: '【考驗傾向彩蛋】你用一次次關鍵抉擇證明了對土地的承諾！全島環境永續大幅躍升，並大幅減免工業建設的生態負荷。',
+    fx: { rpRate: 25, bioRate: 25, stab: 12, eco: 22, ecoShield: true },
+    pros: ['環境永續 +22 / 民意 +12%', '所有工業與礦區設施的環境負荷減半！'], cons: ['價值觀憲章三選一'] },
+
+  { id: 'hid_fast_dev', cat: 'hidden', tier: 6, name: '【價值覺醒】效率至上．快速開發特區', icon: '⚙️', cost: { rp: 200, eng: 45, bio: 0, min: 45 },
+    mutex: ['hid_charter_eco', 'hid_transparent_gov'],
+    ruleText: '暗藏條件：年度考驗多次選擇衝刺產能與開發效率',
+    checkRule: (c) => (c.quizTendency?.econ || 0) >= 2,
+    desc: '【考驗傾向彩蛋】排除萬難追求最高建設效率！電力、零件與科研產能全面爆發，但環境負擔與民意波動加劇。',
+    fx: { rpRate: 45, engRate: 30, minRate: 25, stab: -8, eco: -12, atk: 2 },
+    pros: ['科研 +45 / 電力 +30 / 零件 +25/季', '進攻力 +2'], cons: ['永續 -12 / 民意 -8%（價值觀憲章三選一）'] },
+
+  { id: 'hid_transparent_gov', cat: 'hidden', tier: 6, name: '【價值覺醒】程序正義．透明治理機制', icon: '⚖️', cost: { rp: 190, eng: 25, bio: 25, min: 25 },
+    mutex: ['hid_charter_eco', 'hid_fast_dev'],
+    ruleText: '暗藏條件：年度考驗多次選擇重視法規審查與資訊公開',
+    checkRule: (c) => (c.quizTendency?.rule || 0) >= 2,
+    desc: '【考驗傾向彩蛋】建立制度化審查與公開透明治理典範！政策廢止轉向成本大幅減免，且社會穩定度極高。',
+    fx: { rpRate: 30, stab: 15, eco: 8, def: 2, transparentBuff: true },
+    pros: ['民意 +15% / 防禦 +2 / 永續 +8', '政策轉向或衝突時民意減半損耗！'], cons: ['價值觀憲章三選一'] },
+
+  { id: 'hid_populism', cat: 'hidden', tier: 6, name: '【體制Buff】全民公投．民粹福利國', icon: '📣', cost: { rp: 250, eng: 40, bio: 75, min: 40 },
+    mutex: ['hid_authoritarian'],
+    ruleText: '條件：全島民意佔比 ≥ 46% 且完成「數位素養教育」或「食安倫理法」（與威權體制互斥）',
+    checkRule: (c) => c.stability >= 46 && (c.completed.includes('info_3c') || c.completed.includes('bio_4')),
+    desc: '【純民意路線】以壓倒性民意為後盾！民意維持在 100% 滿分天花板內且享有民意抗跌光環，四年大選時對鄰國邊境的「和平磁吸搶地」數量翻倍！',
+    fx: { rpRate: 45, bioRate: 40, stab: 25, eco: 15, pop: 180, atk: 1, def: 2, regime: '民粹公投體制', populismBuff: true },
+    pros: ['大選磁吸鄰國生活圈數量翻倍！', '大選磁吸鄰國生活圈數量翻倍！ / 民意每季自然+3%（上限100%）'], cons: ['不可與鐵腕威權體制並存'] },
+
+  { id: 'hid_authoritarian', cat: 'hidden', tier: 6, name: '【體制Buff】鐵腕戒嚴．威權鎮壓', icon: '🚔', cost: { rp: 200, eng: 85, bio: 0, min: 85 },
+    mutex: ['hid_populism'],
+    ruleText: '條件：全島民意佔比 ≤ 22% 且 基礎防禦 ≥ 4 並點出「大數據監控」或「重啟核能」（可與領域專精疊加，與民粹互斥）',
+    checkRule: (c) => c.stability <= 22 && c.baseDef >= 4 && (c.completed.includes('info_3a') || c.completed.includes('eng_2a')),
+    desc: '【高壓軍管治國 Buff】以強大國家機器取代選票！解除低民意攻防與生產懲罰，凍結大選掉地，並額外獲得高壓控制力與建設產出加分。',
+    fx: { rpRate: 45, engRate: -20, minRate: -15, stab: -8, eco: -10, atk: 5, def: 5, regime: '鐵腕威權體制', ironFist: true },
+    pros: ['免疫低民意罷工＆進攻力不受低民意折損！', '凍結大選掉地 / 進攻 +5 / 防禦 +5'], cons: ['民意上限鎖死 45%（無法靠選戰磁吸搶地）', '每季扣除 20⚡ 與 15🔩 維穩'] }
+];
+
+// ==================== 4. 真實台灣海岸線輪廓 ＋ 96 個具名鄉鎮生活圈生成演算法 ====================
+// 真實台灣本島海岸線多邊形（北起富貴角、三貂角、蘇澳、花蓮、台東、鵝鑾鼻、高雄、安平、雲林、彰化、台中、竹苗、淡水）
+const TW_MAINLAND_POLY = [
+  [388,36],[412,42],[444,58],[436,78],[432,115],[436,142],[418,175],[406,225],[396,285],[382,350],[366,420],[345,495],[318,568],[304,638],[284,652],[272,625],[262,570],[242,515],[218,472],[204,425],[204,370],[214,315],[234,255],[252,195],[278,142],[306,102],[344,62],[368,42]
+];
+
+// 96 個真實具名台灣鄉鎮生活圈種子點（自動透過 Voronoi 鑲嵌切割出自然有機縣市鄉鎮版圖！）
+const TOWN_SEEDS = [
+  // 北部
+  { name:'淡水三芝', x:368, y:48, t:'farm' }, { name:'金山萬里', x:395, y:45, t:'hill' }, { name:'基隆港區', x:416, y:54, t:'city' }, { name:'瑞芳貢寮', x:436, y:64, t:'hill' },
+  { name:'士林北投', x:378, y:64, t:'city' }, { name:'內湖汐止', x:400, y:68, t:'city' }, { name:'雙北核心', x:384, y:80, t:'city' }, { name:'板橋中和', x:368, y:84, t:'city' },
+  { name:'新店深坑', x:394, y:94, t:'hill' }, { name:'三峽鶯歌', x:362, y:100, t:'city' }, { name:'烏來山區', x:396, y:112, t:'hill' },
+  { name:'林口蘆竹', x:344, y:72, t:'city' }, { name:'桃園中壢', x:348, y:90, t:'city' }, { name:'大園觀音', x:324, y:86, t:'city' }, { name:'楊梅龍潭', x:338, y:108, t:'city' }, { name:'復興雪霸', x:368, y:122, t:'hill' },
+  { name:'竹北科學城', x:318, y:112, t:'city' }, { name:'新竹香山', x:304, y:124, t:'city' }, { name:'竹東寶山', x:332, y:128, t:'city' }, { name:'尖石五峰', x:354, y:142, t:'hill' },
+  { name:'竹南頭份', x:296, y:140, t:'city' }, { name:'後龍通霄', x:280, y:158, t:'farm' }, { name:'苗栗公館', x:306, y:158, t:'farm' }, { name:'大湖泰安', x:334, y:164, t:'hill' }, { name:'三義苑裡', x:286, y:178, t:'farm' },
+
+  // 中部
+  { name:'大甲清水', x:266, y:190, t:'city' }, { name:'沙鹿梧棲', x:260, y:210, t:'city' }, { name:'豐原后里', x:296, y:194, t:'city' }, { name:'台中核心', x:288, y:214, t:'city' },
+  { name:'大里霧峰', x:296, y:232, t:'city' }, { name:'東勢新社', x:322, y:204, t:'hill' }, { name:'和平梨山', x:358, y:202, t:'hill' },
+  { name:'鹿港線西', x:246, y:232, t:'farm' }, { name:'彰化花壇', x:268, y:236, t:'city' }, { name:'員林溪湖', x:264, y:256, t:'farm' }, { name:'二林芳苑', x:240, y:264, t:'farm' }, { name:'田中北斗', x:268, y:276, t:'farm' },
+  { name:'埔里國姓', x:324, y:234, t:'hill' }, { name:'草屯南投', x:294, y:256, t:'farm' }, { name:'集集水里', x:312, y:276, t:'hill' }, { name:'仁愛合歡', x:354, y:244, t:'hill' }, { name:'信義玉山', x:336, y:304, t:'hill' },
+  { name:'麥寮台西', x:224, y:294, t:'city' }, { name:'虎尾西螺', x:252, y:296, t:'farm' }, { name:'斗六古坑', x:282, y:302, t:'farm' }, { name:'北港口湖', x:220, y:322, t:'farm' }, { name:'斗南大埤', x:256, y:320, t:'farm' },
+
+  // 南部
+  { name:'布袋東石', x:214, y:350, t:'farm' }, { name:'朴子太保', x:242, y:346, t:'farm' }, { name:'嘉義民雄', x:272, y:344, t:'city' }, { name:'中埔竹崎', x:296, y:348, t:'hill' }, { name:'阿里山區', x:326, y:348, t:'hill' },
+  { name:'鹽水新營', x:234, y:374, t:'farm' }, { name:'麻豆佳里', x:216, y:396, t:'farm' }, { name:'善化南科', x:248, y:396, t:'city' }, { name:'玉井楠西', x:286, y:392, t:'hill' },
+  { name:'安平中西', x:214, y:424, t:'med' }, { name:'永康歸仁', x:246, y:424, t:'city' }, { name:'關廟龍崎', x:278, y:422, t:'hill' },
+  { name:'岡山路竹', x:226, y:452, t:'city' }, { name:'旗山美濃', x:268, y:450, t:'farm' }, { name:'甲仙那瑪夏', x:308, y:426, t:'hill' }, { name:'桃源茂林', x:314, y:464, t:'hill' },
+  { name:'左營鼓山', x:218, y:476, t:'med' }, { name:'鳳山小港', x:244, y:484, t:'city' }, { name:'大寮林園', x:252, y:506, t:'city' },
+  { name:'屏東九如', x:274, y:482, t:'farm' }, { name:'潮州內埔', x:282, y:512, t:'farm' }, { name:'東港林邊', x:258, y:534, t:'farm' }, { name:'三地門霧台', x:304, y:504, t:'hill' },
+  { name:'枋寮春日', x:274, y:562, t:'farm' }, { name:'車城牡丹', x:284, y:596, t:'hill' }, { name:'恆春墾丁', x:292, y:632, t:'hill' },
+
+  // 東部
+  { name:'頭城礁溪', x:422, y:92, t:'farm' }, { name:'宜蘭羅東', x:416, y:118, t:'farm' }, { name:'三星大同', x:392, y:136, t:'hill' }, { name:'蘇澳南澳', x:414, y:154, t:'hill' },
+  { name:'秀林太魯閣', x:388, y:186, t:'hill' }, { name:'花蓮吉安', x:398, y:218, t:'city' }, { name:'壽豐鳳林', x:386, y:252, t:'farm' }, { name:'光復瑞穗', x:378, y:292, t:'farm' }, { name:'玉里富里', x:368, y:336, t:'farm' }, { name:'卓溪山脈', x:354, y:318, t:'hill' },
+  { name:'長濱成功', x:374, y:384, t:'farm' }, { name:'池上關山', x:354, y:386, t:'farm' }, { name:'海端延平', x:336, y:414, t:'hill' }, { name:'台東卑南', x:352, y:444, t:'city' },
+  { name:'知本太麻里', x:336, y:488, t:'hill' }, { name:'金峰達仁', x:314, y:534, t:'hill' }, { name:'大武南迴', x:314, y:574, t:'hill' }
+];
+
+// 離岸風場與澎湖離島（獨立多邊形）
+const OFFSHORE_ZONES = [
+  { id:'off_penghu', name:'澎湖群島風場', t:'sea', cx:135, cy:330, pts:'118,312 152,312 155,348 115,348' },
+  { id:'off_wind_n', name:'桃竹苗離岸風場', t:'sea', cx:265, cy:115, pts:'242,90 296,86 276,142 232,136' },
+  { id:'off_wind_c', name:'彰化外海黃金風場', t:'sea', cx:215, cy:228, pts:'194,188 244,188 230,262 184,256' },
+  { id:'off_wind_s', name:'雲嘉外海潮汐風場', t:'sea', cx:188, cy:325, pts:'170,288 214,292 204,360 162,354' }
+];
+
+const TERRAIN_META = {
+  city: { icon: '🏙️', name: '科技產業廊帶', base: { rp: 8, eng: 2, bio: 0, min: 2 }, devName: '智慧研發園區', devGain: '+10🔬 +5⚡/季' },
+  farm: { icon: '🌾', name: '農業糧倉平原', base: { rp: 2, eng: 0, bio: 8, min: 0 }, devName: '自動化垂直農場', devGain: '+10🌾 +2🌿/季' },
+  hill: { icon: '⛰️', name: '山脈礦產保育帶', base: { rp: 2, eng: 2, bio: 2, min: 8 }, devName: '地熱與稀土精煉廠', devGain: '+10🔩 +4⚡/季' },
+  med:  { icon: '🏥', name: '港都生技醫療特區', base: { rp: 6, eng: 2, bio: 5, min: 2 }, devName: '國家疫苗冷鏈中心', devGain: '+8🔬 +6🌾 +1🛡️/季' },
+  sea:  { icon: '🌬️', name: '離岸風場海域', base: { rp: 6, eng: 14, bio: 0, min: 4 }, devName: '深海風電潮汐矩陣', devGain: '+16⚡ +8🔬/季' }
+};
+
+// ==================== 5. 遊戲核心狀態 ====================
+let G = {
+  mode: 'solo',
+  maxSeasons: 60,
+  season: 1,
+  curIdx: 0,
+  countries: [],
+  zones: [],
+  plannedActions: [], // { countryId, type: 'claim'|'attack'|'dev'|'fort', zoneId, costEng, costBio, costMin }
+  peaceSeasons: {},   // 記錄陣營間連續未互相攻打的季數，用於觸發秘密結盟
+  selectedZoneId: null,
+  selectedFocusId: null,
+  zoom: 1, panX: 0, panY: 0,
+  timerSec: 90, timerOn: false, timerObj: null
+};
+
+const TEAM_COLORS = ['#3b82f6', '#ef4444', '#10b981', '#f59e0b'];
+let rouletteAssignments = [];
+
+function selectGameMode(m) {
+  G.mode = m;
+  document.getElementById('mCardSolo').classList.toggle('selected', m === 'solo');
+  document.getElementById('mCardTeam').classList.toggle('selected', m === 'team');
+  document.getElementById('soloOptions').classList.toggle('hidden', m === 'team');
+  document.getElementById('teamOptions').classList.toggle('hidden', m === 'solo');
+  if (m === 'team') resetRoulette();
+}
+
+function resetRoulette() {
+  const cnt = parseInt(document.getElementById('teamCount').value);
+  rouletteAssignments = [];
+  const pKeys = Object.keys(POLICIES);
+  for (let i = 0; i < cnt; i++) rouletteAssignments.push({ regionIdx: i, policyKey: pKeys[i % pKeys.length] });
+  renderRouletteHTML();
+}
+
+function spinClassRoulette() {
+  const cnt = parseInt(document.getElementById('teamCount').value);
+  const rIndices = [0, 1, 2, 3].sort(() => Math.random() - 0.5);
+  const pKeys = Object.keys(POLICIES).sort(() => Math.random() - 0.5);
+  rouletteAssignments = [];
+  for (let i = 0; i < cnt; i++) rouletteAssignments.push({ regionIdx: rIndices[i], policyKey: pKeys[i % pKeys.length] });
+  renderRouletteHTML();
+}
+
+function renderRouletteHTML() {
+  document.getElementById('rouletteResult').innerHTML = rouletteAssignments.map((a, i) => `
+    <div style="display:flex;justify-content:space-between;padding:5px 8px;border-bottom:1px solid #1e293b;font-size:0.84rem;">
+      <span><strong style="color:${TEAM_COLORS[i]};">■ 第 ${i+1} 組</strong></span>
+      <span>📍 ${START_REGIONS[a.regionIdx].name}</span>
+      <span style="color:var(--amber);">${POLICIES[a.policyKey].name}</span>
+    </div>
+  `).join('');
+}
+
+function proceedFromSetup() {
+  initAudio();
+  document.getElementById('setupStep1').classList.add('hidden');
+  if (G.mode === 'solo') document.getElementById('setupStoryStep').classList.remove('hidden');
+  else document.getElementById('setupGuideStep').classList.remove('hidden');
+}
+function showGuideBeforeStart() {
+  document.getElementById('setupStoryStep').classList.add('hidden');
+  document.getElementById('setupGuideStep').classList.remove('hidden');
+}
+function openGuideModal() {
+  document.getElementById('setupModal').classList.remove('hidden');
+  document.getElementById('setupStep1').classList.add('hidden');
+  document.getElementById('setupStoryStep').classList.add('hidden');
+  document.getElementById('setupGuideStep').classList.remove('hidden');
+}
+
+function launchGame() {
+  document.getElementById('setupModal').classList.add('hidden');
+  if (!bgmPlaying) toggleBGM();
+
+  G.countries = [];
+  if (G.mode === 'solo') {
+    G.maxSeasons = parseInt(document.getElementById('soloDuration').value);
+    const diff = document.getElementById('soloDiff').value;
+    const pReg = parseInt(document.getElementById('soloStartRegion').value);
+    const pPol = document.getElementById('soloPolicy').value;
+
+    G.countries.push(buildCountry('玩家執政團', 0, false, pReg, pPol, 'normal'));
+    const aiRegs = [0, 1, 2, 3].filter(x => x !== pReg);
+    G.countries.push(buildCountry('AI：重工開發聯盟', 1, true, aiRegs[0], 'econ', diff));
+    G.countries.push(buildCountry('AI：永續生技陣線', 2, true, aiRegs[1], 'green', diff));
+  } else {
+    G.maxSeasons = parseInt(document.getElementById('teamDuration').value);
+    if (rouletteAssignments.length === 0) resetRoulette();
+    rouletteAssignments.forEach((a, i) => {
+      G.countries.push(buildCountry(`第 ${i+1} 組`, i, false, a.regionIdx, a.policyKey, 'normal'));
+    });
+  }
+
+  generateOrganicTaiwanZones();
+  rebalanceAllStability();
+  startTurnTimer();
+  updateAllUI();
+}
+
+function buildCountry(name, id, isAI, regionIdx, policyKey, diff) {
+  const reg = START_REGIONS[regionIdx];
+  const mult = (isAI && diff === 'hard') ? 1.2 : 1.0;
+  return {
+    id, name, color: TEAM_COLORS[id], isAI, diff,
+    regionIdx, policyKey, regime: '常規憲政',
+    rp: Math.round((45 + reg.bonus.rp) * mult),
+    eng: Math.round((20 + reg.bonus.eng) * mult),
+    bio: Math.round((20 + reg.bonus.bio) * mult),
+    min: Math.round((15 + reg.bonus.min) * mult),
+    rpRate: 24, engRate: 10, bioRate: 10, minRate: 8,
+    stability: 33, popWeight: 100, eco: 70,
+    pop: policyKey === 'bio' ? 520 : 450,
+    baseAtk: 1,
+    baseDef: reg.bonus.def + (policyKey === 'digital' ? 1 : 0),
+    atkUpgradeCount: 0,
+    seaUnlock: false, populismBuff: false, ironFist: false,
+    completed: [], discountNext: false, announcedSecrets: [],
+    quizTendency: { eco: 0, econ: 0, rule: 0 },
+    alliedWith: []
+  };
+}
+
+// ==================== 6. Voronoi 演算法切割真實台灣海岸線多邊形 ====================
+function clipPolygonWithBisector(poly, p1, p2) {
+  const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+  const nx = p2.x - p1.x, ny = p2.y - p1.y;
+  const inside = (pt) => (pt[0] - mx) * nx + (pt[1] - my) * ny <= 0;
+  const intersect = (a, b) => {
+    const da = (a[0] - mx) * nx + (a[1] - my) * ny;
+    const db = (b[0] - mx) * nx + (b[1] - my) * ny;
+    const t = da / (da - db);
+    return [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])];
+  };
+  const out = [];
+  for (let i = 0; i < poly.length; i++) {
+    const cur = poly[i];
+    const prev = poly[(i + poly.length - 1) % poly.length];
+    const cIn = inside(cur), pIn = inside(prev);
+    if (cIn) {
+      if (!pIn) out.push(intersect(prev, cur));
+      out.push(cur);
+    } else if (pIn) {
+      out.push(intersect(prev, cur));
+    }
+  }
+  return out;
+}
+
+function generateOrganicTaiwanZones() {
+  G.zones = [];
+  TOWN_SEEDS.forEach((seed, idx) => {
+    let cell = [...TW_MAINLAND_POLY];
+    TOWN_SEEDS.forEach((other, oIdx) => {
+      if (idx === oIdx) return;
+      cell = clipPolygonWithBisector(cell, seed, other);
+    });
+    if (cell.length >= 3) {
+      const ptsStr = cell.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+      G.zones.push({
+        id: `tw_${idx}`,
+        name: seed.name,
+        t: seed.t,
+        cx: seed.x,
+        cy: seed.y,
+        pts: ptsStr,
+        meta: TERRAIN_META[seed.t],
+        owner: null,
+        isCapital: false,
+        devLevel: 1,
+        fortLevel: 0,
+        adj: []
+      });
+    }
+  });
+
+  OFFSHORE_ZONES.forEach(oz => {
+    G.zones.push({
+      ...oz,
+      meta: TERRAIN_META[oz.t],
+      owner: null,
+      isCapital: false,
+      devLevel: 1,
+      fortLevel: 0,
+      adj: []
+    });
+  });
+
+  // 自動建立鄰接關係（陸地 48px 內接壤；包含海域時放寬至 82px，確保沿海鄉鎮與離岸風場、澎湖順利連通）
+  for (let i = 0; i < G.zones.length; i++) {
+    for (let j = i + 1; j < G.zones.length; j++) {
+      const z1 = G.zones[i], z2 = G.zones[j];
+      const d = Math.hypot(z1.cx - z2.cx, z1.cy - z2.cy);
+      const maxDist = (z1.t === 'sea' || z2.t === 'sea') ? 82 : 48;
+      if (d <= maxDist) {
+        z1.adj.push(z2.id);
+        z2.adj.push(z1.id);
+      }
+    }
+  }
+
+  // 配置各勢力首都（距離發跡重鎮最近的陸地生活圈，並贈送 1 塊相鄰起始地）
+  G.countries.forEach((c, idx) => {
+    const target = START_REGIONS[c.regionIdx].target;
+    let best = null, bestD = 9999;
+    G.zones.forEach(z => {
+      if (z.t === 'sea' || z.owner !== null) return;
+      const d = Math.hypot(z.cx - target.x, z.cy - target.y);
+      if (d < bestD) { bestD = d; best = z; }
+    });
+    if (best) {
+      best.owner = idx;
+      best.isCapital = true;
+      best.fortLevel = 2;
+      // 自動納入 1 個緊鄰生活圈作為初期腹地
+      const neighbor = G.zones.find(z => best.adj.includes(z.id) && z.owner === null && z.t !== 'sea');
+      if (neighbor) neighbor.owner = idx;
+    }
+  });
+}
+
+// ==================== 7. 台灣地圖渲染（智慧縮放顯示 96 鄉鎮地名） ====================
+function getAdjacentZoneIds(countryIdx) {
+  const owned = G.zones.filter(z => z.owner === countryIdx);
+  const adj = new Set();
+  owned.forEach(oz => {
+    oz.adj.forEach(nid => {
+      const target = G.zones.find(x => x.id === nid);
+      if (target && target.owner !== countryIdx) adj.add(nid);
+    });
+  });
+  return Array.from(adj);
+}
+
+function getEffectiveAttack(country) {
+  if (country.ironFist) return country.baseAtk; // 鐵腕體制 Buff：軍管紀律免疫低民意折損
+  let mult = 1.0;
+  if (country.stability >= 42) mult = 1.25;      // 全島民意領先群：士氣高昂 +25%
+  else if (country.stability < 15) mult = 0.35; // 民意崩盤邊緣：反戰罷工打 35 折
+  else if (country.stability < 24) mult = 0.7;  // 民意落後：攻擊打 7 折
+  return Math.max(1, Math.floor(country.baseAtk * mult));
+}
+
+function getZoneDefense(zone) {
+  if (zone.owner === null) return 0;
+  const owner = G.countries[zone.owner];
+  const medBonus = (zone.t === 'med' && zone.devLevel >= 2) ? 1 : 0;
+  return owner.baseDef + zone.fortLevel + medBonus;
+}
+
+function renderTaiwanMap() {
+  const svg = document.getElementById('taiwanMapSvg');
+  svg.innerHTML = '';
+  const root = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  root.setAttribute('transform', `translate(${G.panX}, ${G.panY}) scale(${G.zoom})`);
+
+  const adjIds = getAdjacentZoneIds(G.curIdx);
+  const showDetailNames = G.zoom >= 1.25;
+
+  G.zones.forEach(zone => {
+    let fill = '#1e293b';
+    if (zone.t === 'sea') fill = '#0c4a6e';
+    else if (zone.t === 'hill') fill = '#292524';
+    else if (zone.t === 'farm') fill = '#14532d';
+    if (zone.owner !== null) fill = G.countries[zone.owner].color;
+
+    const isSel = G.selectedZoneId === zone.id;
+    const isAdj = adjIds.includes(zone.id);
+    let cls = 'tw-cell';
+    if (isSel) cls += ' selected';
+    else if (isAdj && zone.owner === null) cls += ' adj-free';
+    else if (isAdj && zone.owner !== null) cls += ' adj-enemy';
+
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.setAttribute('class', cls);
+    g.onclick = () => selectZone(zone.id);
+
+    const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+    poly.setAttribute('points', zone.pts);
+    poly.setAttribute('fill', fill);
+    poly.setAttribute('fill-opacity', zone.owner !== null ? '0.84' : '0.9');
+    poly.setAttribute('stroke', zone.isCapital ? '#fbbf24' : '#334155');
+    poly.setAttribute('stroke-width', zone.isCapital ? '2.2' : '0.9');
+
+    const titleTag = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+    titleTag.textContent = `${zone.name}（${zone.meta.name}）`;
+    g.appendChild(titleTag);
+    g.appendChild(poly);
+
+    // 首都或放大視野時顯示地名與等級，避免預設視野文字重疊
+    if (zone.isCapital || zone.owner !== null || showDetailNames) {
+      const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      txt.setAttribute('x', zone.cx);
+      txt.setAttribute('y', zone.cy + (zone.owner !== null ? -1 : 3));
+      txt.setAttribute('text-anchor', 'middle');
+      txt.setAttribute('font-size', showDetailNames ? '7.5' : '9');
+      txt.setAttribute('fill', '#f8fafc');
+      txt.setAttribute('font-weight', 'bold');
+      txt.setAttribute('pointer-events', 'none');
+      txt.textContent = zone.isCapital ? `🏛️${zone.name.slice(0,2)}` : (showDetailNames ? zone.name : zone.meta.icon);
+      g.appendChild(txt);
+    }
+
+    if (zone.owner !== null) {
+      const sub = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      sub.setAttribute('x', zone.cx);
+      sub.setAttribute('y', zone.cy + 8);
+      sub.setAttribute('text-anchor', 'middle');
+      sub.setAttribute('font-size', '7');
+      sub.setAttribute('fill', '#fde68a');
+      sub.setAttribute('pointer-events', 'none');
+      sub.textContent = `L${zone.devLevel}🛡${getZoneDefense(zone)}`;
+      g.appendChild(sub);
+    }
+
+    // 顯示當前執政隊伍本季「已預定但尚未結算」的行動標記
+    const myPlan = G.plannedActions.find(p => p.countryId === G.curIdx && p.zoneId === zone.id);
+    if (myPlan) {
+      poly.setAttribute('stroke', '#38bdf8');
+      poly.setAttribute('stroke-width', '2.5');
+      poly.setAttribute('stroke-dasharray', '4,2');
+      const pTag = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      pTag.setAttribute('x', zone.cx);
+      pTag.setAttribute('y', zone.cy - 9);
+      pTag.setAttribute('text-anchor', 'middle');
+      pTag.setAttribute('font-size', '7.5');
+      pTag.setAttribute('fill', '#38bdf8');
+      pTag.setAttribute('font-weight', 'bold');
+      pTag.setAttribute('pointer-events', 'none');
+      const mapIcon = { claim: '🚩預定插旗', attack: '⚔️預定攻勢', dev: '🏗️預定升級', fort: '🛡️預定築牆' };
+      pTag.textContent = mapIcon[myPlan.type] || '📌已預定';
+      g.appendChild(pTag);
+    }
+
+    root.appendChild(g);
+  });
+
+  svg.appendChild(root);
+}
+
+function zoomMap(f) { G.zoom = Math.min(2.6, Math.max(0.75, G.zoom * f)); renderTaiwanMap(); }
+function resetMapView() { G.zoom = 1; G.panX = 0; G.panY = 0; renderTaiwanMap(); }
+let isDrag = false, dragX = 0, dragY = 0;
+const mapSvg = document.getElementById('taiwanMapSvg');
+mapSvg.addEventListener('mousedown', e => { isDrag = true; dragX = e.clientX - G.panX; dragY = e.clientY - G.panY; });
+window.addEventListener('mousemove', e => { if (!isDrag) return; G.panX = e.clientX - dragX; G.panY = e.clientY - dragY; renderTaiwanMap(); });
+window.addEventListener('mouseup', () => { isDrag = false; });
+mapSvg.addEventListener('wheel', e => { e.preventDefault(); zoomMap(e.deltaY < 0 ? 1.15 : 0.87); });
+
+// ==================== 8. 地塊攻防（含主動升攻與圍攻炸毀要塞） ====================
+function selectZone(id) {
+  G.selectedZoneId = id;
+  renderTaiwanMap();
+  updateZonePanel();
+}
+
+function getMyPlannedAction(countryId, zoneId) {
+  return G.plannedActions.find(p => p.countryId === countryId && p.zoneId === zoneId);
+}
+
+function cancelPlannedAction(zoneId) {
+  const c = G.countries[G.curIdx];
+  const idx = G.plannedActions.findIndex(p => p.countryId === c.id && p.zoneId === zoneId);
+  if (idx === -1) return;
+  const plan = G.plannedActions[idx];
+  c.eng += (plan.costEng || 0);
+  c.bio += (plan.costBio || 0);
+  c.min += (plan.costMin || 0);
+  G.plannedActions.splice(idx, 1);
+  playSFX('alert');
+  updateAllUI();
+}
+
+function updateZonePanel() {
+  const c = G.countries[G.curIdx];
+  const titleEl = document.getElementById('inspTitle');
+  const ownerEl = document.getElementById('inspOwner');
+  const bodyEl = document.getElementById('inspBody');
+  const actEl = document.getElementById('inspActions');
+  actEl.innerHTML = '';
+
+  if (!G.selectedZoneId) return;
+  const zone = G.zones.find(x => x.id === G.selectedZoneId);
+  const adjIds = getAdjacentZoneIds(G.curIdx);
+  const isAdj = adjIds.includes(zone.id);
+  const existingPlan = getMyPlannedAction(c.id, zone.id);
+
+  titleEl.textContent = `${zone.meta.icon} ${zone.name} ${zone.isCapital ? '(首都)' : ''}`;
+  if (zone.owner === null) {
+    ownerEl.textContent = '無主生活圈'; ownerEl.style.color = '#94a3b8';
+  } else {
+    ownerEl.textContent = G.countries[zone.owner].name; ownerEl.style.color = G.countries[zone.owner].color;
+  }
+
+  if (existingPlan) {
+    const labelMap = {
+      claim: '🚩 本季已預定「拓荒插旗」',
+      attack: '⚔️ 本季已預定「科技攻勢」',
+      dev: '🏗️ 本季已預定「設施開發升級」',
+      fort: '🛡️ 本季已預定「強化防禦要塞」'
+    };
+    bodyEl.innerHTML = `
+      <div style="color:#38bdf8;font-weight:bold;margin-bottom:4px;">${labelMap[existingPlan.type]}</div>
+      <div>已暫扣預留物資，將於<strong>本季結束進行全島同步結算</strong>時正式執行（若與他組同時搶同一無主地，將依民意與戰力仲裁）。</div>
+    `;
+    actEl.innerHTML = `
+      <button class="btn-primary" onclick="cancelPlannedAction('${zone.id}')" style="background:#475569;color:#fff;font-size:0.82rem;">
+        ↩️ 取消此預定指令並全額退還物資
+      </button>
+    `;
+    return;
+  }
+
+  if (zone.owner === c.id) {
+    const defVal = getZoneDefense(zone);
+    bodyEl.innerHTML = `
+      <div>產業特性：<strong>${zone.meta.name}</strong>（${zone.meta.devGain}）</div>
+      <div>建設等級：<strong>Lv.${zone.devLevel} / 3</strong> ｜ 總防禦：<strong>🛡️ ${defVal}</strong></div>
+    `;
+    const devCost = zone.devLevel * 20;
+    const canDev = zone.devLevel < 3 && c.eng >= devCost && c.min >= devCost;
+    const fortCost = (zone.fortLevel + 1) * 16;
+    const canFort = zone.fortLevel < 4 && c.eng >= fortCost && c.min >= fortCost;
+    actEl.innerHTML = `
+      <div class="op-2col">
+        <button class="btn-sub" ${canDev ? '' : 'disabled'} onclick="upgradeZoneDev('${zone.id}')">
+          🏗️ 預定開發 (Lv.${zone.devLevel}→${Math.min(3, zone.devLevel+1)})<br>
+          <span style="color:#94a3b8;font-weight:normal;">${zone.devLevel>=3 ? '已滿級' : `耗 ${devCost}⚡ ${devCost}🔩`}</span>
+        </button>
+        <button class="btn-sub" ${canFort ? '' : 'disabled'} onclick="buildZoneFort('${zone.id}')">
+          🛡️ 預定築牆 (+1防)<br>
+          <span style="color:#94a3b8;font-weight:normal;">${zone.fortLevel>=4 ? '已滿級' : `耗 ${fortCost}⚡ ${fortCost}🔩`}</span>
+        </button>
+      </div>
+    `;
+  } else if (zone.owner === null) {
+    const seaBlocked = (zone.t === 'sea' && !c.seaUnlock);
+    bodyEl.innerHTML = seaBlocked
+      ? `<span style="color:var(--amber);">🔒 需先研發能源線「太陽能與離岸風力轉型」才能開發離岸風場！</span>`
+      : `無主生活圈（${zone.meta.devGain}）。${isAdj ? '可預定派遣拓荒隊，季末全島同步結算歸屬！' : '⚠️ 必須先佔領相鄰生活圈才能延伸至此。'}`;
+    const canClaim = isAdj && !seaBlocked && c.bio >= 22 && c.eng >= 12;
+    actEl.innerHTML = `
+      <button class="btn-primary" ${canClaim ? '' : 'disabled'} onclick="claimZone('${zone.id}')" style="background:var(--amber);color:#000;font-size:0.82rem;">
+        🚩 預定拓荒插旗（暫扣 22🌾 + 12⚡，季末結算）
+      </button>
+    `;
+  } else {
+    const enemy = G.countries[zone.owner];
+    const defVal = getZoneDefense(zone);
+    const costEng = 28 + zone.fortLevel * 10;
+    const costMin = 22 + zone.fortLevel * 10;
+    const effAtk = getEffectiveAttack(c);
+    const canPower = effAtk >= defVal;
+    const flankCount = zone.adj.filter(nid => {
+      const nz = G.zones.find(x => x.id === nid);
+      return nz && nz.owner === c.id;
+    }).length;
+
+    if (zone.isCapital) {
+      bodyEl.innerHTML = `🏛️ <strong>${enemy.name} 的核心首都</strong>，受憲政核心保護不可直接攻佔。`;
+    } else if (!isAdj) {
+      bodyEl.innerHTML = `⚠️ 必須先接壤此生活圈才能發動攻勢。`;
+    } else if (!canPower) {
+      bodyEl.innerHTML = `🛡️ <strong>防線堅固（我方有效攻 ⚔️${effAtk} [基礎${c.baseAtk}] ＜ 敵方 🛡️${defVal}）</strong>：可強化攻勢或兩面圍攻摧毀要塞。`;
+      const canSiege = flankCount >= 2 && zone.fortLevel > 0 && c.eng >= 25 && c.min >= 25;
+      actEl.innerHTML = `
+        <button class="btn-primary" ${canSiege ? '' : 'disabled'} onclick="siegeDestroyFort('${zone.id}')" style="background:#b45309;color:#fff;font-size:0.8rem;">
+          💥 兩面圍攻摧毀要塞 (需接壤≥2區，耗 25⚡+25🔩)
+        </button>
+      `;
+    } else {
+      bodyEl.innerHTML = `⚔️ <strong>防線可突破（我方有效攻 ⚔️${effAtk} [基礎${c.baseAtk}] ≥ 敵方 🛡️${defVal}）</strong>：可預定攻勢，將於季末同步結算！`;
+      const canAtk = c.eng >= costEng && c.min >= costMin;
+      actEl.innerHTML = `
+        <button class="btn-primary" ${canAtk ? '' : 'disabled'} onclick="attackZone('${zone.id}')" style="background:#dc2626;color:#fff;font-size:0.82rem;">
+          ⚔️ 預定科技攻勢（暫扣 ${costEng}⚡ + ${costMin}🔩，季末結算）
+        </button>
+      `;
+    }
+  }
+}
+
+function upgradeGlobalAttack() {
+  const c = G.countries[G.curIdx];
+  const cost = 40 + c.atkUpgradeCount * 35;
+  if (c.eng < cost || c.min < cost || (!c.ironFist && c.stability < 15)) return;
+  c.eng -= cost; c.min -= cost;
+  c.baseAtk++; c.atkUpgradeCount++;
+  applyStabilityChange(c, -6);
+  playSFX('tech'); updateAllUI();
+}
+
+function holdElectionRally() {
+  const c = G.countries[G.curIdx];
+  if (c.bio < 20 || c.eng < 15) return;
+  c.bio -= 20; c.eng -= 15;
+  const isElecYear = ((G.season - 1) % 16) >= 12;
+  const gain = isElecYear ? 15 : 8;
+  applyStabilityChange(c, gain);
+  playSFX('tech'); updateAllUI();
+}
+
+function siegeDestroyFort(id) {
+  const c = G.countries[G.curIdx];
+  const z = G.zones.find(x => x.id === id);
+  if (!z || z.fortLevel <= 0 || c.eng < 25 || c.min < 25) return;
+  c.eng -= 25; c.min -= 25;
+  z.fortLevel--;
+  playSFX('alert'); updateAllUI();
+}
+
+function upgradeZoneDev(id) {
+  const c = G.countries[G.curIdx];
+  const z = G.zones.find(x => x.id === id);
+  const cost = z.devLevel * 20;
+  if (z.devLevel >= 3 || c.eng < cost || c.min < cost) return;
+  c.eng -= cost; c.min -= cost;
+  G.plannedActions.push({ countryId: c.id, type: 'dev', zoneId: id, costEng: cost, costBio: 0, costMin: cost });
+  playSFX('build'); updateAllUI();
+}
+function buildZoneFort(id) {
+  const c = G.countries[G.curIdx];
+  const z = G.zones.find(x => x.id === id);
+  const cost = (z.fortLevel + 1) * 16;
+  if (z.fortLevel >= 4 || c.eng < cost || c.min < cost) return;
+  c.eng -= cost; c.min -= cost;
+  G.plannedActions.push({ countryId: c.id, type: 'fort', zoneId: id, costEng: cost, costBio: 0, costMin: cost });
+  playSFX('build'); updateAllUI();
+}
+function claimZone(id) {
+  const c = G.countries[G.curIdx];
+  const z = G.zones.find(x => x.id === id);
+  if (c.bio < 22 || c.eng < 12) return;
+  c.bio -= 22; c.eng -= 12;
+  G.plannedActions.push({ countryId: c.id, type: 'claim', zoneId: id, costEng: 12, costBio: 22, costMin: 0 });
+  playSFX('build'); updateAllUI();
+}
+function attackZone(id) {
+  const c = G.countries[G.curIdx];
+  const z = G.zones.find(x => x.id === id);
+  const costEng = 28 + z.fortLevel * 10;
+  const costMin = 22 + z.fortLevel * 10;
+  if (c.eng < costEng || c.min < costMin) return;
+  c.eng -= costEng; c.min -= costMin;
+  G.plannedActions.push({ countryId: c.id, type: 'attack', zoneId: id, costEng: costEng, costBio: 0, costMin: costMin });
+  playSFX('alert'); updateAllUI();
+}
+
+function rebalanceAllStability() {
+  const active = G.countries;
+  if (!active || active.length === 0) return;
+
+  // 確保每個國家都有合法正權重
+  active.forEach(c => {
+    if (typeof c.popWeight !== 'number' || isNaN(c.popWeight)) c.popWeight = 100;
+    c.popWeight = Math.max(8, c.popWeight);
+  });
+
+  // 鐵腕戒嚴國家上限鎖死在 18%（極端反民意），其餘部分按權重分配給所有陣營，使總和精準等於 100%
+  let ironReserved = 0;
+  const nonIron = [];
+  active.forEach(c => {
+    if (c.ironFist) {
+      const cap = Math.min(18, Math.max(5, Math.round(c.popWeight * 0.15)));
+      c._rawPct = cap;
+      ironReserved += cap;
+    } else {
+      nonIron.push(c);
+    }
+  });
+
+  const remainPct = Math.max(0, 100 - ironReserved);
+  if (nonIron.length === 0) {
+    // 萬一全部都是鐵腕，仍強制平分 100%
+    const each = Math.floor(100 / active.length);
+    active.forEach((c, i) => c.stability = (i === 0) ? (100 - each * (active.length - 1)) : each);
+    return;
+  }
+
+  const totalW = nonIron.reduce((acc, c) => acc + c.popWeight, 0);
+  let assignedSum = ironReserved;
+  nonIron.forEach((c, idx) => {
+    if (idx === nonIron.length - 1) {
+      c.stability = Math.max(1, 100 - assignedSum);
+    } else {
+      const pct = Math.max(1, Math.round((c.popWeight / totalW) * remainPct));
+      c.stability = pct;
+      assignedSum += pct;
+    }
+  });
+  active.forEach(c => {
+    if (c.ironFist) c.stability = c._rawPct;
+  });
+}
+
+function getMaxStability(c) {
+  return c.ironFist ? 18 : 100;
+}
+
+function applyStabilityChange(c, delta) {
+  if (typeof c.popWeight !== 'number') c.popWeight = 100;
+  // 每 +1% 民意變動對應約 +2.2 權重，使零和比例敏感且有感
+  c.popWeight = Math.max(8, Math.min(450, c.popWeight + delta * 2.2));
+  rebalanceAllStability();
+}
+
+
+// ==================== 9. 國策樹彈窗（含 SVG 動態連接線） ====================
+function getFocusState(country, f) {
+  if (country.completed.includes(f.id)) return 'completed';
+  if (f.mutex && f.mutex.some(m => country.completed.includes(m))) return 'locked-mutex';
+  if (f.cat === 'hidden') return f.checkRule(country) ? 'available' : 'locked-prereq';
+  if (f.prereq && f.prereq.length > 0) {
+    const ok = f.reqAny
+      ? f.prereq.some(p => country.completed.includes(p))
+      : f.prereq.every(p => country.completed.includes(p));
+    if (!ok) return 'locked-prereq';
+  }
+  return 'available';
+}
+
+function getEffectiveCost(country, f) {
+  let mult = country.discountNext ? 0.75 : 1.0;
+  if (country.eco < 60 && f.tier >= 3) mult *= 1.2; // 環境惡化時，推動高階建設需付出額外 20% 環評與治理成本
+  if (country.policyKey === 'econ' && ['eng_2a', 'eng_3a', 'bio_2a', 'bio_3a'].includes(f.id)) mult *= 0.85;
+  if (country.policyKey === 'green' && ['eng_2b', 'eng_3c', 'eng_4', 'bio_4'].includes(f.id)) mult *= 0.85;
+  if (country.policyKey === 'digital' && f.cat === 'info') mult *= 0.85;
+  if (country.policyKey === 'bio' && f.cat === 'bio') mult *= 0.85;
+  return {
+    rp: Math.round(f.cost.rp * mult),
+    eng: Math.round(f.cost.eng * mult),
+    bio: Math.round(f.cost.bio * mult),
+    min: Math.round(f.cost.min * mult)
+  };
+}
+
+function canAffordFocus(country, f) {
+  const c = getEffectiveCost(country, f);
+  return country.rp >= c.rp && country.eng >= c.eng && country.bio >= c.bio && country.min >= c.min;
+}
+
+function openTreeModal() {
+  renderTreeModal();
+  document.getElementById('treeModal').classList.remove('hidden');
+  requestAnimationFrame(drawFocusTreeLines);
+}
+
+function renderTreeModal() {
+  const country = G.countries[G.curIdx];
+  const colsEl = document.getElementById('treeColsContainer');
+  colsEl.innerHTML = '';
+
+  const domains = [
+    { key: 'info', title: '💻 資訊與 AI 國策線', color: '#38bdf8' },
+    { key: 'energy', title: '⚡ 能源轉型國策線', color: '#fbbf24' },
+    { key: 'bio', title: '🧬 生物與疫苗國策線', color: '#34d399' }
+  ];
+
+  domains.forEach(dom => {
+    const col = document.createElement('div');
+    col.className = 'domain-col';
+    col.innerHTML = `<div class="domain-head" style="color:${dom.color};">${dom.title}</div>`;
+    [1, 2, 3, 4, 5].forEach(tier => {
+      const nodes = FOCUSES.filter(f => f.cat === dom.key && f.tier === tier);
+      const row = document.createElement('div');
+      row.className = 'tier-row';
+      nodes.forEach(f => row.appendChild(createFocusCard(country, f)));
+      col.appendChild(row);
+    });
+    colsEl.appendChild(col);
+  });
+
+  const hidEl = document.getElementById('hiddenCardsContainer');
+  hidEl.innerHTML = '';
+  const secretRegimeIds = ['hid_populism', 'hid_authoritarian', 'hid_secret_ally', 'hid_shadow_coalition', 'hid_charter_eco', 'hid_fast_dev', 'hid_transparent_gov'];
+  FOCUSES.filter(f => f.cat === 'hidden').forEach(f => {
+    if (secretRegimeIds.includes(f.id)) {
+      const st = getFocusState(country, f);
+      // 只有達成覺醒條件 (available) 或已啟用 (completed) 時才現身，平時完全隱藏！
+      if (st === 'available' || st === 'completed') {
+        const card = createFocusCard(country, f);
+        if (st === 'available') card.classList.add('secret-unlocked');
+        hidEl.appendChild(card);
+      }
+    } else {
+      hidEl.appendChild(createFocusCard(country, f));
+    }
+  });
+}
+
+function createFocusCard(country, f) {
+  const st = getFocusState(country, f);
+  const cost = getEffectiveCost(country, f);
+  const card = document.createElement('div');
+  card.id = `node_${f.id}`;
+  card.className = `f-card ${st} ${G.selectedFocusId === f.id ? 'selected' : ''}`;
+
+  let badge = '🔒';
+  if (st === 'completed') badge = '✅';
+  else if (st === 'available') badge = canAffordFocus(country, f) ? '⭐ 可研發' : '⏳ 缺物資';
+  else if (st === 'locked-mutex') badge = '❌ 互斥';
+
+  const isSecret = (f.cat === 'hidden' && st === 'locked-prereq');
+  card.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+      <span style="font-size:1.1rem;">${isSecret ? '🔮' : f.icon}</span>
+      <span style="font-size:0.68rem;font-weight:bold;color:${st==='available'?'#fbbf24':(st==='locked-mutex'?'#f87171':'#94a3b8')};">${badge}</span>
+    </div>
+    <div style="font-size:0.8rem;font-weight:bold;line-height:1.25;margin-bottom:4px;">${isSecret ? '隱藏治國路線' : f.name}</div>
+    <div style="font-size:0.68rem;color:#94a3b8;">
+      ${isSecret ? '點擊看覺醒條件' : `🔬${cost.rp} ⚡${cost.eng} 🌾${cost.bio} 🔩${cost.min}`}
+    </div>
+  `;
+  card.onclick = () => inspectFocusCard(f);
+  return card;
+}
+
+// 繪製國策樹動態 SVG 連接線
+function drawFocusTreeLines() {
+  const wrap = document.getElementById('treeScrollWrap');
+  const svg = document.getElementById('treeLinesSvg');
+  if (!wrap || !svg) return;
+  svg.innerHTML = '';
+  const wRect = wrap.getBoundingClientRect();
+  svg.setAttribute('viewBox', `0 0 ${wrap.scrollWidth} ${wrap.scrollHeight}`);
+  svg.style.width = wrap.scrollWidth + 'px';
+  svg.style.height = wrap.scrollHeight + 'px';
+
+  const country = G.countries[G.curIdx];
+
+  FOCUSES.filter(f => f.cat !== 'hidden' && f.prereq && f.prereq.length > 0).forEach(target => {
+    const tEl = document.getElementById(`node_${target.id}`);
+    if (!tEl) return;
+    const tRect = tEl.getBoundingClientRect();
+    const tx = tRect.left - wRect.left + wrap.scrollLeft + tRect.width / 2;
+    const ty = tRect.top - wRect.top + wrap.scrollTop;
+
+    target.prereq.forEach(pId => {
+      const pEl = document.getElementById(`node_${pId}`);
+      if (!pEl) return;
+      const pRect = pEl.getBoundingClientRect();
+      const px = pRect.left - wRect.left + wrap.scrollLeft + pRect.width / 2;
+      const py = pRect.bottom - wRect.top + wrap.scrollTop;
+
+      const pDone = country.completed.includes(pId);
+      const tDone = country.completed.includes(target.id);
+      const tMutex = getFocusState(country, target) === 'locked-mutex';
+
+      let stroke = '#334155', width = '2', dash = 'none';
+      if (tMutex) { stroke = '#7f1d1d'; dash = '4,4'; }
+      else if (pDone && tDone) { stroke = '#34d399'; width = '3'; }
+      else if (pDone) { stroke = '#fbbf24'; width = '2.5'; }
+
+      const midY = (py + ty) / 2;
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', `M ${px} ${py} C ${px} ${midY}, ${tx} ${midY}, ${tx} ${ty}`);
+      path.setAttribute('fill', 'none');
+      path.setAttribute('stroke', stroke);
+      path.setAttribute('stroke-width', width);
+      if (dash !== 'none') path.setAttribute('stroke-dasharray', dash);
+      svg.appendChild(path);
+    });
+  });
+}
+
+function inspectFocusCard(f) {
+  G.selectedFocusId = f.id;
+  const country = G.countries[G.curIdx];
+  const st = getFocusState(country, f);
+  const cost = getEffectiveCost(country, f);
+
+  const titleEl = document.getElementById('tInspTitle');
+  const descEl = document.getElementById('tInspDesc');
+  const costEl = document.getElementById('tInspCost');
+  const fxEl = document.getElementById('tInspEffects');
+  const btnDo = document.getElementById('btnDoResearch');
+  const btnRep = document.getElementById('btnRepealFocus');
+  btnRep.classList.add('hidden');
+
+  if (f.cat === 'hidden' && st === 'locked-prereq') {
+    titleEl.textContent = '🔮 尚未覺醒的隱藏體制';
+    descEl.textContent = f.ruleText;
+    costEl.textContent = '達成條件後自動解鎖';
+    fxEl.innerHTML = `<div style="color:#c084fc;">✨ 覺醒後將賦予國家獨特的治國體制與強大效果！</div>`;
+    btnDo.disabled = true; btnDo.textContent = '尚未達成覺醒條件';
+    renderTreeModal(); requestAnimationFrame(drawFocusTreeLines);
+    return;
+  }
+
+  titleEl.textContent = `${f.icon} ${f.name}`;
+  descEl.textContent = f.desc;
+  costEl.innerHTML = `所需資源：🔬 ${cost.rp} ｜ ⚡ ${cost.eng} ｜ 🌾 ${cost.bio} ｜ 🔩 ${cost.min}`;
+  fxEl.innerHTML = f.pros.map(p => `<div style="color:#34d399;">➕ ${p}</div>`).join('') +
+                   f.cons.map(c => `<div style="color:#f87171;">⚠️ ${c}</div>`).join('');
+
+  if (st === 'completed') {
+    btnDo.disabled = true; btnDo.textContent = '✅ 已完成此國策';
+    if (f.tier <= 3) {
+      btnRep.classList.remove('hidden');
+      btnRep.disabled = !(country.rp >= 80 && country.min >= 30);
+    }
+  } else if (st === 'locked-mutex') {
+    btnDo.disabled = true; btnDo.textContent = '❌ 與已選路線／體制互斥';
+  } else if (st === 'locked-prereq') {
+    btnDo.disabled = true; btnDo.textContent = '🔒 需先完成上一層前置科技';
+  } else if (!canAffordFocus(country, f)) {
+    btnDo.disabled = true; btnDo.textContent = '⏳ 物資或科研點不足';
+  } else {
+    btnDo.disabled = false; btnDo.textContent = '🚀 立即研發此國策';
+  }
+  renderTreeModal(); requestAnimationFrame(drawFocusTreeLines);
+}
+
+function executeFocusResearch() {
+  const country = G.countries[G.curIdx];
+  const f = FOCUSES.find(x => x.id === G.selectedFocusId);
+  if (!f || !canAffordFocus(country, f)) return;
+
+  const cost = getEffectiveCost(country, f);
+  country.rp -= cost.rp; country.eng -= cost.eng; country.bio -= cost.bio; country.min -= cost.min;
+  country.discountNext = false;
+  country.completed.push(f.id);
+
+  country.rpRate += (f.fx.rpRate || 0);
+  country.engRate += (f.fx.engRate || 0);
+  country.bioRate += (f.fx.bioRate || 0);
+  country.minRate += (f.fx.minRate || 0);
+  country.eco = Math.min(130, Math.max(0, country.eco + (f.fx.eco || 0)));
+  country.pop += (f.fx.pop || 0);
+  country.baseAtk += (f.fx.atk || 0);
+  country.baseDef += (f.fx.def || 0);
+  if (f.fx.seaUnlock) country.seaUnlock = true;
+  if (f.fx.regime) {
+    if (country.regime !== '常規憲政' && !country.regime.includes(f.fx.regime)) {
+      country.regime = `${country.regime}・${f.fx.regime.replace('體制','')}`;
+    } else {
+      country.regime = f.fx.regime;
+    }
+  }
+  if (f.fx.populismBuff) country.populismBuff = true;
+  if (f.fx.ironFist) country.ironFist = true;
+  if (f.fx.secretAlly) country.secretAlly = true;
+  if (f.fx.shadowAlly) country.shadowAlly = true;
+  if (f.fx.ecoShield) country.ecoShield = true;
+  if (f.fx.transparentBuff) country.transparentBuff = true;
+
+  // 先設定體制再套用民意變動，確保鐵腕體制立即把民意上限壓在 45%！
+  applyStabilityChange(country, f.fx.stab || 0);
+
+  playSFX('tech');
+  inspectFocusCard(f);
+  updateAllUI();
+}
+
+
+let repealArmedId = null;
+function requestRepealConfirm() {
+  const btn = document.getElementById('btnRepealFocus');
+  if (!btn || !G.selectedFocusId) return;
+  if (repealArmedId !== G.selectedFocusId) {
+    repealArmedId = G.selectedFocusId;
+    btn.style.background = '#dc2626';
+    btn.style.color = '#fff';
+    btn.textContent = '⚠️ 再按一次確認廢止此國策！';
+    return;
+  }
+  repealArmedId = null;
+  btn.style.background = '#7f1d1d';
+  btn.style.color = '#fecaca';
+  btn.textContent = '🔄 廢止此國策（耗 80🔬 + 30🔩，民意 -18%）';
+  repealFocusResearch();
+}
+
+function repealFocusResearch() {
+  const country = G.countries[G.curIdx];
+  const f = FOCUSES.find(x => x.id === G.selectedFocusId);
+  if (!f || country.rp < 80 || country.min < 30) return;
+  country.rp -= 80; country.min -= 30;
+  applyStabilityChange(country, -18);
+  country.completed = country.completed.filter(id => id !== f.id);
+  country.rpRate = Math.max(10, country.rpRate - (f.fx.rpRate || 0));
+  country.engRate -= (f.fx.engRate || 0);
+  country.bioRate -= (f.fx.bioRate || 0);
+  country.minRate -= (f.fx.minRate || 0);
+  country.baseAtk = Math.max(1, country.baseAtk - (f.fx.atk || 0));
+  country.baseDef = Math.max(1, country.baseDef - (f.fx.def || 0));
+  playSFX('alert');
+  inspectFocusCard(f);
+  updateAllUI();
+}
+
+// ==================== 10. 季末結算、選舉夜開票大洗牌與突發事件 ====================
+function getSeasonLabel(s) {
+  const y = Math.floor((s - 1) / 4);
+  return `${1987 + y}年 (民國${76 + y}年) ${['春季','夏季','秋季','冬季'][(s - 1) % 4]}`;
+}
+
+function getNetProduction(country) {
+  const owned = G.zones.filter(z => z.owner === country.id);
+  let rp = country.rpRate, eng = country.engRate, bio = country.bioRate, min = country.minRate, ecoDelta = 0;
+  owned.forEach(z => {
+    rp += z.meta.base.rp * z.devLevel;
+    eng += z.meta.base.eng * z.devLevel;
+    bio += z.meta.base.bio * z.devLevel;
+    min += z.meta.base.min * z.devLevel;
+    if (z.t === 'farm' && z.devLevel >= 2) ecoDelta += 1;
+    // 高度工業化與礦產開採（Lv.2 以上）帶來實質環境負荷
+    if ((z.t === 'city' || z.t === 'hill') && z.devLevel >= 2) {
+      const rawLoad = (z.devLevel - 1);
+      ecoDelta -= country.ecoShield ? Math.floor(rawLoad * 0.5) : rawLoad;
+    }
+    if (z.t === 'sea' && z.devLevel >= 2) ecoDelta += 1; // 離岸風電清潔能源加分
+  });
+  if (country.policyKey === 'econ') { rp = Math.round(rp * 1.15); ecoDelta -= 1; }
+  if (country.policyKey === 'green') { ecoDelta += 1; }
+
+  const popMult = 1 + Math.floor(country.pop / 200) * 0.1;
+  rp = Math.round(rp * popMult);
+
+  let stabMult = 1.0;
+  if (country.stability >= 42) stabMult = 1.2;
+  else if (country.stability < 15 && !country.ironFist) stabMult = 0.65;
+  else if (country.stability < 24 && !country.ironFist) stabMult = 0.85;
+
+  // 環境永續物理回饋機制
+  let ecoEngMult = 1.0;
+  let ecoAllMult = 1.0;
+  if (country.eco >= 85) {
+    ecoAllMult = 1.12; // 綠色科技與生態健康紅利
+  } else if (country.eco < 35) {
+    ecoAllMult = 0.65; // 生態崩潰紅線：公害與災害復原拖累全國 35% 產能！
+    ecoEngMult = 0.6;
+  } else if (country.eco < 60) {
+    ecoEngMult = 0.75; // 生態警戒：熱浪與水資源吃緊導致電力減產 25%
+  }
+
+  return {
+    rp: Math.round(rp * stabMult * ecoAllMult),
+    eng: Math.round(eng * stabMult * ecoAllMult * ecoEngMult),
+    bio: Math.round(bio * stabMult * ecoAllMult),
+    min: Math.round(min * stabMult * ecoAllMult),
+    ecoDelta
+  };
+}
+
+
+let endTurnArmed = false;
+let endTurnResetTimer = null;
+
+function requestEndTurnConfirm() {
+  const btn = document.getElementById('btnEndTurn');
+  if (!btn) return;
+  if (!endTurnArmed) {
+    endTurnArmed = true;
+    btn.style.background = 'linear-gradient(90deg,#f59e0b,#d97706)';
+    btn.textContent = '⚠️ 再按一次確認結束本季！';
+    clearTimeout(endTurnResetTimer);
+    endTurnResetTimer = setTimeout(() => {
+      endTurnArmed = false;
+      btn.style.background = 'linear-gradient(90deg,#10b981,#059669)';
+      btn.textContent = '⏭️ 結束本季並鎖定決策';
+    }, 4000);
+    return;
+  }
+  endTurnArmed = false;
+  clearTimeout(endTurnResetTimer);
+  btn.style.background = 'linear-gradient(90deg,#10b981,#059669)';
+  btn.textContent = '⏭️ 結束本季並鎖定決策';
+  endCurrentTurn();
+}
+
+function endCurrentTurn() {
+  const cur = G.countries[G.curIdx];
+  const fRes = document.getElementById('focusResourceSel').value;
+  if (fRes === 'rp') cur.rp += 25;
+  if (fRes === 'eng') cur.eng += 18;
+  if (fRes === 'bio') cur.bio += 18;
+  if (fRes === 'min') cur.min += 18;
+
+  G.curIdx++;
+  while (G.curIdx < G.countries.length && G.countries[G.curIdx].isAI) {
+    runSmartAI(G.countries[G.curIdx]);
+    G.curIdx++;
+  }
+
+  if (G.curIdx >= G.countries.length) {
+    processEndOfSeason();
+  } else {
+    G.timerSec = 90;
+    G.selectedZoneId = null;
+    updateAllUI();
+  }
+}
+
+function runSmartAI(ai) {
+  const isHard = ai.diff === 'hard';
+  const maxActions = isHard ? 5 : 3;
+
+  // 1. 連續研發所有負擔得起的國策（優先挑選高層級與增加防禦/產出的節點）
+  let techLoop = 0;
+  while (techLoop < 4) {
+    const avail = FOCUSES.filter(f => getFocusState(ai, f) === 'available' && canAffordFocus(ai, f));
+    if (avail.length === 0) break;
+    avail.sort((a, b) => b.tier - a.tier);
+    const pick = avail[0];
+    const cost = getEffectiveCost(ai, pick);
+    ai.rp -= cost.rp; ai.eng -= cost.eng; ai.bio -= cost.bio; ai.min -= cost.min;
+    ai.completed.push(pick.id);
+    ai.rpRate += (pick.fx.rpRate || 0); ai.engRate += (pick.fx.engRate || 0);
+    ai.bioRate += (pick.fx.bioRate || 0); ai.minRate += (pick.fx.minRate || 0);
+    ai.eco = Math.min(130, Math.max(0, ai.eco + (pick.fx.eco || 0)));
+    ai.baseAtk += (pick.fx.atk || 0); ai.baseDef += (pick.fx.def || 0);
+    if (pick.fx.seaUnlock) ai.seaUnlock = true;
+    applyStabilityChange(ai, pick.fx.stab || 0);
+    techLoop++;
+  }
+
+  // 2. 選舉年造勢穩固選情
+  const targetStab = ai.policyKey === 'econ' ? 30 : 38;
+  if (((G.season - 1) % 16) >= 12 && ai.stability < targetStab && ai.bio >= 20 && ai.eng >= 15) {
+    ai.bio -= 20; ai.eng -= 15;
+    applyStabilityChange(ai, 14);
+  }
+
+  // 3. 預定搶佔無主生活圈（加入同步預定佇列，季末與玩家一起結算並仲裁衝突！）
+  const pickedIds = new Set();
+  for (let step = 0; step < (isHard ? 3 : 2); step++) {
+    const adj = getAdjacentZoneIds(ai.id).map(id => G.zones.find(z => z.id === id));
+    const free = adj.filter(z => z.owner === null && !pickedIds.has(z.id) && (z.t !== 'sea' || ai.seaUnlock));
+    if (free.length === 0 || ai.bio < 22 || ai.eng < 12) break;
+    const target = free[Math.floor(Math.random() * free.length)];
+    pickedIds.add(target.id);
+    ai.bio -= 22; ai.eng -= 12;
+    G.plannedActions.push({ countryId: ai.id, type: 'claim', zoneId: target.id, costEng: 12, costBio: 22, costMin: 0 });
+  }
+
+  // 4. 若有效攻擊力足夠，預定反攻搶奪邊境生活圈
+  const effAtk = getEffectiveAttack(ai);
+  const enemyAdj = getAdjacentZoneIds(ai.id)
+    .map(id => G.zones.find(z => z.id === id))
+    .filter(z => z.owner !== null && z.owner !== ai.id && !z.isCapital && effAtk >= getZoneDefense(z));
+  if (enemyAdj.length > 0 && ai.stability >= 25) {
+    const target = enemyAdj[0];
+    const cEng = 28 + target.fortLevel * 10;
+    const cMin = 22 + target.fortLevel * 10;
+    if (ai.eng >= cEng && ai.min >= cMin) {
+      ai.eng -= cEng; ai.min -= cMin;
+      G.plannedActions.push({ countryId: ai.id, type: 'attack', zoneId: target.id, costEng: cEng, costBio: 0, costMin: cMin });
+    }
+  }
+
+  // 5. 強化科技攻勢或為前線邊境建造防禦要塞（讓玩家無法輕易平推！）
+  const atkCost = 40 + ai.atkUpgradeCount * 35;
+  if (ai.eng >= atkCost + 30 && ai.min >= atkCost + 30 && ai.stability >= 75 && ai.baseAtk < 8) {
+    ai.eng -= atkCost; ai.min -= atkCost;
+    ai.baseAtk++; ai.atkUpgradeCount++;
+    applyStabilityChange(ai, -5);
+  }
+
+  const mine = G.zones.filter(z => z.owner === ai.id);
+  for (let b = 0; b < maxActions; b++) {
+    if (mine.length === 0) break;
+    // 優先強化與敵國接壤的邊境要塞
+    const frontline = mine.filter(z => z.adj.some(nid => {
+      const nz = G.zones.find(x => x.id === nid);
+      return nz && nz.owner !== null && nz.owner !== ai.id;
+    }));
+    const z = (frontline.length > 0 && Math.random() < 0.65)
+      ? frontline[Math.floor(Math.random() * frontline.length)]
+      : mine[Math.floor(Math.random() * mine.length)];
+
+    const fCost = (z.fortLevel + 1) * 16;
+    const dCost = z.devLevel * 20;
+    if (frontline.includes(z) && z.fortLevel < 3 && ai.eng >= fCost && ai.min >= fCost) {
+      ai.eng -= fCost; ai.min -= fCost; z.fortLevel++;
+    } else if (z.devLevel < 3 && ai.eng >= dCost && ai.min >= dCost) {
+      ai.eng -= dCost; ai.min -= dCost; z.devLevel++;
+    } else {
+      break;
+    }
+  }
+}
+
+
+// ==================== 年度歷史與科技政策抉擇題庫（4選項盲測，不提前標示數值結果） ====================
+const ANNUAL_EVENTS = [
+  {
+    q: '【1988 環保與產業抉擇】石化工業區擴建引發地方居民圍廠抗議空污與水質惡化，政府該如何處置？',
+    opts: [
+      { text: 'A. 勒令全面停工，要求廠商重新通過最嚴格的環境影響評估', resultText: '環保團體與居民高度肯定政府魄力，但短期工業零件供應吃緊。', tendency: 'eco', fx: { stab: 12, eco: 10, min: -15 } },
+      { text: 'B. 維持工廠運轉，但強制徵收高昂空污費成立地方醫療回饋基金', resultText: '兼顧產業鏈穩定與地方補償，獲得多數理性選民認可。', fx: { stab: 5, eco: 4, rp: 15 } },
+      { text: 'C. 以國家經濟發展為優先，派警力排除圍廠抗議確保如期投產', resultText: '外銷產值與零件庫存大幅增加，但民怨沸騰、支持度重挫！', tendency: 'econ', fx: { stab: -14, eco: -10, min: 30, rp: 20 } },
+      { text: 'D. 宣布將該工業區轉型為低污染精密研發園區，由政府補助設備升級', resultText: '成功化解衝突並帶動技術升級，但耗費了可觀的電力與零件資源。', fx: { stab: 8, eco: 6, rp: 25, eng: -15, min: -15 } }
+    ]
+  },
+  {
+    q: '【1989 能源危機考驗】夏季氣溫屢創新高、用電量暴增，科學園區面臨跳電危機，能源政策該走向何方？',
+    opts: [
+      { text: 'A. 全面補助節能家電並加速推動太陽能與離岸風電示範計畫', resultText: '永續指標與年輕選民支持度上升，但短期電力儲備有所消耗。', tendency: 'eco', fx: { stab: 9, eco: 8, eng: -15, rp: 15 } },
+      { text: 'B. 緊急重啟老舊燃煤與燃油發電機組，全力確保科學園區不斷電', resultText: '電力儲備迅速充實，但黑煙空污引發都會區民眾強烈反彈！', tendency: 'econ', fx: { eng: 38, eco: -12, stab: -11 } },
+      { text: 'C. 實施工業大戶尖峰時段限電與時間電價制度', resultText: '有效緩解電網壓力並提升能源效率，但部分企業主頗有微詞。', fx: { eng: 15, eco: 5, stab: -3, rp: 10 } },
+      { text: 'D. 投資建設大型智慧電網與區域儲能電池站', resultText: '電網韌性與國防抗災力同步提升，但耗費了大量礦產零件。', fx: { eng: 20, def: 1, stab: 6, min: -20 } }
+    ]
+  },
+  {
+    q: '【1990 媒體開放與假訊息】報禁解除後資訊爆炸，網路與報章出現未經查證的科技恐慌謠言，你決定？',
+    opts: [
+      { text: 'A. 撥款推動全民媒體識讀教育，並成立公開透明的科學闢謠平台', resultText: '公民社會信任度大幅提升，科技研發環境更加健全！', tendency: 'rule', fx: { stab: 12, rp: 20, bio: -10 } },
+      { text: 'B. 立法要求媒體報導科技與食安新聞時必須附註專家查證來源', resultText: '有效遏止不實謠言擴散，穩健提升民意與社會秩序。', tendency: 'rule', fx: { stab: 7, def: 1, rp: 10 } },
+      { text: 'C. 授權情治與新聞主管機關直接下架爭議報導並處罰刊登者', resultText: '社會表面迅速恢復平靜，但輿論批評政府走回威權老路，民意大跌！', fx: { def: 2, stab: -15, atk: 1 } },
+      { text: 'D. 尊重完全言論自由，政府不介入任何真假訊息爭議', resultText: '節省了行政資源，但謠言持續發酵使部分民眾對政府施政產生疑慮。', fx: { stab: -6, rp: 10 } }
+    ]
+  },
+  {
+    q: '【1991 生技與食安爭議】生技公司研發出高產量抗蟲害基改農作物，但尚未完成長期人體追蹤，是否開放上市？',
+    opts: [
+      { text: 'A. 堅持完成完整三期安全審查，並強制規定所有產品必須明確標示', resultText: '消費者對政府把關充滿信心，生技產業朝向高品質永續發展。', tendency: 'rule', fx: { stab: 12, eco: 6, rp: 15 } },
+      { text: 'B. 僅開放作為工業生質能源原料，嚴格禁止流入一般食品市場', resultText: '既增加了生質原料產出，又成功安撫了民眾對食安的擔憂！', fx: { bio: 22, stab: 5, eco: 4 } },
+      { text: 'C. 搶攻國際農業外銷市場，立即核准全面商業量產上市', resultText: '生質原料與人口糧食供應暴增，但家長團體發起抗議導致民意重挫！', tendency: 'econ', fx: { bio: 40, pop: 45, stab: -14 } },
+      { text: 'D. 暫緩商業化，將技術轉向復育台灣瀕危野生動植物基因庫', resultText: '獲得國際保育組織高度讚譽，環境永續與民意雙雙上揚。', tendency: 'eco', fx: { eco: 12, stab: 8, bio: -10 } }
+    ]
+  },
+  {
+    q: '【1992 智慧財產與數位轉型】國際貿易談判要求台灣嚴格取締盜版軟體並保護半導體專利，你的態度是？',
+    opts: [
+      { text: 'A. 全面立法保護智慧財產權，並設立本土軟體與晶片自主研發獎金', resultText: '贏得國際科技大廠信任，本土科研能量大幅躍升！', tendency: 'rule', fx: { rp: 35, stab: 6, min: -15 } },
+      { text: 'B. 採漸進式輔導轉型，補助中小企業購買合法授權軟體', resultText: '企業界與外國商會皆表滿意，施政支持度穩健成長。', fx: { stab: 8, rp: 15, eng: -10 } },
+      { text: 'C. 採取寬鬆容忍態度，讓本土工廠以最低成本快速複製國外技術', resultText: '短期零件與電力產出快速成長，但國際形象受損引發選民擔憂。', fx: { eng: 18, min: 18, stab: -9 } },
+      { text: 'D. 成立國家級資安與專利防禦中心，嚴防核心技術遭外部竊取', resultText: '國家科技防禦壁壘大幅強化，技術主權更加穩固。', fx: { def: 2, rp: 20, min: -15 } }
+    ]
+  },
+  {
+    q: '【1993 山林保育與開發】高山地區出現大量違法濫墾種植高冷蔬菜與民宿，引發水土保持危機，該如何處理？',
+    opts: [
+      { text: 'A. 運用衛星遙測與 GPS 追蹤攝影機嚴格取締，強制拆除並造林復育', resultText: '山林生態迅速恢復生機，環保意識抬頭讓民意支持度大增！', tendency: 'eco', fx: { eco: 14, stab: 11, eng: -15 } },
+      { text: 'B. 劃設國土保育區，由政府出資收購林地轉型為生態教育園區', resultText: '和平解決山區居民生計與保育衝突，獲得各界高度肯定。', fx: { eco: 10, stab: 8, bio: -15, rp: 10 } },
+      { text: 'C. 輔導現有業者就地合法並課徵觀光稅，維持山區農業與旅遊收益', resultText: '生質原料收益增加，但豪雨季土石流風險升高引發外界批評。', fx: { bio: 25, eco: -12, stab: -8 } },
+      { text: 'D. 開放山區地熱與稀有礦產探勘，以高科技開發取代傳統濫墾', resultText: '精密零件產量明顯提升，但對高山生態仍造成一定程度干擾。', fx: { min: 28, eco: -6, stab: -3 } }
+    ]
+  },
+  {
+    q: '【1995 全民健保與醫療科技】全民健康保險正式上路，龐大的醫療數據與新藥給付引發財政討論，你選擇？',
+    opts: [
+      { text: 'A. 擴大健保給付範圍並建立國家級公衛防疫與疫苗資料庫', resultText: '民眾就醫獲得全面保障，民意支持度與人口健康水準大幅躍升！', fx: { stab: 14, pop: 50, bio: -20 } },
+      { text: 'B. 導入智慧醫療卡與雲端病歷系統，提升醫療效率並減少浪費', resultText: '科研實力與民眾滿意度同步提升，成為國際數位醫療典範。', fx: { rp: 25, stab: 8, min: -10 } },
+      { text: 'C. 提高民眾就醫自負額，並開放商業醫療保險分擔國家財政壓力', resultText: '國庫科研與零件資源充裕，但基層民眾抱怨看病變貴導致民意下滑。', fx: { rp: 25, min: 15, stab: -10 } },
+      { text: 'D. 優先將健保結餘投入偏鄉巡迴醫療與罕見疾病新藥研發', resultText: '溫暖照顧弱勢族群，贏得全島選民高度感動與支持！', fx: { stab: 11, pop: 30, rp: 10 } }
+    ]
+  },
+  {
+    q: '【1996 網路浪潮與數位落差】網際網路開始進入校園與家庭，偏鄉地區卻面臨資訊設備不足的困境，你決定？',
+    opts: [
+      { text: 'A. 推動「偏鄉數位關懷與班班有網路計畫」，縮短城鄉數位落差', resultText: '偏鄉家長與教育界一致讚好，全島民意與人才庫同步成長！', fx: { stab: 12, rp: 20, min: -15 } },
+      { text: 'B. 集中資源打造都會區高速光纖骨幹與大型 AI 運算園區', resultText: '科研產出爆發性成長，但城鄉差距擴大引起部分縣市不滿。', fx: { rp: 38, stab: -8, eng: -10 } },
+      { text: 'C. 制定網路安全與個人資料保護法，防範新興網路詐騙與駭客', resultText: '國家資安防禦力大幅提升，民眾上網更加安心。', fx: { def: 2, stab: 7, rp: 10 } },
+      { text: 'D. 鼓勵民間電信與網路業者自由競爭，政府不額外編列預算干預', resultText: '都會區網路快速普及，但偏鄉依然缺乏基礎建設導致民意微幅下滑。', fx: { rp: 18, stab: -4 } }
+    ]
+  },
+  {
+    q: '【1997 工業廢棄物非法棄置】不肖廠商將有毒事業廢棄物偷倒在偏鄉溪流旁，社會輿論一片譁然！',
+    opts: [
+      { text: 'A. 重罰黑心廠商並建置有毒廢棄物 GPS 衛星全程追蹤系統', resultText: '科技執法展現鐵腕決心，環境永續與民意雙雙大漲！', tendency: 'eco', fx: { eco: 14, stab: 12, eng: -15 } },
+      { text: 'B. 動員國軍與環保署全面清理河川，並由政府代墊受害農民賠償', resultText: '迅速平息民怨並守護農田生態，展現負責任政府形象。', fx: { eco: 8, stab: 9, bio: -15 } },
+      { text: 'C. 低調協商要求廠商自行清理，避免擴大報導影響外資投資信心', resultText: '消息走漏後引發媒體猛烈抨擊，民意支持度重挫！', fx: { min: 15, stab: -15, eco: -8 } },
+      { text: 'D. 推動工業廢棄物循環經濟園區，將廢料轉化為再生建材與零件', resultText: '化危機為轉機，成功提升零件回收率與環境永續指標。', fx: { eco: 10, min: 20, stab: 5 } }
+    ]
+  },
+  {
+    q: '【1999 強震防災與電網韌性】大地震重創中台灣輸電幹線，全台面臨分區輪流限電危機，重建方針為？',
+    opts: [
+      { text: 'A. 發展分散式再生能源與社區智慧微電網，全面提升防災韌性', resultText: '前瞻重建理念深獲選民認同，環境永續與民意雙雙提升！', tendency: 'eco', fx: { eco: 12, stab: 11, min: -20 } },
+      { text: 'B. 投入全島建築物耐震補強與防災資訊預警系統建設', resultText: '全島防禦壁壘與民眾安全感大幅提升！', fx: { def: 2, stab: 10, eng: -15 } },
+      { text: 'C. 優先以最短時間搶修傳統超高壓電塔，確保科學園區率先復電', resultText: '工業生產迅速恢復，但民生限電較久使一般民眾略有怨言。', fx: { eng: 30, min: 15, stab: -4 } },
+      { text: 'D. 動員全國物資全力投入災區家園重建與醫療防疫安置', resultText: '全國上下一心共度難關，民意凝聚力達到高峰！', fx: { stab: 14, bio: -15, eng: -10 } }
+    ]
+  }
+];
+
+let pendingAnnualQuiz = null;
+let stagedAnnualOptIdx = null;
+
+function triggerAnnualQuestion(callbackAfter) {
+  const humanPlayers = G.countries.filter(c => !c.isAI);
+  if (humanPlayers.length === 0) { if (callbackAfter) callbackAfter(); return; }
+  const year = 1987 + Math.floor((G.season - 1) / 4);
+  const ev = ANNUAL_EVENTS[(Math.floor((G.season - 1) / 4)) % ANNUAL_EVENTS.length];
+  pendingAnnualQuiz = { ev, callbackAfter, year };
+  stagedAnnualOptIdx = null;
+  renderAnnualQuizModal();
+  document.getElementById('eventModal').classList.remove('hidden');
+}
+
+function renderAnnualQuizModal() {
+  if (!pendingAnnualQuiz) return;
+  const { ev, year } = pendingAnnualQuiz;
+  document.getElementById('evTitle').textContent = `📰 ${year} 年度台灣社會與科技大考驗`;
+  document.getElementById('evBody').innerHTML = `
+    <p style="font-size:0.96rem;color:#f8fafc;line-height:1.65;margin-bottom:10px;">${ev.q}</p>
+    <p style="font-size:0.8rem;color:var(--amber);" id="stagedHintText">
+      ${stagedAnnualOptIdx === null
+        ? '🤔 請先點選一個方案預覽，再按下方「確認送出」（選擇後才會揭曉施政後果）：'
+        : `✅ 已預選方案 ${['A','B','C','D'][stagedAnnualOptIdx]}！請花 30 秒與組員討論以下問題，再按確認送出：`}
+    </p>
+    ${stagedAnnualOptIdx !== null ? `
+      <div style="background:rgba(56,189,248,0.12);border-left:3px solid var(--blue);padding:7px 10px;border-radius:5px;font-size:0.78rem;color:#bae6fd;margin-top:6px;">
+        💬 <strong>組內思辨檢核：</strong>這個選擇讓哪一群人（產業、居民、環境或下一代）受益？又可能讓誰承擔代價？
+      </div>
+    ` : ''}
+  `;
+
+  const btnsHTML = ev.opts.map((opt, idx) => {
+    const isPicked = stagedAnnualOptIdx === idx;
+    return `
+      <button onclick="stageAnnualOption(${idx})" class="btn-primary" style="background:${isPicked ? '#172554' : '#1e293b'};color:${isPicked ? '#fde68a' : '#f8fafc'};text-align:left;padding:10px 12px;margin-bottom:7px;font-size:0.84rem;line-height:1.45;border:2px solid ${isPicked ? '#fbbf24' : '#475569'};transition:0.15s;">
+        ${isPicked ? '👉 ' : ''}${opt.text}
+      </button>
+    `;
+  }).join('');
+
+  const confirmBarHTML = `
+    <div style="margin-top:8px;padding-top:10px;border-top:1px solid #334155;display:flex;gap:8px;">
+      <button onclick="confirmAnnualOption()" ${stagedAnnualOptIdx === null ? 'disabled' : ''} class="btn-primary" style="background:${stagedAnnualOptIdx === null ? '#334155' : 'var(--green)'};color:${stagedAnnualOptIdx === null ? '#94a3b8' : '#000'};font-size:0.94rem;">
+        ✅ 確認送出此抉擇
+      </button>
+    </div>
+  `;
+
+  document.getElementById('evChoices').innerHTML = btnsHTML + confirmBarHTML;
+}
+
+function stageAnnualOption(optIdx) {
+  stagedAnnualOptIdx = optIdx;
+  renderAnnualQuizModal();
+}
+
+function confirmAnnualOption() {
+  if (!pendingAnnualQuiz || stagedAnnualOptIdx === null) return;
+  const optIdx = stagedAnnualOptIdx;
+  stagedAnnualOptIdx = null;
+  const { ev, callbackAfter } = pendingAnnualQuiz;
+  const choice = ev.opts[optIdx];
+  pendingAnnualQuiz = null;
+
+  const targetCountries = G.countries.filter(c => !c.isAI);
+  targetCountries.forEach(c => {
+    if (choice.tendency) {
+      if (!c.quizTendency) c.quizTendency = { eco: 0, econ: 0, rule: 0 };
+      c.quizTendency[choice.tendency] = (c.quizTendency[choice.tendency] || 0) + 1;
+    }
+    const fx = choice.fx;
+    if (fx.stab) applyStabilityChange(c, fx.stab);
+    if (fx.eco) c.eco = Math.min(130, Math.max(0, c.eco + fx.eco));
+    if (fx.rp) c.rp = Math.max(0, c.rp + fx.rp);
+    if (fx.eng) c.eng = Math.max(0, c.eng + fx.eng);
+    if (fx.bio) c.bio = Math.max(0, c.bio + fx.bio);
+    if (fx.min) c.min = Math.max(0, c.min + fx.min);
+    if (fx.pop) c.pop += fx.pop;
+    if (fx.def) c.baseDef += fx.def;
+    if (fx.atk) c.baseAtk += fx.atk;
+  });
+
+  playSFX('tech');
+  updateAllUI();
+
+  // 顯示「施政結果揭曉」回饋卡片
+  const fxSummary = [];
+  const fx = choice.fx;
+  if (fx.stab) fxSummary.push(`🏛️ 民意趨勢 ${fx.stab > 0 ? '+' : ''}${fx.stab}`);
+  if (fx.eco) fxSummary.push(`🌿 永續 ${fx.eco > 0 ? '+' : ''}${fx.eco}`);
+  if (fx.rp) fxSummary.push(`🔬 科研 ${fx.rp > 0 ? '+' : ''}${fx.rp}`);
+  if (fx.eng) fxSummary.push(`⚡ 電力 ${fx.eng > 0 ? '+' : ''}${fx.eng}`);
+  if (fx.bio) fxSummary.push(`🌾 生質 ${fx.bio > 0 ? '+' : ''}${fx.bio}`);
+  if (fx.min) fxSummary.push(`🔩 零件 ${fx.min > 0 ? '+' : ''}${fx.min}`);
+  if (fx.pop) fxSummary.push(`👥 人口 +${fx.pop}萬`);
+  if (fx.def) fxSummary.push(`🛡️ 防禦 +${fx.def}`);
+  if (fx.atk) fxSummary.push(`⚔️ 基礎攻 +${fx.atk}`);
+
+  document.getElementById('evTitle').textContent = '📊 年度決策施政結果揭曉';
+  document.getElementById('evBody').innerHTML = `
+    <div style="background:#090e1a;border-left:4px solid var(--blue);padding:10px 12px;border-radius:6px;margin-bottom:10px;">
+      <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:4px;">你選擇了：<strong>${choice.text}</strong></div>
+      <p style="font-size:0.92rem;color:#f8fafc;line-height:1.55;">${choice.resultText}</p>
+    </div>
+    <div style="padding:8px 10px;background:#1e293b;border-radius:6px;font-size:0.84rem;color:var(--amber);font-weight:bold;">
+      實際影響：${fxSummary.join(' ｜ ')}（全島各勢力民意已自動重新平衡為總和 100%）
+    </div>
+  `;
+  document.getElementById('evChoices').innerHTML = `
+    <button onclick="finishAnnualResultStep()" class="btn-primary" style="background:var(--amber);color:#000;">確認並繼續</button>
+  `;
+  window._afterAnnualResultCb = callbackAfter;
+}
+
+function finishAnnualResultStep() {
+  closeModal('eventModal');
+  if (window._afterAnnualResultCb) {
+    const cb = window._afterAnnualResultCb;
+    window._afterAnnualResultCb = null;
+    cb();
+  }
+}
+
+
+function resolveAllPlannedActions(logs) {
+  if (!G.plannedActions || G.plannedActions.length === 0) return;
+
+  // 1. 先執行所有「建設升級 (dev)」與「強化要塞 (fort)」（防守方築牆優先於攻城生效！）
+  G.plannedActions.filter(p => p.type === 'dev' || p.type === 'fort').forEach(p => {
+    const z = G.zones.find(x => x.id === p.zoneId);
+    if (!z || z.owner !== p.countryId) return;
+    if (p.type === 'dev' && z.devLevel < 3) z.devLevel++;
+    if (p.type === 'fort' && z.fortLevel < 4) z.fortLevel++;
+  });
+
+  // 2. 處理「拓荒插旗 (claim)」— 依地塊分組，檢查是否有多組同時搶同一塊無主地！
+  const claimsByZone = {};
+  G.plannedActions.filter(p => p.type === 'claim').forEach(p => {
+    if (!claimsByZone[p.zoneId]) claimsByZone[p.zoneId] = [];
+    claimsByZone[p.zoneId].push(p);
+  });
+
+  Object.entries(claimsByZone).forEach(([zoneId, plans]) => {
+    const z = G.zones.find(x => x.id === zoneId);
+    if (!z || z.owner !== null) return;
+    if (plans.length === 1) {
+      const winner = G.countries[plans[0].countryId];
+      z.owner = winner.id;
+      winner.pop += 20;
+    } else {
+      // 多組同時搶同一塊無主地！比較「民意支持度 + 有效進攻力*3 + 秘密結盟外交加權」
+      const ranked = plans.map(p => {
+        const c = G.countries[p.countryId];
+        const allyBonus = c.secretAlly ? 8 : 0;
+        const score = c.stability + getEffectiveAttack(c) * 3 + allyBonus;
+        return { plan: p, country: c, score };
+      }).sort((a, b) => b.score - a.score);
+
+      const win = ranked[0];
+      z.owner = win.country.id;
+      win.country.pop += 20;
+
+      const losers = ranked.slice(1);
+      losers.forEach(l => {
+        l.country.bio += Math.round(l.plan.costBio * 0.8);
+        l.country.eng += Math.round(l.plan.costEng * 0.8);
+      });
+      const loserNames = losers.map(l => l.country.name).join('、');
+      logs.push(`⚖️ <strong>【邊境拓荒衝突仲裁】</strong>多個陣營同時搶佔<strong>【${z.name}】</strong>！經比較全島民意與治理聲望，由 <strong>${win.country.name}</strong>（選情聲望 ${win.score}）勝出插旗；${loserNames} 拓荒隊和平撤回並獲退還 80% 物資。`);
+    }
+  });
+
+  // 3. 處理「科技攻勢 (attack)」— 檢查是否能突破（包含本季剛築牆後的）最新防禦值
+  let hadWarThisSeason = false;
+  G.plannedActions.filter(p => p.type === 'attack').forEach(p => {
+    const attacker = G.countries[p.countryId];
+    const z = G.zones.find(x => x.id === p.zoneId);
+    if (!z || z.owner === null || z.owner === attacker.id || z.isCapital) return;
+    hadWarThisSeason = true;
+    const defender = G.countries[z.owner];
+    const effAtk = getEffectiveAttack(attacker);
+    const defVal = getZoneDefense(z);
+    if (effAtk >= defVal) {
+      z.owner = attacker.id;
+      z.fortLevel = Math.max(0, z.fortLevel - 1);
+      const stabLoss = attacker.transparentBuff ? -4 : -8;
+      applyStabilityChange(attacker, stabLoss);
+      logs.push(`⚔️ <strong>${attacker.name}</strong> 發動科技攻勢突破防線（${effAtk} ≥ ${defVal}），成功奪下 ${defender.name} 的<strong>【${z.name}】</strong>！`);
+    } else {
+      logs.push(`🛡️ <strong>${defender.name}</strong> 在<strong>【${z.name}】</strong>及時加固防禦（🛡️${defVal}），成功擋下 ${attacker.name}（⚔️${effAtk}）的攻勢！`);
+    }
+  });
+
+  // 更新和平季數（用於觸發秘密結盟彩蛋）
+  G.countries.forEach(c => {
+    if (hadWarThisSeason) G.peaceSeasons[c.id] = 0;
+    else G.peaceSeasons[c.id] = (G.peaceSeasons[c.id] || 0) + 1;
+  });
+
+  G.plannedActions = [];
+}
+
+function processEndOfSeason() {
+  let logs = [];
+  resolveAllPlannedActions(logs);
+  G.countries.forEach(c => {
+    const prod = getNetProduction(c);
+    c.rp = Math.max(0, c.rp + prod.rp);
+    c.eng = Math.max(0, c.eng + prod.eng);
+    c.bio = Math.max(0, c.bio + prod.bio);
+    c.min = Math.max(0, c.min + prod.min);
+    c.eco = Math.min(130, Math.max(0, c.eco + prod.ecoDelta));
+    c.pop += Math.round((c.policyKey === 'bio' ? 15 : 10) * (c.stability >= 50 ? 1 : 0.4));
+
+    // 自然民意動態平衡：超過 85% 後每季自然微幅消退 -2%（選民要求越來越高），民粹體制則享有 +2% 抗跌光環
+    if (c.populismBuff) {
+      applyStabilityChange(c, 2);
+    } else if (!c.ironFist && c.stability > 42) {
+      applyStabilityChange(c, -1.5);
+    }
+
+    if (c.ironFist && (c.eng === 0 || c.min === 0)) {
+      c.ironFist = false; c.regime = '體制崩潰重組'; c.stability = 30;
+      const nonCap = G.zones.filter(z => z.owner === c.id && !z.isCapital);
+      nonCap.slice(0, Math.ceil(nonCap.length / 2)).forEach(z => z.owner = null);
+      logs.push(`💥 <strong>${c.name}</strong> 維穩物資耗盡，威權鎮壓體制崩潰，半數非首都生活圈宣布獨立！`);
+    }
+  });
+
+  if (G.season % 3 === 0) {
+    G.countries.forEach(c => {
+      if (c.eco < 55 && Math.random() < 0.65) {
+        const dev = G.zones.filter(z => z.owner === c.id && z.devLevel > 1);
+        if (dev.length > 0) {
+          const hit = dev[Math.floor(Math.random() * dev.length)];
+          hit.devLevel--; applyStabilityChange(c, -8);
+          logs.push(`🌪️ <strong>${c.name}</strong> 因環境永續過低，颱風豪雨使【${hit.name}】設施降級為 Lv.${hit.devLevel}！`);
+        }
+      } else if (c.eco >= 85 && c.stability >= 85 && Math.random() < 0.65) {
+        c.rp += 50; c.eng += 25; c.min += 25; c.discountNext = true;
+        logs.push(`🌟 <strong>${c.name}</strong> 施政兼顧民意與環保，獲國際永續大獎（科研 +50、物資 +25，下項國策 75 折）！`);
+      }
+    });
+  }
+
+  const finishedSeason = G.season;
+  G.season++; G.curIdx = 0; G.timerSec = 90;
+
+  const afterYearStep = () => {
+    if (finishedSeason % 16 === 0 && finishedSeason < G.maxSeasons) {
+      runNationalElection(logs);
+    } else if (logs.length > 0) {
+      showEventModal('📢 本季全島重要情勢通報', logs.map(l => `<p style="margin-bottom:8px;">${l}</p>`).join(''));
+    }
+    if (G.season > G.maxSeasons) showFinalEnding();
+    else updateAllUI();
+  };
+
+  // 每滿 1 年（每 4 季結束時）跳出一道年度社會／科技政策考驗題目！
+  if (finishedSeason % 4 === 0 && finishedSeason < G.maxSeasons) {
+    updateAllUI();
+    triggerAnnualQuestion(afterYearStep);
+  } else {
+    afterYearStep();
+  }
+}
+
+// 強化版：選舉夜開票大洗牌（依民調差距翻盤 1～3 個生活圈！）
+function runNationalElection(logs) {
+  const year = 1987 + Math.floor((G.season - 1) / 4);
+  const scores = G.countries.map(c => ({
+    country: c,
+    support: Math.round(c.stability + c.eco * 0.2)
+  })).sort((a, b) => b.support - a.support);
+
+  const top = scores[0];
+  const second = scores[1];
+  const loserObj = scores[scores.length - 1];
+  const gapToLoser = top.support - loserObj.support;
+  const isTopTie = (top.support - second.support) <= 3 && gapToLoser >= 15;
+
+  let html = `<div style="background:#111827;padding:10px;border-radius:8px;border:1px solid var(--amber);margin-bottom:10px;">
+    <strong style="color:var(--amber);">📺 ${year} 年全國大選即時開票總表</strong>`;
+  scores.forEach((s, i) => {
+    html += `<div style="padding:6px 8px;background:#090e1a;margin-top:6px;border-radius:5px;border-left:4px solid ${s.country.color};display:flex;justify-content:space-between;">
+      <span><strong>第 ${i+1} 名：${s.country.name}</strong>【${s.country.regime}】</span>
+      <span>選情指數 <strong>${s.support}</strong>（民意 ${s.country.stability}%）</span>
+    </div>`;
+  });
+  html += `</div>`;
+
+  // 在全島民意總和 100% 制下，領先墊底陣營 14 分以上即觸發「地方翻盤倒戈」
+  if (gapToLoser >= 14) {
+    let flipCount = gapToLoser >= 30 ? 3 : (gapToLoser >= 20 ? 2 : 1);
+    if (top.country.populismBuff) flipCount += 1;
+
+    const loser = loserObj.country;
+    if (loser.ironFist || loser.shadowAlly) {
+      loser.eng = Math.max(0, loser.eng - 30);
+      loser.min = Math.max(0, loser.min - 25);
+      html += `<p style="color:#fca5a5;">🚔 <strong>${loser.name}</strong> 雖落後達 ${gapToLoser} 分，但已宣布進入「戒嚴緊急狀態」，出動維穩部隊強行凍結開票結果守住地盤（強制消耗 30⚡ + 25🔩 維穩費）！</p>`;
+    } else {
+      const loserZones = G.zones.filter(z => z.owner === loser.id && !z.isCapital);
+      const flipped = loserZones.slice(0, flipCount);
+      if (isTopTie && flipped.length >= 2) {
+        // 雙強高民意並立，平分落敗方的倒戈選區
+        flipped.forEach((z, idx) => {
+          z.owner = (idx % 2 === 0) ? top.country.id : second.country.id;
+        });
+        top.country.rp += 60;
+        second.country.rp += 60;
+        const names = flipped.map(z => z.name).join('、');
+        html += `<p style="color:#34d399;">🎉 <strong>雙強並立大翻盤！</strong>【${top.country.name}】與【${second.country.name}】民意雙雙輾壓對手（領先 ${gapToLoser} 分），共同磁吸併入 ${loser.name} 的 <strong>【${names}】（共 ${flipped.length} 個生活圈）</strong>，並各獲 +60 科研！</p>`;
+      } else {
+        flipped.forEach(z => z.owner = top.country.id);
+        top.country.rp += 80;
+        const names = flipped.map(z => z.name).join('、') || '無非首都邊境';
+        html += `<p style="color:#34d399;">🎉 <strong>選情大翻盤！</strong>【${top.country.name}】領先落後陣營達 ${gapToLoser} 分，產生強大民意磁吸效應，讓原屬 ${loser.name} 的 <strong>【${names}】（共 ${flipped.length} 個生活圈）直接插旗倒戈</strong>，並獲得 +80 科研紅利！</p>`;
+      }
+
+      loser.popWeight = Math.max(loser.popWeight, 85);
+      rebalanceAllStability();
+      loser.rp += 60;
+      html += `<p style="color:#93c5fd;font-size:0.82rem;margin-top:4px;">💡 ${loser.name} 啟動在野檢討與國際補助，獲得在野民意重整與國際補助（民意回升、科研 +60）。</p>`;
+    }
+  } else {
+    top.country.rp += 50;
+    html += `<p style="color:#fde68a;">⚖️ <strong>選情勢均力敵！</strong>全島各陣營最高與最低差距僅 ${gapToLoser} 分，版圖維持原狀，最高票 ${top.country.name} 獲得 +50 科研。</p>`;
+  }
+
+  if (logs.length > 0) html += `<hr style="border-color:#334155;margin:8px 0;">` + logs.map(l => `<p style="font-size:0.84rem;">${l}</p>`).join('');
+  showEventModal(`🗳️ ${year} 年全國大選開票夜實況`, html);
+}
+
+function showEventModal(title, bodyHTML) {
+  document.getElementById('evTitle').textContent = title;
+  document.getElementById('evBody').innerHTML = bodyHTML;
+  document.getElementById('evChoices').innerHTML = `<button onclick="closeModal('eventModal')" class="btn-primary" style="background:var(--amber);color:#000;">確認並繼續</button>`;
+  document.getElementById('eventModal').classList.remove('hidden');
+}
+
+// ==================== 11. 全畫面狀態更新 ====================
+function calcTotalScore(c) {
+  const mine = G.zones.filter(z => z.owner === c.id);
+  const devSum = mine.reduce((acc, z) => acc + z.devLevel, 0);
+  const fortSum = mine.reduce((acc, z) => acc + z.fortLevel, 0);
+  const hidCount = c.completed.filter(id => id.startsWith('hid_')).length;
+  const ironControlBonus = c.ironFist ? (mine.length * 18 + fortSum * 15 + 180) : 0;
+  const raw = devSum * 25 + c.completed.length * 40 + c.stability * 3 + c.eco * 2 + Math.floor(c.pop / 10) + hidCount * 150 + ironControlBonus;
+
+  let legitimacyMult = 1.0;
+  if (c.ironFist) legitimacyMult = 1.05;
+  else if (c.stability < 16) legitimacyMult = 0.72;
+  else if (c.stability >= 42) legitimacyMult = 1.15;
+  return Math.round(raw * legitimacyMult);
+}
+
+function checkSecretAchievements(country) {
+  if (country.isAI) return;
+  if (!country.announcedSecrets) country.announcedSecrets = [];
+  const secrets = [
+    { id: 'hid_populism', title: '🏆 隱藏體制覺醒：【全民公投・民粹福利國】！', desc: '你的施政深得民心，國策樹底部已解鎖隱藏體制卡片！' },
+    { id: 'hid_authoritarian', title: '🏆 隱藏體制覺醒：【鐵腕戒嚴・威權鎮壓】！', desc: '你掌握了強大軍警與監控/重工機器，國策樹底部已解鎖隱藏體制卡片！' },
+    { id: 'hid_secret_ally', title: '🤝 秘密外交覺醒：【跨陣營綠能與技術互助協定】！', desc: '因長期維持邊境和平且生態與技術互補，國策樹底部已解鎖秘密結盟國策！' },
+    { id: 'hid_shadow_coalition', title: '🕵️ 秘密外交覺醒：【影子內閣．在野制衡同盟】！', desc: '在野勢力成功串聯制衡領先強權，國策樹底部已解鎖秘密結盟國策！' },
+    { id: 'hid_charter_eco', title: '🌏 價值傾向覺醒：【世代正義．百年永續憲章】！', desc: '你在年度考驗中屢次堅定守護環境與下一代，國策樹底部已解鎖專屬永續憲章！' },
+    { id: 'hid_fast_dev', title: '⚙️ 價值傾向覺醒：【效率至上．快速開發特區】！', desc: '你在年度考驗中一貫選擇衝刺產能與效率，國策樹底部已解鎖專屬開發特區！' },
+    { id: 'hid_transparent_gov', title: '⚖️ 價值傾向覺醒：【程序正義．透明治理機制】！', desc: '你在年度考驗中重視法規審查與公開透明，國策樹底部已解鎖專屬治理機制！' }
+  ];
+  secrets.forEach(s => {
+    const f = FOCUSES.find(x => x.id === s.id);
+    if (f && !country.announcedSecrets.includes(s.id) && getFocusState(country, f) === 'available') {
+      country.announcedSecrets.push(s.id);
+      playSFX('tech');
+      showEventModal(s.title, `<p style="color:#e9d5ff;font-size:0.95rem;">${s.desc}</p><p style="margin-top:8px;color:#fde68a;font-size:0.84rem;">💡 請點擊右側「🌳 開啟國策樹」查看剛剛現身的隱藏彩蛋卡片！</p>`);
+    }
+  });
+}
+
+function updateAllUI() {
+  const c = G.countries[G.curIdx];
+  document.getElementById('timeDisplay').textContent = getSeasonLabel(G.season);
+  const nextElec = 16 - ((G.season - 1) % 16);
+  const isElecYear = ((G.season - 1) % 16) >= 12;
+  const elecBadge = document.getElementById('electionBadge');
+
+  if (G.season >= G.maxSeasons) {
+    elecBadge.textContent = '🏁 最終決戰季';
+    elecBadge.classList.remove('election-alert');
+  } else if (isElecYear) {
+    elecBadge.textContent = `🔥 選舉決戰年！剩 ${nextElec} 季開票`;
+    elecBadge.classList.add('election-alert');
+  } else {
+    elecBadge.textContent = `🗳️ 距離大選：${nextElec} 季`;
+    elecBadge.classList.remove('election-alert');
+  }
+
+  // 更新即時民調對決條
+  const totalStab = G.countries.reduce((acc, x) => acc + Math.max(5, x.stability), 0);
+  const pollBar = document.getElementById('pollBarContainer');
+  const pollLabels = document.getElementById('pollLabelsContainer');
+  pollBar.innerHTML = G.countries.map(item => {
+    const pct = Math.round((Math.max(5, item.stability) / totalStab) * 100);
+    return `<div style="width:${pct}%;background:${item.color};" title="${item.name}: ${pct}%"></div>`;
+  }).join('');
+  pollLabels.innerHTML = G.countries.map(item => {
+    const pct = Math.round((Math.max(5, item.stability) / totalStab) * 100);
+    return `<span style="color:${item.color};font-weight:bold;">■${item.name.slice(0,4)} ${pct}%</span>`;
+  }).join('');
+
+  const sortedPolls = [...G.countries].sort((a, b) => (b.stability + b.eco * 0.2) - (a.stability + a.eco * 0.2));
+  const lastPoll = sortedPolls[sortedPolls.length - 1];
+  const pollDiff = Math.round((sortedPolls[0].stability + sortedPolls[0].eco * 0.2) - (lastPoll.stability + lastPoll.eco * 0.2));
+  document.getElementById('pollGapText').textContent = pollDiff >= 14 ? `全島合計100%｜首尾差${pollDiff}分(達翻盤線!)` : `全島合計100%｜首尾差${pollDiff}分`;
+
+  document.getElementById('curDot').style.background = c.color;
+  document.getElementById('curTeamName').textContent = `${c.name} 執政中`;
+  document.getElementById('curPolicyLabel').textContent = POLICIES[c.policyKey].name;
+  document.getElementById('curRegimeLabel').textContent = c.regime;
+
+  const prod = getNetProduction(c);
+  document.getElementById('valRP').textContent = c.rp; document.getElementById('rateRP').textContent = `+${prod.rp}/季`;
+  document.getElementById('valEng').textContent = c.eng; document.getElementById('rateEng').textContent = `${prod.eng>=0?'+':''}${prod.eng}/季`;
+  document.getElementById('valBio').textContent = c.bio; document.getElementById('rateBio').textContent = `+${prod.bio}/季`;
+  document.getElementById('valMin').textContent = c.min; document.getElementById('rateMin').textContent = `${prod.min>=0?'+':''}${prod.min}/季`;
+
+  document.getElementById('valStab').textContent = `${c.stability}%`;
+  document.getElementById('valStab').style.color = c.ironFist ? '#f87171' : (c.stability >= 40 ? '#34d399' : '#fbbf24');
+  document.getElementById('valEco').textContent = c.eco;
+  // 更新科技 × 環境雙軸光譜診斷
+  const highTech = c.completed.length >= 7 || c.rpRate >= 65;
+  const highEco = c.eco >= 70;
+  const qEl = document.getElementById('quadrantLabel');
+  if (highTech && highEco) { qEl.textContent = '🌟 綠色矽島典範（高科＋永續）'; qEl.style.color = '#34d399'; }
+  else if (highTech && !highEco) { qEl.textContent = '🏭 褐色經濟奇蹟（高科＋高耗能）'; qEl.style.color = '#fbbf24'; }
+  else if (!highTech && highEco) { qEl.textContent = '🌿 生態保育優先（低耗＋永續）'; qEl.style.color = '#38bdf8'; }
+  else { qEl.textContent = '⚠️ 轉型起步／雙重考驗'; qEl.style.color = '#94a3b8'; }
+
+  const ecoTag = document.getElementById('ecoStatusTag');
+  if (c.eco >= 85) { ecoTag.textContent = '✨ 綠能紅利 +12%'; ecoTag.style.background = '#064e3b'; ecoTag.style.color = '#34d399'; }
+  else if (c.eco < 35) { ecoTag.textContent = '🚨 生態崩潰 -35%產能'; ecoTag.style.background = '#7f1d1d'; ecoTag.style.color = '#fca5a5'; }
+  else if (c.eco < 60) { ecoTag.textContent = '⚠️ 熱浪限電 -25%電力'; ecoTag.style.background = '#78350f'; ecoTag.style.color = '#fde68a'; }
+  else { ecoTag.textContent = '🌿 生態穩定'; ecoTag.style.background = '#1e293b'; ecoTag.style.color = '#94a3b8'; }
+  document.getElementById('valPop').textContent = c.pop;
+  const effAtk = getEffectiveAttack(c);
+  document.getElementById('valMil').textContent = `${effAtk}(${c.baseAtk}) / ${c.baseDef}`;
+  document.getElementById('valMil').title = `有效進攻力 ${effAtk}（基礎 ${c.baseAtk} × 民意士氣係數）`;
+
+  const availCnt = FOCUSES.filter(f => getFocusState(c, f) === 'available' && canAffordFocus(c, f)).length;
+  document.getElementById('availBadge').textContent = availCnt > 0 ? `可點 ${availCnt} 項！` : '累積物資中';
+
+  // 更新主動強化攻擊力按鈕（需民意 ≥ 25% 且會扣除 6% 民意）
+  const atkCost = 40 + c.atkUpgradeCount * 35;
+  const canMil = c.ironFist || c.stability >= 15;
+  document.getElementById('boostAtkCost').textContent = !canMil ? '民意過低無法擴軍' : `耗 ${atkCost}⚡+${atkCost}🔩 / 民意-6%`;
+  document.getElementById('btnBoostAtk').disabled = !(c.eng >= atkCost && c.min >= atkCost && canMil);
+
+  // 更新造勢按鈕
+  document.getElementById('rallyTitle').textContent = isElecYear ? '🔥 選舉年大型造勢晚會' : '📢 民生政績說明會';
+  document.getElementById('rallySub').textContent = c.ironFist
+    ? '⚠️ 戒嚴體制下民意上限鎖死 18%'
+    : `耗 20🌾 + 15⚡ ➔ 搶佔他黨民意支持度`;
+  document.getElementById('btnRally').disabled = !(c.bio >= 20 && c.eng >= 15 && !c.ironFist);
+
+  renderTaiwanMap();
+  updateZonePanel();
+}
+
+// ==================== 12. 計時器、同步碼、投票器與終局 ====================
+function startTurnTimer() {
+  clearInterval(G.timerObj);
+  G.timerSec = 90; G.timerOn = true;
+  G.timerObj = setInterval(() => {
+    if (!G.timerOn) return;
+    if (G.timerSec > 0) {
+      G.timerSec--;
+      document.getElementById('timerBtn').textContent = `⏱ ${String(Math.floor(G.timerSec/60)).padStart(2,'0')}:${String(G.timerSec%60).padStart(2,'0')}`;
+    }
+  }, 1000);
+}
+function toggleTimer() { G.timerOn = !G.timerOn; }
+
+function openSyncModal() {
+  const payload = btoa(encodeURIComponent(JSON.stringify({
+    season: G.season, maxSeasons: G.maxSeasons, curIdx: G.curIdx, countries: G.countries,
+    plannedActions: G.plannedActions,
+    zones: G.zones.map(z => ({id:z.id, owner:z.owner, devLevel:z.devLevel, fortLevel:z.fortLevel}))
+  })));
+  document.getElementById('syncCodeBox').value = payload;
+  document.getElementById('syncModal').classList.remove('hidden');
+}
+function copySyncCode() { const b = document.getElementById('syncCodeBox'); b.select(); document.execCommand('copy'); alert('✅ 已複製本季戰局碼！'); }
+function loadSyncCode() {
+  try {
+    const raw = JSON.parse(decodeURIComponent(atob(document.getElementById('syncCodeBox').value.trim())));
+    G.season = raw.season; G.maxSeasons = raw.maxSeasons; G.curIdx = raw.curIdx; G.countries = raw.countries;
+    if (Array.isArray(raw.plannedActions)) G.plannedActions = raw.plannedActions;
+    raw.zones.forEach(rz => {
+      const z = G.zones.find(x => x.id === rz.id);
+      if (z) { z.owner = rz.owner; z.devLevel = rz.devLevel; z.fortLevel = rz.fortLevel; }
+    });
+    closeModal('syncModal'); updateAllUI(); alert('✅ 成功匯入最新戰局進度！');
+  } catch (e) { alert('❌ 戰局碼格式不正確。'); }
+}
+
+let voteMap = {};
+function openVoteModal() {
+  const c = G.countries[G.curIdx];
+  const avail = FOCUSES.filter(f => getFocusState(c, f) === 'available' && canAffordFocus(c, f));
+  voteMap = {};
+  const list = document.getElementById('voteItemsList');
+  list.innerHTML = avail.length === 0
+    ? '<p style="font-size:0.85rem;">目前物資尚不足研發新國策，建議在地圖進行建設或結束本季累積物資。</p>'
+    : avail.map(f => {
+        voteMap[f.id] = 0;
+        return `<div style="display:flex;justify-content:space-between;align-items:center;background:#090e1a;padding:8px 10px;border-radius:7px;margin-bottom:6px;border:1px solid #334155;">
+          <div><strong>${f.icon} ${f.name}</strong><br><span style="font-size:0.74rem;color:#34d399;">${f.pros[0]}</span></div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span id="vm_${f.id}" style="font-weight:bold;min-width:20px;text-align:center;">0</span>
+            <button onclick="addV('${f.id}',1)" style="width:28px;height:28px;background:var(--blue);border:none;border-radius:5px;font-weight:bold;cursor:pointer;">+</button>
+            <button onclick="addV('${f.id}',-1)" style="width:28px;height:28px;background:#475569;color:#fff;border:none;border-radius:5px;font-weight:bold;cursor:pointer;">-</button>
+          </div>
+        </div>`;
+      }).join('');
+  document.getElementById('voteModal').classList.remove('hidden');
+}
+function addV(id, d) { voteMap[id] = Math.max(0, (voteMap[id] || 0) + d); document.getElementById(`vm_${id}`).textContent = voteMap[id]; }
+function applyVoteChoice() {
+  let best = null, mv = -1;
+  for (const [k, v] of Object.entries(voteMap)) { if (v > mv) { mv = v; best = k; } }
+  closeModal('voteModal');
+  if (best) {
+    openTreeModal();
+    const f = FOCUSES.find(x => x.id === best);
+    if (f) inspectFocusCard(f);
+  }
+}
+
+function getCourseReflectionNote(c) {
+  const hasGreenEng = c.completed.includes('eng_2b') || c.completed.includes('eng_5');
+  const hasDirtyEng = c.completed.includes('eng_2a') || c.completed.includes('eng_3a');
+  if (c.eco >= 80 && c.completed.length >= 8) {
+    return '🌟 【綠色矽島典範】：成功在高度科技研發與環境永續之間取得平衡，證明科技創新也能成為守護生態的力量。';
+  } else if (c.eco < 50 && c.completed.length >= 6) {
+    return '🏭 【先發展後治理路線】：創造了驚人的工業與科技產能，但環境永續嚴重透支，留下的生態赤字將考驗下一代。';
+  } else if (hasDirtyEng && c.completed.includes('eng_4')) {
+    return '♻️ 【轉型補救路線】：前期仰賴高耗能重工業起飛，後期透過環保稽查與法規成功挽回生態與民意。';
+  } else if (hasGreenEng && c.eco >= 65) {
+    return '🌬️ 【能源轉型先驅】：積極投入再生能源與環境規範，為島嶼奠定了低碳永續的基礎。';
+  }
+  return '⚖️ 【務實漸進路線】：在資源有限下穩健推進地方建設與民生，兼顧基礎發展與社會穩定。';
+}
+
+function showFinalEnding() {
+  clearInterval(G.timerObj);
+  const sorted = [...G.countries].sort((a, b) => calcTotalScore(b) - calcTotalScore(a));
+  const endYear = 1987 + Math.floor((G.maxSeasons - 1) / 4);
+  let html = `<p style="font-size:0.86rem;color:var(--text-muted);">歷經 1987 至 ${endYear} 年的科技發展與環境取捨考驗，各陣營最終路線評估與總分如下：</p><div style="margin:10px 0;">`;
+  sorted.forEach((c, i) => {
+    const zc = G.zones.filter(z => z.owner === c.id).length;
+    html += `<div style="padding:10px;background:#090e1a;margin-bottom:8px;border-radius:8px;border-left:4px solid ${c.color};">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>第 ${i+1} 名：${c.name}【${c.regime}】</strong>
+        <strong style="color:var(--amber);font-size:1rem;">${calcTotalScore(c)} 分</strong>
+      </div>
+      <div style="font-size:0.78rem;color:#94a3b8;margin:3px 0;">生活圈 ${zc} 區｜國策 ${c.completed.length} 項｜全島民意 ${c.stability}%｜環境永續 ${c.eco}｜人口 ${c.pop}萬</div>
+      <div style="font-size:0.8rem;color:#bae6fd;background:rgba(56,189,248,0.08);padding:5px 8px;border-radius:5px;margin-top:4px;">
+        ${getCourseReflectionNote(c)}
+      </div>
+    </div>`;
+  });
+  html += `</div>`;
+  showEventModal(`🏆 ${endYear} 年台灣科技島國策競賽 — 最終路線診斷與結算`, html);
+}
+
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+</script>
+</body>
+</html>

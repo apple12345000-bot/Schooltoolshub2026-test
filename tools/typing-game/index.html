@@ -1,0 +1,2418 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>打字王爭霸戰 — 三年級趣味打字對決（含中文短文＆直式注音＆魔王戰）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
+      background-color: #eef2ff;
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.22) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(236, 72, 153, 0.2) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.18) 0px, transparent 50%),
+        radial-gradient(at 0% 100%, rgba(245, 158, 11, 0.2) 0px, transparent 50%),
+        linear-gradient(to right, rgba(99, 102, 241, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(99, 102, 241, 0.06) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+      min-height: 100vh;
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 2px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 12px 32px -4px rgba(79, 70, 229, 0.12), 0 4px 12px -2px rgba(0, 0, 0, 0.05);
+    }
+
+    .arena-dark {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #311042 100%);
+      box-shadow: 0 20px 40px -10px rgba(15, 23, 42, 0.45);
+    }
+
+    .keycap-box {
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      border: 2px solid #cbd5e1;
+      border-bottom-width: 6px;
+      border-radius: 1.25rem;
+      box-shadow: 0 8px 20px rgba(79, 70, 229, 0.08);
+    }
+
+    .boss-keycap-box {
+      background: linear-gradient(180deg, #fff1f2 0%, #ffe4e6 100%);
+      border: 2px solid #fda4af;
+      border-bottom-width: 6px;
+      border-radius: 1.25rem;
+      box-shadow: 0 8px 20px rgba(225, 29, 72, 0.14);
+    }
+
+    .btn-3d {
+      transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+      border-bottom-width: 4px;
+      cursor: pointer;
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(3px);
+      border-bottom-width: 1px;
+    }
+
+    /* 台灣課本標準直式注音排版 */
+    .bopomofo-word {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 0.42em;
+      font-family: "BiauKai", "DFKai-SB", "標楷體", "Noto Sans TC", sans-serif;
+      line-height: 1.25;
+    }
+    .bopomofo-sentence {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      align-items: center;
+      gap: 0.32em 0.28em;
+      font-family: "BiauKai", "DFKai-SB", "標楷體", "Noto Sans TC", sans-serif;
+      line-height: 1.35;
+      text-align: left;
+    }
+    .zy-char-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+    .zy-kanji {
+      line-height: 1.1;
+    }
+    .zy-col {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      font-size: 0.35em;
+      font-weight: 700;
+      color: #4f46e5;
+      line-height: 1.05;
+      font-family: "Noto Sans TC", sans-serif;
+      min-width: 1.1em;
+    }
+    .bopomofo-sentence .zy-col {
+      font-size: 0.42em;
+    }
+    .boss-mode .zy-col {
+      color: #e11d48;
+    }
+    .zy-neutral {
+      font-size: 0.85em;
+      line-height: 0.6;
+      margin-bottom: 1px;
+    }
+    .zy-body {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .zy-tone {
+      position: absolute;
+      right: -0.68em;
+      bottom: 0.05em;
+      font-size: 0.9em;
+      line-height: 1;
+    }
+    .bopomofo-chip {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 3px;
+      font-family: "BiauKai", "DFKai-SB", "標楷體", "Noto Sans TC", sans-serif;
+    }
+    .bopomofo-chip .zy-col {
+      font-size: 0.55em;
+      color: #6366f1;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      70% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop { animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .animate-shake { animation: shake 0.3s ease-in-out; }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float { animation: floatSlow 3s ease-in-out infinite; }
+
+    .tug-bar-transition { transition: width 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: rgba(226, 232, 240, 0.5); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb { background: #a5b4fc; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #818cf8; }
+  </style>
+</head>
+<body class="text-slate-800 selection:bg-indigo-200 selection:text-indigo-900">
+
+  <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-indigo-100 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div id="brandLogoBtn" class="flex items-center gap-3 cursor-pointer">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-purple-600 to-pink-500 flex items-center justify-center text-white text-xl shadow-md">
+          ⌨️
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-black tracking-tight bg-gradient-to-r from-indigo-700 via-purple-700 to-pink-600 bg-clip-text text-transparent">
+            打字王爭霸戰
+          </h1>
+          <p class="text-[11px] font-bold text-slate-500 -mt-0.5">國小三年級專版 · 中文句子短文＆直式注音＆魔王戰</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <span id="connectionBadge" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200">
+          <span class="w-2 h-2 rounded-full bg-slate-400"></span> 準備就緒
+        </span>
+        <button id="soundToggleBtn" type="button" class="p-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition cursor-pointer" title="切換音效">
+          🔊
+        </button>
+        <button id="homeBtn" type="button" class="hidden px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition cursor-pointer">
+          🏠 回首頁
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="toastContainer" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== 1. 首頁角色選擇畫面 ==================== -->
+    <section id="viewHome" class="max-w-5xl mx-auto animate-pop">
+      <div class="text-center mb-8 sm:mb-10">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs sm:text-sm font-bold shadow-md mb-4 animate-float">
+          <span>✨ 教室即時連線對決 · 英文中譯＆中文詞語＆中文句子短文 ✨</span>
+        </div>
+        <h2 class="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight mb-3">
+          選擇你的<span class="bg-gradient-to-r from-indigo-600 to-pink-500 bg-clip-text text-transparent">參戰身分</span>
+        </h2>
+        <p class="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto font-medium">
+          支援英文單字、中文詞語、中文句子短文（附課本直式注音），以及「雙人聯手 VS 老師魔王戰」！
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+        <div class="glass-card rounded-3xl p-6 sm:p-8 relative overflow-hidden group hover:border-indigo-400 transition-all">
+          <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center text-3xl shadow-lg mb-5">
+            🧑‍🏫
+          </div>
+          <h3 class="text-2xl font-black text-slate-900 mb-2">我是老師（建立對戰房間）</h3>
+          <p class="text-slate-600 text-sm mb-6 leading-relaxed">
+            開啟房間產生 4 位數房號，自由切換英文單字、中文詞語、中文句子短文，或親自下場當「大魔王」與兩位學生對決！
+          </p>
+          <div class="space-y-3">
+            <button id="btnCreateRoom" type="button" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-black text-base shadow-lg shadow-indigo-500/25 btn-3d border-indigo-800 flex items-center justify-center gap-2">
+              <span>🚀 建立連線對戰房間</span>
+            </button>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button id="btnDemo1v1" type="button" class="py-2.5 px-3 rounded-2xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs sm:text-sm border border-indigo-200 transition flex items-center justify-center gap-1.5 cursor-pointer">
+                <span>🎮 單機測試 (句子)</span>
+              </button>
+              <button id="btnDemoBoss" type="button" class="py-2.5 px-3 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs sm:text-sm border border-rose-200 transition flex items-center justify-center gap-1.5 cursor-pointer">
+                <span>👹 體驗當魔王 (2v1)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-3xl p-6 sm:p-8 relative overflow-hidden group hover:border-pink-400 transition-all">
+          <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-pink-500 to-amber-500 text-white flex items-center justify-center text-3xl shadow-lg mb-5">
+            🎒
+          </div>
+          <h3 class="text-2xl font-black text-slate-900 mb-2">我是學生（加入對戰）</h3>
+          <p class="text-slate-600 text-sm mb-5 leading-relaxed">
+            輸入老師投影幕上的 4 位數房間號碼與你的名字，準備迎接挑戰！
+          </p>
+          <div class="space-y-3.5">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">4 位數房間號碼</label>
+              <input id="joinRoomCodeInput" type="text" maxlength="4" inputmode="numeric" placeholder="例如：4829"
+                class="w-full px-4 py-3 rounded-xl bg-white border-2 border-slate-200 focus:border-pink-500 focus:outline-none text-center text-2xl font-black tracking-[0.35em] text-indigo-700 uppercase" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">我的座號與姓名</label>
+              <input id="joinStudentNameInput" type="text" maxlength="12" placeholder="例如：05 王小明"
+                class="w-full px-4 py-3 rounded-xl bg-white border-2 border-slate-200 focus:border-pink-500 focus:outline-none text-base font-bold text-slate-800" />
+            </div>
+            <button id="btnJoinRoom" type="button" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-pink-500 to-amber-500 hover:from-pink-400 hover:to-amber-400 text-white font-black text-base shadow-lg shadow-pink-500/25 btn-3d border-pink-700 flex items-center justify-center gap-2">
+              <span>⚡ 進入教室大廳</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+        <div class="glass-card rounded-2xl p-3.5">
+          <div class="text-xl mb-1">📜</div>
+          <div class="text-xs font-black text-slate-800">中文句子＆短文</div>
+          <div class="text-[11px] text-slate-500">依字數加權給分＋直式注音</div>
+        </div>
+        <div class="glass-card rounded-2xl p-3.5">
+          <div class="text-xl mb-1">⏱️</div>
+          <div class="text-xs font-black text-slate-800">長時賽＆競速制</div>
+          <div class="text-[11px] text-slate-500">支援3分鐘、5分鐘與先完賽制</div>
+        </div>
+        <div class="glass-card rounded-2xl p-3.5">
+          <div class="text-xl mb-1">👹</div>
+          <div class="text-xs font-black text-slate-800">2v1 魔王挑戰賽</div>
+          <div class="text-[11px] text-slate-500">雙生分數加總×難度倍率</div>
+        </div>
+        <div class="glass-card rounded-2xl p-3.5">
+          <div class="text-xl mb-1">🔤</div>
+          <div class="text-xs font-black text-slate-800">英文附中文意思</div>
+          <div class="text-[11px] text-slate-500">邊打字邊記單字＆小寫容錯</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. 老師端控制台 ==================== -->
+    <section id="viewTeacher" class="hidden space-y-6">
+      <div class="arena-dark rounded-3xl p-5 sm:p-6 text-white flex flex-col lg:flex-row items-center justify-between gap-4 border border-indigo-400/30">
+        <div class="flex flex-wrap items-center gap-4">
+          <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl px-5 py-3 text-center">
+            <div class="text-[11px] font-bold text-indigo-200 uppercase tracking-wider">教室房間號碼</div>
+            <div id="teacherRoomCodeDisplay" class="text-3xl sm:text-4xl font-black tracking-[0.2em] text-amber-300">----</div>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <span id="teacherModeBadge" class="px-2.5 py-0.5 rounded-full text-xs font-black bg-indigo-500 text-white">1v1 英文對戰</span>
+              <span id="teacherStatusBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">等待學生加入中</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-black">老師戰情指揮中心</h2>
+            <p class="text-xs sm:text-sm text-indigo-200 mt-0.5">學生輸入房號即可連線；支援單字、詞語、短文句子與 2v1 魔王戰</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 w-full lg:w-auto justify-end">
+          <button id="btnAddBot" type="button" class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold border border-white/20 transition cursor-pointer">
+            🤖 加入虛擬學生
+          </button>
+          <button id="teacherStartBtn" type="button" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white font-black text-sm sm:text-base shadow-lg shadow-emerald-500/30 btn-3d border-emerald-700">
+            🔥 開始全員對戰
+          </button>
+          <button id="teacherStopBtn" type="button" class="hidden px-5 py-2.5 rounded-2xl bg-rose-500 hover:bg-rose-400 text-white font-black text-sm shadow-lg btn-3d border-rose-700">
+            ⏹️ 提前結束結算
+          </button>
+          <button id="teacherResetBtn" type="button" class="hidden px-5 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-900 font-black text-sm shadow-lg btn-3d border-amber-700">
+            🔄 返回大廳重新配對
+          </button>
+        </div>
+      </div>
+
+      <!-- 2A. 老師大廳設定與配對區 -->
+      <div id="teacherLobbyPanel" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 glass-card rounded-3xl p-5 sm:p-6 space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+            <h3 class="text-lg font-black text-slate-900 flex items-center gap-2">
+              <span>⚙️</span> 比賽規則與題庫設定
+            </h3>
+            <span id="wordCountBadge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-700">共 50 題</span>
+          </div>
+
+          <!-- 四大對戰模式切換 -->
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-2">1. 選擇對戰模式</label>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <button id="modeBtnEn" type="button" class="py-2.5 px-2 rounded-xl font-black text-xs border-2 transition flex flex-col items-center justify-center gap-0.5 bg-indigo-600 text-white border-indigo-600 shadow-md cursor-pointer">
+                <span>🔤 英文單字</span>
+                <span class="text-[10px] font-normal opacity-90">1v1 含中譯</span>
+              </button>
+              <button id="modeBtnZh" type="button" class="py-2.5 px-2 rounded-xl font-black text-xs border-2 transition flex flex-col items-center justify-center gap-0.5 bg-white text-slate-700 border-slate-200 hover:border-indigo-300 cursor-pointer">
+                <span>🀄 中文詞語</span>
+                <span class="text-[10px] font-normal opacity-80">1v1 含注音</span>
+              </button>
+              <button id="modeBtnSent" type="button" class="py-2.5 px-2 rounded-xl font-black text-xs border-2 transition flex flex-col items-center justify-center gap-0.5 bg-white text-emerald-800 border-emerald-200 hover:border-emerald-400 cursor-pointer">
+                <span>📜 中文短文</span>
+                <span class="text-[10px] font-normal opacity-80">1v1 句子/文章</span>
+              </button>
+              <button id="modeBtnBoss" type="button" class="py-2.5 px-2 rounded-xl font-black text-xs border-2 transition flex flex-col items-center justify-center gap-0.5 bg-white text-rose-700 border-rose-200 hover:border-rose-400 cursor-pointer">
+                <span>👹 老師魔王</span>
+                <span class="text-[10px] font-normal opacity-80">2v1 挑戰賽</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 魔王挑戰賽專屬設定框 -->
+          <div id="bossConfigBox" class="hidden p-4 rounded-2xl bg-gradient-to-br from-rose-50 to-amber-50 border-2 border-rose-200 space-y-3.5 animate-pop">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-black text-rose-800 flex items-center gap-1.5">
+                <span>👑 魔王挑戰賽規則：雙人聯手 VS 老師</span>
+              </span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-rose-200/70 text-rose-900">2 對 1</span>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold text-rose-800 mb-1.5">學生聯隊分數倍率（兩位學生分數加總後乘以倍率）</label>
+              <div class="grid grid-cols-3 gap-2">
+                <button id="diffBtnEasy" type="button" class="py-2 px-2 rounded-xl text-xs font-black border-2 transition bg-rose-600 text-white border-rose-600 shadow cursor-pointer">
+                  🌱 簡單 (×3)
+                </button>
+                <button id="diffBtnNormal" type="button" class="py-2 px-2 rounded-xl text-xs font-black border-2 transition bg-white text-rose-800 border-rose-200 hover:border-rose-400 cursor-pointer">
+                  ⚔️ 一般 (×2)
+                </button>
+                <button id="diffBtnHard" type="button" class="py-2 px-2 rounded-xl text-xs font-black border-2 transition bg-white text-rose-800 border-rose-200 hover:border-rose-400 cursor-pointer">
+                  🔥 困難 (×1)
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-bold text-rose-800 mb-1">魔王戰題庫類型</label>
+                <select id="bossSubLangSelect" class="w-full px-2.5 py-2 rounded-xl bg-white border border-rose-300 text-xs font-bold text-slate-800 focus:outline-none">
+                  <option value="zh">🀄 中文詞語 (含注音)</option>
+                  <option value="sent">📜 中文句子/短文 (含注音)</option>
+                  <option value="en">🔤 英文單字 (含中譯)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-rose-800 mb-1">老師魔王稱號</label>
+                <input id="teacherBossNameInput" type="text" value="大魔王老師" maxlength="10"
+                  class="w-full px-2.5 py-2 rounded-xl bg-white border border-rose-300 text-xs font-bold text-slate-800 focus:outline-none" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 時間設定（新增 3分鐘、5分鐘、先完賽制） -->
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-2">2. 對戰時間 / 賽制</label>
+            <div class="grid grid-cols-5 gap-1.5">
+              <button type="button" data-dur="60" class="dur-btn py-2 rounded-xl text-xs font-black border-2 bg-indigo-600 text-white border-indigo-600 cursor-pointer">1 分鐘</button>
+              <button type="button" data-dur="120" class="dur-btn py-2 rounded-xl text-xs font-black border-2 bg-white text-slate-700 border-slate-200 cursor-pointer">2 分鐘</button>
+              <button type="button" data-dur="180" class="dur-btn py-2 rounded-xl text-xs font-black border-2 bg-white text-slate-700 border-slate-200 cursor-pointer">3 分鐘</button>
+              <button type="button" data-dur="300" class="dur-btn py-2 rounded-xl text-xs font-black border-2 bg-white text-slate-700 border-slate-200 cursor-pointer">5 分鐘</button>
+              <button type="button" data-dur="0" class="dur-btn py-2 rounded-xl text-[11px] font-black border-2 bg-white text-emerald-700 border-emerald-200 cursor-pointer" title="不限時間，最先打完整份文章者獲勝">🏁 先完賽</button>
+            </div>
+            <p id="raceModeHint" class="hidden text-[11px] text-emerald-700 font-bold mt-1.5 bg-emerald-50 px-2.5 py-1 rounded-lg">
+              🏁 競速制已啟動：不限時間，最先打完整份題庫／文章的選手直接獲勝並結算！
+            </p>
+          </div>
+
+          <!-- 題庫預覽與自訂 -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="text-xs font-bold text-slate-600">3. 題庫內容（可自由編輯增刪）</label>
+              <button id="btnResetWords" type="button" class="text-[11px] font-bold text-indigo-600 hover:underline cursor-pointer">恢復三年級預設題庫</button>
+            </div>
+            <p id="formatHintText" class="text-[11px] text-indigo-600 font-bold mb-1.5 bg-indigo-50 px-2.5 py-1 rounded-lg">
+              💡 英文格式：「英文|中文意思」（例如：apple|蘋果），只打英文單字也可以！
+            </p>
+            <textarea id="wordBankTextarea" rows="4"
+              class="w-full p-3 rounded-xl bg-white border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-xs font-bold text-slate-700 leading-relaxed"
+              placeholder="每行一題，或直接貼上一段文章..."></textarea>
+            <div id="wordPreviewChips" class="mt-2 flex flex-wrap gap-1.5 max-h-28 overflow-y-auto p-2 bg-slate-50/80 rounded-xl border border-slate-200/80"></div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 glass-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3 mb-4">
+              <div>
+                <h3 class="text-lg font-black text-slate-900 flex items-center gap-2">
+                  <span>👥</span> 已連線學生與對戰組合
+                  <span id="connectedCountBadge" class="px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-100 text-emerald-700">0 人在線</span>
+                </h3>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="btnAutoPair" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black shadow btn-3d border-indigo-800">
+                  🎲 隨機配對組合
+                </button>
+              </div>
+            </div>
+
+            <div id="pairing1v1Container" class="space-y-3">
+              <div id="emptyStudentsPlaceholder" class="text-center py-12 px-4 rounded-2xl border-2 border-dashed border-slate-300 bg-white/50">
+                <div class="text-4xl mb-2">📡</div>
+                <p class="font-black text-slate-700">尚未有學生連線進入房間</p>
+                <p class="text-xs text-slate-500 mt-1">請學生在首頁輸入房間號碼 <span id="placeholderRoomCode" class="font-black text-indigo-600">----</span>，或點擊上方「🤖 加入虛擬學生」測試</p>
+              </div>
+              <div id="pairListBox" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            </div>
+
+            <div id="pairingBossContainer" class="hidden space-y-4">
+              <div class="p-5 rounded-2xl bg-gradient-to-r from-indigo-50 via-purple-50 to-rose-50 border-2 border-indigo-200">
+                <div class="text-center mb-4">
+                  <span class="px-3 py-1 rounded-full bg-rose-600 text-white text-xs font-black shadow">👑 2 對 1 魔王挑戰賽對陣表</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-11 items-center gap-3">
+                  <div class="md:col-span-6 bg-white p-4 rounded-2xl border-2 border-indigo-300 shadow-sm space-y-2.5">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-black text-indigo-700">🛡️ 勇者學生聯隊（分數加總 × <span id="bossPreviewMult">3</span>）</span>
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-bold text-slate-500 mb-1">第一位勇者學生</label>
+                      <select id="bossStudent1Select" class="w-full px-3 py-2 rounded-xl bg-indigo-50/70 border border-indigo-200 text-sm font-black text-slate-800"></select>
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-bold text-slate-500 mb-1">第二位勇者學生</label>
+                      <select id="bossStudent2Select" class="w-full px-3 py-2 rounded-xl bg-indigo-50/70 border border-indigo-200 text-sm font-black text-slate-800"></select>
+                    </div>
+                  </div>
+
+                  <div class="md:col-span-1 text-center font-black text-2xl text-rose-600">VS</div>
+
+                  <div class="md:col-span-4 bg-gradient-to-br from-rose-600 to-purple-800 text-white p-4 rounded-2xl shadow-md text-center">
+                    <div class="text-3xl mb-1">👹</div>
+                    <div id="bossCardTitleDisplay" class="font-black text-base">大魔王老師</div>
+                    <div class="text-[11px] text-rose-200 mt-1">老師親自上陣打字！</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-5 pt-4 border-t border-slate-200">
+            <div class="text-xs font-bold text-slate-500 mb-2">在線名單（點擊 × 可請出房間）：</div>
+            <div id="connectedStudentChips" class="flex flex-wrap gap-2">
+              <span class="text-xs text-slate-400 italic">無</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2B. 老師即時戰況轉播區 (1v1 模式) -->
+      <div id="teacherLive1v1Panel" class="hidden space-y-6">
+        <div class="glass-card rounded-3xl p-4 sm:p-5 flex items-center justify-between border-2 border-indigo-300">
+          <div class="flex items-center gap-3">
+            <span class="text-2xl">⏱️</span>
+            <div>
+              <div id="teacherTimerLabel1v1" class="text-xs font-bold text-slate-500">比賽剩餘時間</div>
+              <div id="teacherTimer1v1" class="text-3xl font-black text-indigo-700 tabular-nums">60s</div>
+            </div>
+          </div>
+          <div class="text-right">
+            <div class="text-xs font-bold text-slate-500">目前最高分</div>
+            <div id="teacherTopScore1v1" class="text-2xl font-black text-pink-600">0 分</div>
+          </div>
+        </div>
+
+        <div id="liveMatchCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+
+        <div class="glass-card rounded-3xl p-5 sm:p-6">
+          <h3 class="text-lg font-black text-slate-900 mb-4 flex items-center gap-2">
+            <span>🏆</span> 即時榮譽排行榜
+          </h3>
+          <div id="teacherLeaderboard1v1" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <!-- 2C. 老師親自下場打字競技場 (2v1 魔王挑戰賽) -->
+      <div id="teacherBossArenaPanel" class="hidden space-y-5">
+        <div class="arena-dark rounded-3xl p-5 sm:p-6 text-white border-2 border-rose-500/40">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1 rounded-full bg-rose-600 text-xs font-black">👹 2v1 魔王挑戰賽進行中</span>
+              <span id="bossArenaMultBadge" class="px-3 py-1 rounded-full bg-amber-400 text-slate-900 text-xs font-black">簡單難度 · 學生總分 × 3</span>
+            </div>
+            <div class="flex items-center gap-2 bg-white/10 px-4 py-1.5 rounded-2xl">
+              <span id="teacherBossTimerLabel" class="text-xs text-indigo-200">剩餘時間</span>
+              <span id="teacherBossTimer" class="text-2xl sm:text-3xl font-black text-amber-300 tabular-nums">60s</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 items-center gap-4 mb-4">
+            <div class="bg-indigo-950/80 border border-indigo-400/40 rounded-2xl p-3.5">
+              <div class="text-xs font-bold text-indigo-300 mb-1">🛡️ 勇者學生聯隊總分</div>
+              <div id="bossArenaTeamTotal" class="text-3xl sm:text-4xl font-black text-cyan-300 tabular-nums">0</div>
+              <div id="bossArenaTeamFormula" class="text-[11px] text-indigo-200 mt-1">
+                (學生A 0 + 學生B 0) × 3
+              </div>
+            </div>
+
+            <div class="text-center">
+              <div id="bossArenaLeadText" class="inline-block px-4 py-1.5 rounded-full bg-white/10 text-sm font-black text-amber-300">
+                雙方勢均力敵！
+              </div>
+            </div>
+
+            <div class="bg-rose-950/80 border border-rose-400/40 rounded-2xl p-3.5 text-right">
+              <div id="bossArenaTeacherLabel" class="text-xs font-bold text-rose-300 mb-1">👹 大魔王老師</div>
+              <div id="bossArenaTeacherScore" class="text-3xl sm:text-4xl font-black text-rose-300 tabular-nums">0</div>
+              <div id="bossArenaTeacherStats" class="text-[11px] text-rose-200 mt-1">
+                完成 0 題 · 連擊 0
+              </div>
+            </div>
+          </div>
+
+          <div class="relative h-6 bg-slate-900 rounded-full overflow-hidden border-2 border-white/20 shadow-inner">
+            <div id="bossArenaTugBar" class="tug-bar-transition h-full bg-gradient-to-r from-cyan-400 via-indigo-500 to-blue-600" style="width: 50%;"></div>
+            <div class="absolute inset-0 flex items-center justify-between px-4 text-[11px] font-black pointer-events-none">
+              <span class="text-white drop-shadow">🛡️ 學生聯隊</span>
+              <span class="text-white drop-shadow">👹 大魔王老師</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card boss-mode rounded-3xl p-6 sm:p-8 border-2 border-rose-300 text-center max-w-3xl mx-auto">
+          <div class="flex items-center justify-between mb-4">
+            <span class="px-3 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-black">⌨️ 老師打字輸入區（輸入完按 Enter 送出）</span>
+            <span id="teacherBossComboBadge" class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-black">🔥 0 連擊</span>
+          </div>
+
+          <div class="boss-keycap-box py-6 px-6 mb-5 min-h-[145px] flex flex-col items-center justify-center">
+            <div id="teacherBossTargetDisplay" class="text-4xl sm:text-5xl font-black text-slate-900 tracking-wide">
+              準備開始
+            </div>
+            <div id="teacherBossSubHint" class="text-xs font-bold text-rose-600 mt-2">
+              英文自動轉小寫比對 · 中文請輸入國字與標點
+            </div>
+          </div>
+
+          <input id="teacherBossInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+            placeholder="點這裡開始打字迎戰學生..."
+            class="w-full max-w-2xl mx-auto px-5 py-4 rounded-2xl bg-white border-3 border-rose-400 focus:border-rose-600 focus:outline-none text-center text-xl sm:text-2xl font-black text-slate-900 shadow-inner" />
+        </div>
+      </div>
+
+      <!-- 2D. 賽後結算頒獎台 -->
+      <div id="teacherResultPanel" class="hidden glass-card rounded-3xl p-6 sm:p-8 text-center border-2 border-amber-300 animate-pop">
+        <div class="text-5xl mb-2">🏆</div>
+        <h3 id="resultWinnerHeadline" class="text-2xl sm:text-4xl font-black text-slate-900 mb-2">對戰結束！</h3>
+        <p id="resultWinnerSubtext" class="text-sm sm:text-base font-bold text-slate-600 mb-6"></p>
+        <div id="resultPodiumList" class="max-w-2xl mx-auto space-y-3 text-left"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. 學生端個人對戰畫面 ==================== -->
+    <section id="viewStudent" class="hidden max-w-3xl mx-auto space-y-5 animate-pop">
+      <div class="glass-card rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-500 to-amber-500 text-white flex items-center justify-center text-2xl font-black shadow">
+            🎒
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="studentMyNameDisplay" class="font-black text-lg text-slate-900">學生</span>
+              <span id="studentRoomBadge" class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-700 text-xs font-black">房號 ----</span>
+            </div>
+            <p id="studentOpponentInfo" class="text-xs font-bold text-slate-500">正在等待老師分配對手...</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <div class="text-center px-3 py-1 rounded-xl bg-slate-100">
+            <div id="studentTimerLabel" class="text-[10px] font-bold text-slate-500">剩餘時間</div>
+            <div id="studentTimerDisplay" class="text-2xl font-black text-indigo-700 tabular-nums">60s</div>
+          </div>
+          <div class="text-center px-3 py-1 rounded-xl bg-amber-50 border border-amber-200">
+            <div class="text-[10px] font-bold text-amber-700">我的得分</div>
+            <div id="studentMyScoreDisplay" class="text-2xl font-black text-amber-600 tabular-nums">0</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="studentWaitingBox" class="glass-card rounded-3xl p-8 sm:p-12 text-center space-y-4">
+        <div class="w-20 h-20 mx-auto rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-4xl animate-bounce">
+          ⏳
+        </div>
+        <h3 class="text-2xl font-black text-slate-900">已成功進入教室大廳！</h3>
+        <p class="text-slate-600 text-sm max-w-md mx-auto">
+          請看老師的大螢幕，等待老師完成分組並按下「開始對戰」。開始後游標會自動跳進輸入框喔！
+        </p>
+        <div id="studentPairedPreview" class="inline-block px-5 py-2.5 rounded-2xl bg-indigo-50 border border-indigo-200 text-sm font-black text-indigo-800">
+          目前狀態：等待老師分組中...
+        </div>
+      </div>
+
+      <div id="studentBattleBox" class="hidden space-y-5">
+        <div class="arena-dark rounded-3xl p-4 sm:p-5 text-white">
+          <div class="flex items-center justify-between text-xs sm:text-sm font-black mb-2">
+            <span id="studentLeftBarLabel" class="text-cyan-300">我方：0 分</span>
+            <span id="studentCenterBarHint" class="text-amber-300 text-xs">加油！全力衝刺</span>
+            <span id="studentRightBarLabel" class="text-pink-300">對手：0 分</span>
+          </div>
+          <div class="relative h-5 bg-slate-900 rounded-full overflow-hidden border border-white/20">
+            <div id="studentTugBar" class="tug-bar-transition h-full bg-gradient-to-r from-cyan-400 to-indigo-500" style="width: 50%;"></div>
+          </div>
+          <div id="studentTeammateBar" class="hidden mt-2.5 pt-2 border-t border-white/10 flex items-center justify-between text-xs text-indigo-200">
+            <span id="studentTeammateText">🛡️ 隊友戰況：連線同步中</span>
+            <span id="studentMultiplierTag" class="px-2 py-0.5 rounded bg-amber-400/20 text-amber-300 font-bold">聯隊加成 ×3</span>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-3xl p-6 sm:p-8 text-center">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div class="flex items-center gap-2">
+              <span id="studentLangBadge" class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-black">🔤 英文單字模式</span>
+              <span id="studentProgressBadge" class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-black">第 1 題</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="studentComboBadge" class="px-3 py-1 rounded-full bg-amber-100 text-amber-700 text-xs font-black">🔥 0 連擊</span>
+              <span id="studentAccBadge" class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-black">🎯 正確率 100%</span>
+            </div>
+          </div>
+
+          <div id="studentWordCard" class="keycap-box py-7 px-6 mb-6 min-h-[165px] flex flex-col items-center justify-center transition-all">
+            <div id="studentTargetWordDisplay" class="text-4xl sm:text-6xl font-black text-slate-900 tracking-wide">
+              apple
+            </div>
+            <div id="studentInputHintText" class="text-xs font-bold text-slate-400 mt-3">
+              輸入完畢請按「空白鍵」或「Enter」送出（英文不分大小寫）
+            </div>
+          </div>
+
+          <input id="studentTypingInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+            placeholder="請在這裡打字..."
+            class="w-full max-w-2xl mx-auto px-5 py-4 rounded-2xl bg-white border-3 border-indigo-400 focus:border-indigo-600 focus:outline-none text-center text-xl sm:text-2xl font-black text-slate-900 shadow-inner" />
+        </div>
+      </div>
+
+      <div id="studentResultBox" class="hidden glass-card rounded-3xl p-8 text-center space-y-5 animate-pop">
+        <div id="studentResultEmoji" class="text-6xl">🎉</div>
+        <h3 id="studentResultTitle" class="text-3xl font-black text-slate-900">比賽結束！</h3>
+        <p id="studentResultDesc" class="text-base font-bold text-slate-600"></p>
+        <div class="grid grid-cols-3 gap-3 max-w-md mx-auto pt-2">
+          <div class="p-3 rounded-2xl bg-indigo-50 border border-indigo-100">
+            <div class="text-xs text-slate-500 font-bold">個人得分</div>
+            <div id="stuResScore" class="text-2xl font-black text-indigo-700">0</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-100">
+            <div class="text-xs text-slate-500 font-bold">完成題數</div>
+            <div id="stuResWords" class="text-2xl font-black text-emerald-700">0</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-amber-50 border border-amber-100">
+            <div class="text-xs text-slate-500 font-bold">正確率</div>
+            <div id="stuResAcc" class="text-2xl font-black text-amber-700">100%</div>
+          </div>
+        </div>
+        <p class="text-xs text-slate-400 pt-2">請等待老師開啟下一回合或返回大廳</p>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="countdownOverlay" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex flex-col items-center justify-center text-white">
+    <div class="text-lg sm:text-2xl font-black text-amber-300 mb-2 tracking-widest">準備開始！雙手放上鍵盤</div>
+    <div id="countdownNumber" class="text-8xl sm:text-9xl font-black text-white drop-shadow-[0_0_30px_rgba(99,102,241,0.9)] animate-bounce">
+      3
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // 50個三年級基礎英文單字（含中文意思提示）
+      const DEFAULT_EN_WORDS = [
+        "apple|蘋果","book|書本","cat|貓","dog|狗","egg|蛋",
+        "fish|魚","girl|女孩","boy|男孩","hat|帽子","ice|冰",
+        "juice|果汁","kite|風箏","lion|獅子","milk|牛奶","nose|鼻子",
+        "orange|柳橙","pig|豬","queen|皇后","rabbit|兔子","sun|太陽",
+        "tiger|老虎","uncle|叔叔","van|廂型車","water|水","box|箱子",
+        "yellow|黃色","zebra|斑馬","ball|球","cake|蛋糕","desk|書桌",
+        "ear|耳朵","frog|青蛙","green|綠色","hand|手","ink|墨水",
+        "jump|跳","king|國王","leg|腿","moon|月亮","name|名字",
+        "open|打開","pen|原子筆","red|紅色","star|星星","tree|樹",
+        "up|向上","very|非常","walk|走路","yes|是的","zoo|動物園"
+      ];
+
+      // 100個三年級中文詞語（80個兩字詞語 + 20個三字以上詞語）
+      const RAW_ZH_LIST = [
+        "蘋果|ㄆㄧㄥˊ ㄍㄨㄛˇ","香蕉|ㄒㄧㄤ ㄐㄧㄠ","西瓜|ㄒㄧ ㄍㄨㄚ","草莓|ㄘㄠˇ ㄇㄟˊ","葡萄|ㄆㄨˊ ㄊㄠˊ",
+        "橘子|ㄐㄩˊ ㄗ˙","書包|ㄕㄨ ㄅㄠ","鉛筆|ㄑㄧㄢ ㄅㄧˇ","尺子|ㄔˇ ㄗ˙","課本|ㄎㄜˋ ㄅㄣˇ",
+        "作業|ㄗㄨㄛˋ ㄧㄝˋ","黑板|ㄏㄟ ㄅㄢˇ","粉筆|ㄈㄣˇ ㄅㄧˇ","老師|ㄌㄠˇ ㄕ","同學|ㄊㄨㄥˊ ㄒㄩㄝˊ",
+        "朋友|ㄆㄥˊ ㄧㄡˇ","教室|ㄐㄧㄠˋ ㄕˋ","操場|ㄘㄠ ㄔㄤˇ","圖書|ㄊㄨˊ ㄕㄨ","電腦|ㄉㄧㄢˋ ㄋㄠˇ",
+        "滑鼠|ㄏㄨㄚˊ ㄕㄨˇ","鍵盤|ㄐㄧㄢˋ ㄆㄢˊ","螢幕|ㄧㄥˊ ㄇㄨˋ","網路|ㄨㄤˇ ㄌㄨˋ","遊戲|ㄧㄡˊ ㄒㄧˋ",
+        "快樂|ㄎㄨㄞˋ ㄌㄜˋ","開心|ㄎㄞ ㄒㄧㄣ","勇敢|ㄩㄥˇ ㄍㄢˇ","認真|ㄖㄣˋ ㄓㄣ","努力|ㄋㄨˇ ㄌㄧˋ",
+        "聰明|ㄘㄨㄥ ㄇㄧㄥˊ","善良|ㄕㄢˋ ㄌㄧㄤˊ","禮貌|ㄌㄧˇ ㄇㄠˋ","乾淨|ㄍㄢ ㄐㄧㄥˋ","整齊|ㄓㄥˇ ㄑㄧˊ",
+        "健康|ㄐㄧㄢˋ ㄎㄤ","運動|ㄩㄣˋ ㄉㄨㄥˋ","跑步|ㄆㄠˇ ㄅㄨˋ","游泳|ㄧㄡˊ ㄩㄥˇ","跳繩|ㄊㄧㄠˋ ㄕㄥˊ",
+        "籃球|ㄌㄢˊ ㄑㄧㄡˊ","足球|ㄗㄨˊ ㄑㄧㄡˊ","羽毛|ㄩˇ ㄇㄠˊ","太陽|ㄊㄞˋ ㄧㄤˊ","月亮|ㄩㄝˋ ㄌㄧㄤˋ",
+        "星星|ㄒㄧㄥ ㄒㄧㄥ","白雲|ㄅㄞˊ ㄩㄣˊ","彩虹|ㄘㄞˇ ㄏㄨㄥˊ","下雨|ㄒㄧㄚˋ ㄩˇ","刮風|ㄍㄨㄚ ㄈㄥ",
+        "春天|ㄔㄨㄣ ㄊㄧㄢ","夏天|ㄒㄧㄚˋ ㄊㄧㄢ","秋天|ㄑㄧㄡ ㄊㄧㄢ","冬天|ㄉㄨㄥ ㄊㄧㄢ","花朵|ㄏㄨㄚ ㄉㄨㄛˇ",
+        "大樹|ㄉㄚˋ ㄕㄨˋ","小草|ㄒㄧㄠˇ ㄘㄠˇ","蝴蝶|ㄏㄨˊ ㄉㄧㄝˊ","蜜蜂|ㄇㄧˋ ㄈㄥ","小鳥|ㄒㄧㄠˇ ㄋㄧㄠˇ",
+        "兔子|ㄊㄨˋ ㄗ˙","小狗|ㄒㄧㄠˇ ㄍㄡˇ","小貓|ㄒㄧㄠˇ ㄇㄠ","大象|ㄉㄚˋ ㄒㄧㄤˋ","獅子|ㄕ ㄗ˙",
+        "老虎|ㄌㄠˇ ㄏㄨˇ","長頸|ㄔㄤˊ ㄐㄧㄥˇ","企鵝|ㄑㄧˋ ㄜˊ","海豚|ㄏㄞˇ ㄊㄨㄣˊ","烏龜|ㄨ ㄍㄨㄟ",
+        "早餐|ㄗㄠˇ ㄘㄢ","午餐|ㄨˇ ㄘㄢ","晚餐|ㄨㄢˇ ㄘㄢ","麵包|ㄇㄧㄢˋ ㄅㄠ","牛奶|ㄋㄧㄡˊ ㄋㄞˇ",
+        "雞蛋|ㄐㄧ ㄉㄢˋ","青菜|ㄑㄧㄥ ㄘㄞˋ","水果|ㄕㄨㄟˇ ㄍㄨㄛˇ","餅乾|ㄅㄧㄥˇ ㄍㄢ","糖果|ㄊㄤˊ ㄍㄨㄛˇ",
+        "橡皮擦|ㄒㄧㄤˋ ㄆㄧˊ ㄘㄚ","鉛筆盒|ㄑㄧㄢ ㄅㄧˇ ㄏㄜˊ","圖書館|ㄊㄨˊ ㄕㄨ ㄍㄨㄢˇ","運動場|ㄩㄣˋ ㄉㄨㄥˋ ㄔㄤˇ","司令台|ㄙ ㄌㄧㄥˋ ㄊㄞˊ",
+        "動物園|ㄉㄨㄥˋ ㄨˋ ㄩㄢˊ","遊樂園|ㄧㄡˊ ㄌㄜˋ ㄩㄢˊ","警察局|ㄐㄧㄥˇ ㄔㄚˊ ㄐㄩˊ","消防車|ㄒㄧㄠ ㄈㄤˊ ㄔㄜ","救護車|ㄐㄧㄡˋ ㄏㄨˋ ㄔㄜ",
+        "長頸鹿|ㄔㄤˊ ㄐㄧㄥˇ ㄌㄨˋ","大熊貓|ㄉㄚˋ ㄒㄩㄥˊ ㄇㄠ","高鐵站|ㄍㄠ ㄊㄧㄝˇ ㄓㄢˋ","腳踏車|ㄐㄧㄠˇ ㄊㄚˋ ㄔㄜ","紅綠燈|ㄏㄨㄥˊ ㄌㄩˋ ㄉㄥ",
+        "一帆風順|ㄧˋ ㄈㄢ ㄈㄥ ㄕㄨㄣˋ","開開心心|ㄎㄞ ㄎㄞ ㄒㄧㄣ ㄒㄧㄣ","平平安安|ㄆㄧㄥˊ ㄆㄧㄥˊ ㄢ ㄢ","快快樂樂|ㄎㄨㄞˋ ㄎㄨㄞˋ ㄌㄜˋ ㄌㄜˋ","五顏六色|ㄨˇ ㄧㄢˊ ㄌㄧㄡˋ ㄙㄜˋ"
+      ];
+
+      // 25句三年級適齡中文生活短句與短文（含完整逐字注音，標點符號自動留白）
+      const RAW_SENTENCE_LIST = [
+        "今天天氣真好。|ㄐㄧㄣ ㄊㄧㄢ ㄊㄧㄢ ㄑㄧˋ ㄓㄣ ㄏㄠˇ",
+        "我最喜歡去圖書館看書。|ㄨㄛˇ ㄗㄨㄟˋ ㄒㄧˇ ㄏㄨㄢ ㄑㄩˋ ㄊㄨˊ ㄕㄨ ㄍㄨㄢˇ ㄎㄢˋ ㄕㄨ",
+        "下課的時候，大家一起在操場玩遊戲。|ㄒㄧㄚˋ ㄎㄜˋ ㄉㄜ˙ ㄕˊ ㄏㄡˋ ㄉㄚˋ ㄐㄧㄚ ㄧˋ ㄑㄧˇ ㄗㄞˋ ㄘㄠ ㄔㄤˇ ㄨㄢˊ ㄧㄡˊ ㄒㄧˋ",
+        "每天早上我都會喝一杯香濃的牛奶。|ㄇㄟˇ ㄊㄧㄢ ㄗㄠˇ ㄕㄤˋ ㄨㄛˇ ㄉㄡ ㄏㄨㄟˋ ㄏㄜ ㄧˋ ㄅㄟ ㄒㄧㄤ ㄋㄨㄥˊ ㄉㄜ˙ ㄋㄧㄡˊ ㄋㄞˇ",
+        "公園裡有許多五顏六色的花朵。|ㄍㄨㄥ ㄩㄢˊ ㄌㄧˇ ㄧㄡˇ ㄒㄩˇ ㄉㄨㄛ ㄨˇ ㄧㄢˊ ㄌㄧㄡˋ ㄙㄜˋ ㄉㄜ˙ ㄏㄨㄚ ㄉㄨㄛˇ",
+        "上課要專心聽老師講解，有問題就舉手。|ㄕㄤˋ ㄎㄜˋ ㄧㄠˋ ㄓㄨㄢ ㄒㄧㄣ ㄊㄧㄥ ㄌㄠˇ ㄕ ㄐㄧㄤˇ ㄐㄧㄝˇ ㄧㄡˇ ㄨㄣˋ ㄊㄧˊ ㄐㄧㄡˋ ㄐㄩˇ ㄕㄡˇ",
+        "小鳥在樹枝上開心地唱歌。|ㄒㄧㄠˇ ㄋㄧㄠˇ ㄗㄞˋ ㄕㄨˋ ㄓ ㄕㄤˋ ㄎㄞ ㄒㄧㄣ ㄉㄜ˙ ㄔㄤˋ ㄍㄜ",
+        "週末爸爸帶我們全家去動物園看長頸鹿。|ㄓㄡ ㄇㄛˋ ㄅㄚˋ ㄅㄚ˙ ㄉㄞˋ ㄨㄛˇ ㄇㄣ˙ ㄑㄩㄢˊ ㄐㄧㄚ ㄑㄩˋ ㄉㄨㄥˋ ㄨˋ ㄩㄢˊ ㄎㄢˋ ㄔㄤˊ ㄐㄧㄥˇ ㄌㄨˋ",
+        "雨過天晴後，天空出現了一道美麗的彩虹。|ㄩˇ ㄍㄨㄛˋ ㄊㄧㄢ ㄑㄧㄥˊ ㄏㄡˋ ㄊㄧㄢ ㄎㄨㄥ ㄔㄨ ㄒㄧㄢˋ ㄌㄜ˙ ㄧˊ ㄉㄠˋ ㄇㄟˇ ㄌㄧˋ ㄉㄜ˙ ㄘㄞˇ ㄏㄨㄥˊ",
+        "寫完功課以後，我會自己整理書包。|ㄒㄧㄝˇ ㄨㄢˊ ㄍㄨㄥ ㄎㄜˋ ㄧˇ ㄏㄡˋ ㄨㄛˇ ㄏㄨㄟˋ ㄗˋ ㄐㄧˇ ㄓㄥˇ ㄌㄧˇ ㄕㄨ ㄅㄠ",
+        "多吃青菜和水果，身體才會健康又強壯。|ㄉㄨㄛ ㄔ ㄑㄧㄥ ㄘㄞˋ ㄏㄢˋ ㄕㄨㄟˇ ㄍㄨㄛˇ ㄕㄣ ㄊㄧˇ ㄘㄞˊ ㄏㄨㄟˋ ㄐㄧㄢˋ ㄎㄤ ㄧㄡˋ ㄑㄧㄤˊ ㄓㄨㄤˋ",
+        "過馬路的時候，一定要看清楚紅綠燈。|ㄍㄨㄛˋ ㄇㄚˇ ㄌㄨˋ ㄉㄜ˙ ㄕˊ ㄏㄡˋ ㄧˊ ㄉㄧㄥˋ ㄧㄠˋ ㄎㄢˋ ㄑㄧㄥ ㄔㄨˇ ㄏㄨㄥˊ ㄌㄩˋ ㄉㄥ",
+        "同學之間要互相幫忙，成為最好的朋友。|ㄊㄨㄥˊ ㄒㄩㄝˊ ㄓ ㄐㄧㄢ ㄧㄠˋ ㄏㄨˋ ㄒㄧㄤ ㄅㄤ ㄇㄤˊ ㄔㄥˊ ㄨㄟˊ ㄗㄨㄟˋ ㄏㄠˇ ㄉㄜ˙ ㄆㄥˊ ㄧㄡˇ",
+        "春天的風吹起來溫暖又舒服。|ㄔㄨㄣ ㄊㄧㄢ ㄉㄜ˙ ㄈㄥ ㄔㄨㄟ ㄑㄧˇ ㄌㄞˊ ㄨㄣ ㄋㄨㄢˇ ㄧㄡˋ ㄕㄨ ㄈㄨˊ",
+        "夏天到了，大家最喜歡吃冰涼的西瓜。|ㄒㄧㄚˋ ㄊㄧㄢ ㄉㄠˋ ㄌㄜ˙ ㄉㄚˋ ㄐㄧㄚ ㄗㄨㄟˋ ㄒㄧˇ ㄏㄨㄢ ㄔ ㄅㄧㄥ ㄌㄧㄤˊ ㄉㄜ˙ ㄒㄧ ㄍㄨㄚ",
+        "秋天的時候，樹葉慢慢變成黃色和紅色。|ㄑㄧㄡ ㄊㄧㄢ ㄉㄜ˙ ㄕˊ ㄏㄡˋ ㄕㄨˋ ㄧㄝˋ ㄇㄢˋ ㄇㄢˋ ㄅㄧㄢˋ ㄔㄥˊ ㄏㄨㄤˊ ㄙㄜˋ ㄏㄢˋ ㄏㄨㄥˊ ㄙㄜˋ",
+        "冬天寒流來襲，出門記得要穿暖和的外套。|ㄉㄨㄥ ㄊㄧㄢ ㄏㄢˊ ㄌㄧㄡˊ ㄌㄞˊ ㄒㄧˊ ㄔㄨ ㄇㄣˊ ㄐㄧˋ ㄉㄜ˙ ㄧㄠˋ ㄔㄨㄢ ㄋㄨㄢˇ ㄏㄨㄛ˙ ㄉㄜ˙ ㄨㄞˋ ㄊㄠˋ",
+        "練習打字需要耐心，每天進步一點點就很棒！|ㄌㄧㄢˋ ㄒㄧˊ ㄉㄚˇ ㄗˋ ㄒㄩ ㄧㄠˋ ㄋㄞˋ ㄒㄧㄣ ㄇㄟˇ ㄊㄧㄢ ㄐㄧㄣˋ ㄅㄨˋ ㄧˋ ㄉㄧㄢˇ ㄉㄧㄢˇ ㄐㄧㄡˋ ㄏㄣˇ ㄅㄤˋ",
+        "龜兔賽跑的故事告訴我們，做事不可以驕傲。|ㄍㄨㄟ ㄊㄨˋ ㄙㄞˋ ㄆㄠˇ ㄉㄜ˙ ㄍㄨˋ ㄕˋ ㄍㄠˋ ㄙㄨˋ ㄨㄛˇ ㄇㄣ˙ ㄗㄨㄛˋ ㄕˋ ㄅㄨˋ ㄎㄜˇ ㄧˇ ㄐㄧㄠ ㄠˋ",
+        "太陽公公下山了，星星和月亮出來散步。|ㄊㄞˋ ㄧㄤˊ ㄍㄨㄥ ㄍㄨㄥ˙ ㄒㄧㄚˋ ㄕㄢ ㄌㄜ˙ ㄒㄧㄥ ㄒㄧㄥ ㄏㄢˋ ㄩㄝˋ ㄌㄧㄤˋ ㄔㄨ ㄌㄞˊ ㄙㄢˋ ㄅㄨˋ"
+      ];
+
+      function parseZhLine(line) {
+        const parts = line.split("|");
+        const text = (parts[0] || "").trim();
+        const zhuyin = parts[1] ? parts[1].trim().split(/\s+/).filter(Boolean) : [];
+        return { text: text, zhuyin: zhuyin };
+      }
+
+      const DEFAULT_ZH_WORDS = RAW_ZH_LIST.map(parseZhLine);
+      const DEFAULT_SENTENCES = RAW_SENTENCE_LIST.map(parseZhLine);
+
+      // 建立單字注音字典（當老師貼上自訂文章時，自動幫每個認識的國字補注音）
+      const CHAR_ZHUYIN_MAP = {};
+      DEFAULT_ZH_WORDS.concat(DEFAULT_SENTENCES).forEach(function (item) {
+        const chars = Array.from(item.text).filter(function (c) { return !/[，。！？、；：「」『』（ ）\s]/.test(c); });
+        chars.forEach(function (ch, idx) {
+          if (item.zhuyin[idx] && !CHAR_ZHUYIN_MAP[ch]) {
+            CHAR_ZHUYIN_MAP[ch] = item.zhuyin[idx];
+          }
+        });
+      });
+
+      const ZHUYIN_LOOKUP = {};
+      DEFAULT_ZH_WORDS.concat(DEFAULT_SENTENCES).forEach(function (item) {
+        ZHUYIN_LOOKUP[item.text] = item.zhuyin;
+      });
+
+      let role = null;
+      let isDemoMode = false;
+      let peer = null;
+      let roomCode = "";
+      let soundEnabled = true;
+
+      let gameMode = "en"; // 'en' | 'zh' | 'sent' | 'boss'
+      let bossSubLang = "zh"; // 'zh' | 'sent' | 'en'
+      let bossMultiplier = 3;
+      let matchDuration = 60; // 0 代表不限時（先完賽制）
+      let customEnWords = DEFAULT_EN_WORDS.slice();
+      let customZhWords = DEFAULT_ZH_WORDS.map(function (w) { return { text: w.text, zhuyin: w.zhuyin.slice() }; });
+      let customSentences = DEFAULT_SENTENCES.map(function (w) { return { text: w.text, zhuyin: w.zhuyin.slice() }; });
+
+      let students = {};
+      let pairs = [];
+      let bossChallengers = [null, null];
+
+      let teacherBossState = {
+        score: 0, words: 0, combo: 0, correctChars: 0, totalChars: 0,
+        wordList: [], wordIndex: 0, isComposing: false, finishedAll: false
+      };
+
+      let matchStatus = "lobby";
+      let remainingTime = 60;
+      let elapsedTime = 0;
+      let matchTimerInterval = null;
+      let botSimulationInterval = null;
+
+      let hostConn = null;
+      let myStudentName = "";
+      let stuState = {
+        mode: "en", subLang: "en", wordList: [], wordIndex: 0,
+        score: 0, words: 0, combo: 0, correctChars: 0, totalChars: 0,
+        isComposing: false, opponentName: "等待配對", opponentScore: 0,
+        isBossMode: false, teammateName: "", teammateScore: 0,
+        multiplier: 1, bossName: "大魔王老師", bossScore: 0,
+        isRaceMode: false
+      };
+
+      let audioCtx = null;
+      function getSafeAudioContext() {
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+          }
+          if (audioCtx && audioCtx.state === "suspended") {
+            audioCtx.resume().catch(function () {});
+          }
+          return audioCtx;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function playTone(freq, type, duration, vol) {
+        if (!soundEnabled) return;
+        try {
+          const ctx = getSafeAudioContext();
+          if (!ctx) return;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type || "sine";
+          osc.frequency.setValueAtTime(freq, ctx.currentTime);
+          gain.gain.setValueAtTime(vol || 0.12, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (duration || 0.1));
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + (duration || 0.1));
+        } catch (e) {}
+      }
+
+      function playSuccessSound(combo) {
+        const base = 523.25 + Math.min(combo || 1, 10) * 35;
+        playTone(base, "triangle", 0.12, 0.14);
+        setTimeout(function () { playTone(base * 1.25, "triangle", 0.15, 0.14); }, 55);
+      }
+
+      function playErrorSound() {
+        playTone(180, "sawtooth", 0.18, 0.12);
+      }
+
+      function playCountdownSound(isGo) {
+        playTone(isGo ? 880 : 440, "sine", isGo ? 0.35 : 0.15, 0.16);
+      }
+
+      function toggleSound() {
+        soundEnabled = !soundEnabled;
+        document.getElementById("soundToggleBtn").textContent = soundEnabled ? "🔊" : "🔇";
+        showToast(soundEnabled ? "音效已開啟" : "音效已靜音", "info");
+      }
+
+      function showToast(msg, type) {
+        const container = document.getElementById("toastContainer");
+        if (!container) return;
+        const el = document.createElement("div");
+        const colors = {
+          info: "bg-slate-900 text-white border-indigo-400",
+          success: "bg-emerald-600 text-white border-emerald-300",
+          error: "bg-rose-600 text-white border-rose-300"
+        };
+        el.className = "px-4 py-2.5 rounded-2xl shadow-xl border text-xs sm:text-sm font-bold animate-pop " + (colors[type] || colors.info);
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(function () {
+          el.style.opacity = "0";
+          el.style.transition = "opacity 0.3s";
+          setTimeout(function () { el.remove(); }, 300);
+        }, 2800);
+      }
+
+      function escapeHTML(str) {
+        const d = document.createElement("div");
+        d.textContent = String(str);
+        return d.innerHTML;
+      }
+
+      function formatZhuyinColumnHTML(zyStr) {
+        const raw = String(zyStr || "").trim();
+        if (!raw) return "";
+        const isNeutral = raw.indexOf("˙") !== -1;
+        let tone = "";
+        const toneMatch = raw.match(/[ˊˇˋ]/);
+        if (toneMatch) tone = toneMatch[0];
+        const symbols = raw.replace(/[˙ˊˇˋ]/g, "").split("");
+        let html = "<span class='zy-col'>";
+        if (isNeutral) {
+          html += "<span class='zy-neutral'>˙</span>";
+        }
+        html += "<span class='zy-body'>" + symbols.map(escapeHTML).join("<br>");
+        if (tone) {
+          html += "<span class='zy-tone'>" + escapeHTML(tone) + "</span>";
+        }
+        html += "</span></span>";
+        return html;
+      }
+
+      function renderRubyWordHTML(wordItem, isSmallChip, isSentenceMode) {
+        let obj = wordItem;
+        if (typeof obj === "string") {
+          if (ZHUYIN_LOOKUP[obj]) {
+            obj = { text: obj, zhuyin: ZHUYIN_LOOKUP[obj] };
+          } else {
+            obj = { text: obj, zhuyin: [] };
+          }
+        }
+        const chars = Array.from(obj.text);
+        const zArr = obj.zhuyin || [];
+        const wrapClass = isSmallChip ? "bopomofo-chip" : (isSentenceMode ? "bopomofo-sentence" : "bopomofo-word");
+        let inner = "";
+        let zyCursor = 0;
+
+        chars.forEach(function (ch) {
+          const isPunct = /[，。！？、；：「」『』（ ）,.!?\s]/.test(ch);
+          if (isPunct) {
+            inner += "<span class='zy-char-box'><span class='zy-kanji text-indigo-600'>" + escapeHTML(ch) + "</span></span>";
+          } else {
+            const zy = zArr[zyCursor] || CHAR_ZHUYIN_MAP[ch] || "";
+            zyCursor++;
+            inner += "<span class='zy-char-box'><span class='zy-kanji'>" + escapeHTML(ch) + "</span>" + formatZhuyinColumnHTML(zy) + "</span>";
+          }
+        });
+        return "<div class='" + wrapClass + "'>" + inner + "</div>";
+      }
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      function loadPeerJSLibrary() {
+        return new Promise(function (resolve, reject) {
+          if (window.Peer) return resolve(window.Peer);
+          const cdns = [
+            "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
+            "https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"
+          ];
+          let idx = 0;
+          function tryNext() {
+            if (idx >= cdns.length) return reject(new Error("無法載入連線模組"));
+            const script = document.createElement("script");
+            script.src = cdns[idx++];
+            script.onload = function () { resolve(window.Peer); };
+            script.onerror = tryNext;
+            document.head.appendChild(script);
+          }
+          tryNext();
+        });
+      }
+
+      function updateConnectionBadge(text, colorType) {
+        const badge = document.getElementById("connectionBadge");
+        badge.classList.remove("hidden");
+        const map = {
+          gray: "bg-slate-100 text-slate-600 border-slate-200",
+          green: "bg-emerald-100 text-emerald-700 border-emerald-300",
+          amber: "bg-amber-100 text-amber-800 border-amber-300",
+          red: "bg-rose-100 text-rose-700 border-rose-300"
+        };
+        const dot = {
+          gray: "bg-slate-400", green: "bg-emerald-500 animate-pulse", amber: "bg-amber-500 animate-ping", red: "bg-rose-500"
+        };
+        badge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border " + (map[colorType] || map.gray);
+        badge.innerHTML = "<span class='w-2 h-2 rounded-full " + (dot[colorType] || dot.gray) + "'></span> " + escapeHTML(text);
+      }
+
+      function switchView(viewId) {
+        ["viewHome", "viewTeacher", "viewStudent"].forEach(function (id) {
+          document.getElementById(id).classList.toggle("hidden", id !== viewId);
+        });
+        document.getElementById("homeBtn").classList.toggle("hidden", viewId === "viewHome");
+      }
+
+      function confirmReturnHome() {
+        if (matchStatus === "playing") {
+          if (!confirm("比賽正在進行中，確定要離開並回到首頁嗎？")) return;
+        }
+        clearInterval(matchTimerInterval);
+        clearInterval(botSimulationInterval);
+        if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
+        students = {};
+        pairs = [];
+        isDemoMode = false;
+        role = null;
+        matchStatus = "lobby";
+        updateConnectionBadge("準備就緒", "gray");
+        switchView("viewHome");
+      }
+
+      async function initTeacherHost() {
+        const btn = document.getElementById("btnCreateRoom");
+        btn.disabled = true;
+        btn.innerHTML = "<span>⏳ 正在建立教室房間...</span>";
+        updateConnectionBadge("連線建立中...", "amber");
+
+        try {
+          await loadPeerJSLibrary();
+          role = "teacher";
+          isDemoMode = false;
+          roomCode = String(Math.floor(1000 + Math.random() * 9000));
+          const peerId = "typing-king-tw-" + roomCode;
+
+          peer = new Peer(peerId, { debug: 1 });
+
+          peer.on("open", function () {
+            setupTeacherLobbyUI();
+            updateConnectionBadge("房號 " + roomCode + " 連線中", "green");
+            showToast("教室房間 " + roomCode + " 建立成功！", "success");
+          });
+
+          peer.on("connection", function (conn) {
+            handleIncomingStudentConnection(conn);
+          });
+
+          peer.on("error", function (err) {
+            if (err && err.type === "unavailable-id") {
+              peer.destroy();
+              initTeacherHost();
+            } else {
+              showToast("網路連線異常，已為您切換為單機測試模式", "error");
+              startDemoMode("sent");
+            }
+          });
+        } catch (e) {
+          showToast("無法連線至外部伺服器，已為您開啟單機演示模式", "error");
+          startDemoMode("sent");
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = "<span>🚀 建立連線對戰房間</span>";
+        }
+      }
+
+      function startDemoMode(demoType) {
+        role = "teacher";
+        isDemoMode = true;
+        roomCode = "8888";
+        students = {};
+        pairs = [];
+        setupTeacherLobbyUI();
+        updateConnectionBadge("單機教學演示模式", "amber");
+
+        addSimulatedBotStudent("01 陳小華");
+        addSimulatedBotStudent("02 林小美");
+
+        if (demoType === "boss") {
+          setGameMode("boss");
+          showToast("已進入「老師當魔王 (2v1)」演示模式！", "success");
+        } else {
+          setGameMode("sent");
+          setDuration(180);
+          showToast("已切換至「中文句子／短文模式（3分鐘）」！", "success");
+        }
+      }
+
+      function setupTeacherLobbyUI() {
+        switchView("viewTeacher");
+        document.getElementById("teacherRoomCodeDisplay").textContent = roomCode;
+        document.getElementById("placeholderRoomCode").textContent = roomCode;
+        setGameMode("en");
+        setDuration(60);
+        renderTeacherStudentList();
+      }
+
+      function setGameMode(mode) {
+        gameMode = mode;
+        const btnEn = document.getElementById("modeBtnEn");
+        const btnZh = document.getElementById("modeBtnZh");
+        const btnSent = document.getElementById("modeBtnSent");
+        const btnBoss = document.getElementById("modeBtnBoss");
+
+        const baseNeutral = "py-2.5 px-2 rounded-xl font-black text-xs border-2 transition flex flex-col items-center justify-center gap-0.5 bg-white text-slate-700 border-slate-200 hover:border-indigo-300 cursor-pointer";
+        btnEn.className = baseNeutral;
+        btnZh.className = baseNeutral;
+        btnSent.className = "py-2.5 px-2 rounded-xl font-black text-xs border-2 transition flex flex-col items-center justify-center gap-0.5 bg-white text-emerald-800 border-emerald-200 hover:border-emerald-400 cursor-pointer";
+        btnBoss.className = "py-2.5 px-2 rounded-xl font-black text-xs border-2 transition flex flex-col items-center justify-center gap-0.5 bg-white text-rose-700 border-rose-200 hover:border-rose-400 cursor-pointer";
+
+        const bossBox = document.getElementById("bossConfigBox");
+        const pair1v1 = document.getElementById("pairing1v1Container");
+        const pairBoss = document.getElementById("pairingBossContainer");
+        const modeBadge = document.getElementById("teacherModeBadge");
+
+        if (mode === "en") {
+          btnEn.className = "py-2.5 px-2 rounded-xl font-black text-xs border-2 transition flex flex-col items-center justify-center gap-0.5 bg-indigo-600 text-white border-indigo-600 shadow-md cursor-pointer";
+          bossBox.classList.add("hidden");
+          pair1v1.classList.remove("hidden");
+          pairBoss.classList.add("hidden");
+          modeBadge.textContent = "1v1 英文單字戰";
+          modeBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-black bg-indigo-500 text-white";
+        } else if (mode === "zh") {
+          btnZh.className = "py-2.5 px-2 rounded-xl font-black text-xs border-2 transition flex flex-col items-center justify-center gap-0.5 bg-indigo-600 text-white border-indigo-600 shadow-md cursor-pointer";
+          bossBox.classList.add("hidden");
+          pair1v1.classList.remove("hidden");
+          pairBoss.classList.add("hidden");
+          modeBadge.textContent = "1v1 中文詞語戰";
+          modeBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-black bg-purple-500 text-white";
+        } else if (mode === "sent") {
+          btnSent.className = "py-2.5 px-2 rounded-xl font-black text-xs border-2 transition flex flex-col items-center justify-center gap-0.5 bg-emerald-600 text-white border-emerald-600 shadow-md cursor-pointer";
+          bossBox.classList.add("hidden");
+          pair1v1.classList.remove("hidden");
+          pairBoss.classList.add("hidden");
+          modeBadge.textContent = "1v1 中文句子短文戰";
+          modeBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-600 text-white";
+          if (matchDuration === 60) setDuration(180); // 切換短文模式時自動貼心調整為 3 分鐘
+        } else if (mode === "boss") {
+          btnBoss.className = "py-2.5 px-2 rounded-xl font-black text-xs border-2 transition flex flex-col items-center justify-center gap-0.5 bg-rose-600 text-white border-rose-600 shadow-md cursor-pointer";
+          bossBox.classList.remove("hidden");
+          pair1v1.classList.add("hidden");
+          pairBoss.classList.remove("hidden");
+          modeBadge.textContent = "👹 2v1 魔王戰 (學生×" + bossMultiplier + ")";
+          modeBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-black bg-rose-600 text-white";
+          renderBossChallengerSelectors();
+        }
+
+        refreshWordBankEditor();
+        broadcastLobbyState();
+      }
+
+      function setBossMultiplier(mult) {
+        bossMultiplier = mult;
+        document.getElementById("bossPreviewMult").textContent = mult;
+        document.getElementById("teacherModeBadge").textContent = "👹 2v1 魔王戰 (學生×" + mult + ")";
+
+        const map = { 3: "diffBtnEasy", 2: "diffBtnNormal", 1: "diffBtnHard" };
+        [3, 2, 1].forEach(function (m) {
+          const el = document.getElementById(map[m]);
+          if (m === mult) {
+            el.className = "py-2 px-2 rounded-xl text-xs font-black border-2 transition bg-rose-600 text-white border-rose-600 shadow cursor-pointer";
+          } else {
+            el.className = "py-2 px-2 rounded-xl text-xs font-black border-2 transition bg-white text-rose-800 border-rose-200 hover:border-rose-400 cursor-pointer";
+          }
+        });
+      }
+
+      function getActiveLanguage() {
+        return gameMode === "boss" ? bossSubLang : gameMode;
+      }
+
+      function getTargetPlainText(item) {
+        const raw = typeof item === "string" ? item : item.text;
+        return raw.split("|")[0].trim();
+      }
+
+      function getTargetEnMeaning(item) {
+        const raw = typeof item === "string" ? item : item.text;
+        const parts = raw.split("|");
+        return parts[1] ? parts[1].trim() : "";
+      }
+
+      // 依題型計算單題得分（句子模式依字數加權，每字 5 分＋連擊獎勵）
+      function calcItemScore(plainText, combo, lang) {
+        const bonus = Math.min(combo, 10);
+        if (lang === "sent") {
+          return plainText.length * 5 + bonus * 2;
+        }
+        return 10 + bonus;
+      }
+
+      function refreshWordBankEditor() {
+        const lang = getActiveLanguage();
+        const textarea = document.getElementById("wordBankTextarea");
+        const hint = document.getElementById("formatHintText");
+
+        if (lang === "en") {
+          hint.textContent = "💡 英文格式：「英文|中文意思」（例如：apple|蘋果），只打英文單字也可以！";
+          textarea.value = customEnWords.join("\n");
+        } else if (lang === "zh") {
+          hint.textContent = "💡 中文詞語格式：「國字|注音1 注音2」，直接打國字也會自動顯示！";
+          textarea.value = customZhWords.map(function (w) { return w.text + "|" + w.zhuyin.join(" "); }).join("\n");
+        } else if (lang === "sent") {
+          hint.textContent = "💡 短文句子格式：可直接貼上整段文章（會自動依句號／驚嘆號／問號拆句並自動補注音），每字 5 分！";
+          textarea.value = customSentences.map(function (w) { return w.text + (w.zhuyin.length ? ("|" + w.zhuyin.join(" ")) : ""); }).join("\n");
+        }
+        renderWordPreviewChips();
+      }
+
+      function updateWordBankFromTextarea() {
+        const lang = getActiveLanguage();
+        const raw = document.getElementById("wordBankTextarea").value.trim();
+        if (!raw) return;
+
+        if (lang === "en") {
+          const list = raw.split(/[\n,，、]+/).map(function (s) {
+            const parts = s.split("|");
+            const en = (parts[0] || "").trim().toLowerCase();
+            const zh = parts[1] ? parts[1].trim() : "";
+            return en ? (zh ? (en + "|" + zh) : en) : "";
+          }).filter(Boolean);
+          if (list.length > 0) customEnWords = list;
+        } else if (lang === "zh") {
+          const lines = raw.split(/[\n,，、]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+          const parsed = [];
+          lines.forEach(function (line) {
+            if (line.indexOf("|") !== -1) {
+              parsed.push(parseZhLine(line));
+            } else {
+              parsed.push({ text: line, zhuyin: ZHUYIN_LOOKUP[line] || [] });
+            }
+          });
+          if (parsed.length > 0) customZhWords = parsed;
+        } else if (lang === "sent") {
+          // 支援一行一句，或直接貼上一大段文章自動按句號、問號、驚嘆號拆句
+          const rawLines = raw.split(/\n+/).map(function (s) { return s.trim(); }).filter(Boolean);
+          const parsed = [];
+          rawLines.forEach(function (line) {
+            if (line.indexOf("|") !== -1) {
+              parsed.push(parseZhLine(line));
+            } else {
+              // 若無 | 標記，自動依句末標點切分成短句
+              const subSents = line.match(/[^。！？!?]+[。！？!?]?/g) || [line];
+              subSents.forEach(function (st) {
+                const clean = st.trim();
+                if (clean) {
+                  parsed.push({ text: clean, zhuyin: ZHUYIN_LOOKUP[clean] || [] });
+                }
+              });
+            }
+          });
+          if (parsed.length > 0) customSentences = parsed;
+        }
+        renderWordPreviewChips();
+        showToast("題庫已更新！", "success");
+      }
+
+      function resetDefaultWords() {
+        const lang = getActiveLanguage();
+        if (lang === "en") {
+          customEnWords = DEFAULT_EN_WORDS.slice();
+        } else if (lang === "zh") {
+          customZhWords = DEFAULT_ZH_WORDS.map(function (w) { return { text: w.text, zhuyin: w.zhuyin.slice() }; });
+        } else if (lang === "sent") {
+          customSentences = DEFAULT_SENTENCES.map(function (w) { return { text: w.text, zhuyin: w.zhuyin.slice() }; });
+        }
+        refreshWordBankEditor();
+        showToast("已恢復三年級預設題庫", "info");
+      }
+
+      function renderWordPreviewChips() {
+        const lang = getActiveLanguage();
+        const container = document.getElementById("wordPreviewChips");
+        const badge = document.getElementById("wordCountBadge");
+
+        if (lang === "en") {
+          badge.textContent = "共 " + customEnWords.length + " 個單字";
+          container.innerHTML = customEnWords.map(function (w) {
+            const en = getTargetPlainText(w);
+            const zh = getTargetEnMeaning(w);
+            return "<span class='px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-700'>" +
+              escapeHTML(en) + (zh ? (" <span class='text-indigo-600 font-normal'>(" + escapeHTML(zh) + ")</span>") : "") +
+              "</span>";
+          }).join("");
+        } else if (lang === "zh") {
+          badge.textContent = "共 " + customZhWords.length + " 個中文詞語";
+          container.innerHTML = customZhWords.map(function (w) {
+            return "<span class='px-2.5 py-1.5 rounded-lg bg-white border border-indigo-100 text-sm font-bold text-slate-800'>" + renderRubyWordHTML(w, true, false) + "</span>";
+          }).join("");
+        } else if (lang === "sent") {
+          badge.textContent = "共 " + customSentences.length + " 句短文";
+          container.innerHTML = customSentences.map(function (w, idx) {
+            return "<div class='w-full px-3 py-1.5 rounded-lg bg-white border border-emerald-100 text-sm font-bold text-slate-800 flex items-center gap-2'>" +
+              "<span class='text-xs font-black text-emerald-600'>" + (idx + 1) + ".</span>" +
+              renderRubyWordHTML(w, true, true) +
+              "</div>";
+          }).join("");
+        }
+      }
+
+      function setDuration(sec) {
+        matchDuration = sec;
+        const hintEl = document.getElementById("raceModeHint");
+        if (sec === 0) {
+          hintEl.classList.remove("hidden");
+        } else {
+          hintEl.classList.add("hidden");
+        }
+        document.querySelectorAll(".dur-btn").forEach(function (btn) {
+          const val = Number(btn.dataset.dur);
+          const isSelected = val === sec;
+          if (val === 0) {
+            btn.className = isSelected
+              ? "dur-btn py-2 rounded-xl text-[11px] font-black border-2 bg-emerald-600 text-white border-emerald-600 cursor-pointer"
+              : "dur-btn py-2 rounded-xl text-[11px] font-black border-2 bg-white text-emerald-700 border-emerald-200 hover:border-emerald-400 cursor-pointer";
+          } else {
+            btn.className = isSelected
+              ? "dur-btn py-2 rounded-xl text-xs font-black border-2 bg-indigo-600 text-white border-indigo-600 cursor-pointer"
+              : "dur-btn py-2 rounded-xl text-xs font-black border-2 bg-white text-slate-700 border-slate-200 hover:border-indigo-300 cursor-pointer";
+          }
+        });
+      }
+
+      function handleIncomingStudentConnection(conn) {
+        conn.on("data", function (data) {
+          if (data.type === "join") {
+            const sid = conn.peer;
+            students[sid] = {
+              id: sid, name: data.name || "匿名同學", conn: conn, isBot: false,
+              score: 0, words: 0, combo: 0, correctChars: 0, totalChars: 0, finishedAll: false
+            };
+            showToast("🎒 " + students[sid].name + " 加入了教室！", "success");
+            autoPairStudents(true);
+            renderTeacherStudentList();
+            broadcastLobbyState();
+          } else if (data.type === "progress") {
+            const s = students[conn.peer];
+            if (s && matchStatus === "playing") {
+              s.score = data.score;
+              s.words = data.words;
+              s.combo = data.combo;
+              s.correctChars = data.correctChars;
+              s.totalChars = data.totalChars;
+              if (data.finishedAll) s.finishedAll = true;
+              syncAllPlayersLiveStatus();
+
+              // 若為「先完賽制」且有人打完整份文章，立即結束結算
+              if (matchDuration === 0 && s.finishedAll) {
+                showToast("🏁 " + s.name + " 率先打完整份文章！", "success");
+                endMatchAndShowResults();
+              }
+            }
+          }
+        });
+
+        conn.on("close", function () {
+          const sid = conn.peer;
+          if (students[sid]) {
+            showToast(students[sid].name + " 離開了房間", "info");
+            delete students[sid];
+            autoPairStudents(true);
+            renderTeacherStudentList();
+            broadcastLobbyState();
+          }
+        });
+      }
+
+      function addSimulatedBotStudent(customName) {
+        const botNames = ["03 張小豪", "04 李小雅", "05 王大明", "06 劉小萱", "07 黃小宇", "08 周小晴"];
+        const existingCount = Object.keys(students).length;
+        const name = customName || botNames[existingCount % botNames.length] || ("虛擬同學 " + (existingCount + 1));
+        const botId = "bot-" + Date.now() + "-" + Math.floor(Math.random() * 1000);
+
+        students[botId] = {
+          id: botId, name: name + " 🤖", conn: null, isBot: true,
+          score: 0, words: 0, combo: 0, correctChars: 0, totalChars: 0, finishedAll: false
+        };
+        autoPairStudents(true);
+        renderTeacherStudentList();
+        broadcastLobbyState();
+      }
+
+      function removeStudent(sid) {
+        if (students[sid]) {
+          if (students[sid].conn) {
+            try { students[sid].conn.close(); } catch (e) {}
+          }
+          delete students[sid];
+          autoPairStudents(true);
+          renderTeacherStudentList();
+          broadcastLobbyState();
+        }
+      }
+
+      function autoPairStudents(silent) {
+        const ids = Object.keys(students);
+        const shuffled = shuffleArray(ids);
+        pairs = [];
+        for (let i = 0; i < shuffled.length; i += 2) {
+          pairs.push({ p1: shuffled[i], p2: shuffled[i + 1] || null });
+        }
+        bossChallengers = [ids[0] || null, ids[1] || null];
+        renderTeacherStudentList();
+        if (!silent && ids.length > 0) showToast("已完成隨機配對！", "info");
+      }
+
+      function renderTeacherStudentList() {
+        const ids = Object.keys(students);
+        document.getElementById("connectedCountBadge").textContent = ids.length + " 人在線";
+
+        const chipsBox = document.getElementById("connectedStudentChips");
+        if (ids.length === 0) {
+          chipsBox.innerHTML = "<span class='text-xs text-slate-400 italic'>無</span>";
+        } else {
+          chipsBox.innerHTML = ids.map(function (id) {
+            return "<span class='inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-xs font-bold text-indigo-800'>" +
+              "<span>" + escapeHTML(students[id].name) + "</span>" +
+              "<button type='button' data-remove-id='" + escapeHTML(id) + "' class='remove-stu-btn text-rose-500 hover:text-rose-700 font-black ml-1 cursor-pointer' title='移除'>×</button>" +
+              "</span>";
+          }).join("");
+        }
+
+        const placeholder = document.getElementById("emptyStudentsPlaceholder");
+        const pairListBox = document.getElementById("pairListBox");
+
+        if (ids.length === 0) {
+          placeholder.classList.remove("hidden");
+          pairListBox.innerHTML = "";
+        } else {
+          placeholder.classList.add("hidden");
+          pairListBox.innerHTML = pairs.map(function (pair, idx) {
+            const s1 = students[pair.p1];
+            const s2 = pair.p2 ? students[pair.p2] : null;
+            return "<div class='p-3.5 rounded-2xl bg-white border-2 border-indigo-100 shadow-sm flex items-center justify-between gap-2'>" +
+              "<div class='flex-1 min-w-0'>" +
+              "<div class='text-[10px] font-black text-indigo-500 mb-0.5'>第 " + (idx + 1) + " 組對戰</div>" +
+              "<div class='font-black text-sm text-slate-800 truncate'>" + (s1 ? escapeHTML(s1.name) : "空缺") + "</div>" +
+              "</div>" +
+              "<div class='px-2 py-1 rounded-lg bg-amber-100 text-amber-800 font-black text-xs'>VS</div>" +
+              "<div class='flex-1 min-w-0 text-right'>" +
+              "<div class='text-[10px] font-bold text-slate-400 mb-0.5'>對手</div>" +
+              "<div class='font-black text-sm " + (s2 ? "text-pink-600" : "text-slate-400") + " truncate'>" +
+              (s2 ? escapeHTML(s2.name) : "🤖 電腦陪練員") +
+              "</div></div></div>";
+          }).join("");
+        }
+
+        if (gameMode === "boss") {
+          renderBossChallengerSelectors();
+        }
+      }
+
+      function renderBossChallengerSelectors() {
+        const ids = Object.keys(students);
+        const sel1 = document.getElementById("bossStudent1Select");
+        const sel2 = document.getElementById("bossStudent2Select");
+        const bossName = document.getElementById("teacherBossNameInput").value.trim() || "大魔王老師";
+        document.getElementById("bossCardTitleDisplay").textContent = bossName;
+
+        const optionsHTML = ids.length === 0
+          ? "<option value=''>（尚無學生連線）</option>"
+          : "<option value=''>-- 請選擇學生 --</option>" + ids.map(function (id) {
+              return "<option value='" + escapeHTML(id) + "'>" + escapeHTML(students[id].name) + "</option>";
+            }).join("");
+
+        sel1.innerHTML = optionsHTML;
+        sel2.innerHTML = optionsHTML;
+
+        if (bossChallengers[0] && students[bossChallengers[0]]) sel1.value = bossChallengers[0];
+        else if (ids[0]) { sel1.value = ids[0]; bossChallengers[0] = ids[0]; }
+
+        if (bossChallengers[1] && students[bossChallengers[1]]) sel2.value = bossChallengers[1];
+        else if (ids[1]) { sel2.value = ids[1]; bossChallengers[1] = ids[1]; }
+      }
+
+      function broadcastLobbyState() {
+        const bossName = (document.getElementById("teacherBossNameInput").value || "").trim() || "大魔王老師";
+        Object.values(students).forEach(function (s) {
+          if (!s.conn) return;
+          let oppText = "等待老師分組...";
+          if (gameMode === "boss") {
+            const isChallenger = bossChallengers.indexOf(s.id) !== -1;
+            oppText = isChallenger
+              ? "👑 已入選勇者聯隊！即將與隊友聯手對決【" + bossName + "】"
+              : "目前為觀戰席（老師正在挑選兩位勇者學生）";
+          } else {
+            const foundPair = pairs.find(function (p) { return p.p1 === s.id || p.p2 === s.id; });
+            if (foundPair) {
+              const oppId = foundPair.p1 === s.id ? foundPair.p2 : foundPair.p1;
+              const oppName = oppId && students[oppId] ? students[oppId].name : "🤖 電腦陪練員";
+              oppText = "你的對手是：【" + oppName + "】";
+            }
+          }
+          s.conn.send({ type: "lobby_update", opponentText: oppText });
+        });
+      }
+
+      function startMatchCountdown() {
+        const ids = Object.keys(students);
+        if (ids.length === 0) {
+          showToast("至少需要 1 位學生（或加入虛擬學生）才能開始對戰！", "error");
+          return;
+        }
+
+        if (gameMode === "boss") {
+          if (!bossChallengers[0] && !bossChallengers[1]) {
+            showToast("請至少選擇一位勇者學生挑戰魔王！", "error");
+            return;
+          }
+          if (bossChallengers[0] && bossChallengers[0] === bossChallengers[1]) {
+            showToast("兩位勇者學生不能選擇同一人喔！", "error");
+            return;
+          }
+        }
+
+        Object.values(students).forEach(function (s) {
+          s.score = 0; s.words = 0; s.combo = 0; s.correctChars = 0; s.totalChars = 0; s.finishedAll = false;
+        });
+
+        const activeLang = getActiveLanguage();
+        const isRaceMode = (matchDuration === 0);
+        let extendedWordList = [];
+
+        if (activeLang === "sent") {
+          // 句子/短文模式：保留老師設定的順序（方便連貫閱讀文章），若為限時制則循環補充
+          if (isRaceMode) {
+            extendedWordList = customSentences.slice();
+          } else {
+            while (extendedWordList.length < 80) {
+              extendedWordList = extendedWordList.concat(customSentences);
+            }
+          }
+        } else {
+          const sourceBank = activeLang === "en" ? customEnWords : customZhWords;
+          if (isRaceMode) {
+            extendedWordList = shuffleArray(sourceBank);
+          } else {
+            const sharedWordList = shuffleArray(sourceBank);
+            while (extendedWordList.length < 150) {
+              extendedWordList = extendedWordList.concat(shuffleArray(sharedWordList));
+            }
+          }
+        }
+
+        const bossName = (document.getElementById("teacherBossNameInput").value || "").trim() || "大魔王老師";
+
+        if (gameMode === "boss") {
+          teacherBossState = {
+            score: 0, words: 0, combo: 0, correctChars: 0, totalChars: 0,
+            wordList: extendedWordList, wordIndex: 0, isComposing: false, finishedAll: false
+          };
+        }
+
+        Object.values(students).forEach(function (s) {
+          if (!s.conn) return;
+          if (gameMode === "boss") {
+            const mateId = bossChallengers[0] === s.id ? bossChallengers[1] : bossChallengers[0];
+            const mateName = mateId && students[mateId] ? students[mateId].name : "（無隊友）";
+            s.conn.send({
+              type: "start_match", mode: "boss", subLang: activeLang,
+              duration: matchDuration, isRaceMode: isRaceMode,
+              wordList: extendedWordList, isBossMode: true,
+              teammateName: mateName, multiplier: bossMultiplier, bossName: bossName
+            });
+          } else {
+            const foundPair = pairs.find(function (p) { return p.p1 === s.id || p.p2 === s.id; });
+            const oppId = foundPair ? (foundPair.p1 === s.id ? foundPair.p2 : foundPair.p1) : null;
+            const oppName = oppId && students[oppId] ? students[oppId].name : "🤖 電腦陪練員";
+            s.conn.send({
+              type: "start_match", mode: activeLang, subLang: activeLang,
+              duration: matchDuration, isRaceMode: isRaceMode,
+              wordList: extendedWordList, isBossMode: false,
+              opponentName: oppName
+            });
+          }
+        });
+
+        matchStatus = "countdown";
+        let count = 3;
+        const overlay = document.getElementById("countdownOverlay");
+        const numEl = document.getElementById("countdownNumber");
+        overlay.classList.remove("hidden");
+        numEl.textContent = count;
+        playCountdownSound(false);
+
+        const cdTimer = setInterval(function () {
+          count--;
+          if (count > 0) {
+            numEl.textContent = count;
+            playCountdownSound(false);
+          } else if (count === 0) {
+            numEl.textContent = "GO!";
+            playCountdownSound(true);
+          } else {
+            clearInterval(cdTimer);
+            overlay.classList.add("hidden");
+            beginTeacherBattlePhase();
+          }
+        }, 850);
+      }
+
+      function beginTeacherBattlePhase() {
+        matchStatus = "playing";
+        const isRaceMode = (matchDuration === 0);
+        remainingTime = matchDuration;
+        elapsedTime = 0;
+
+        document.getElementById("teacherStartBtn").classList.add("hidden");
+        document.getElementById("teacherStopBtn").classList.remove("hidden");
+        document.getElementById("teacherResetBtn").classList.add("hidden");
+        document.getElementById("teacherLobbyPanel").classList.add("hidden");
+        document.getElementById("teacherResultPanel").classList.add("hidden");
+
+        const statusBadge = document.getElementById("teacherStatusBadge");
+        statusBadge.textContent = isRaceMode ? "🏁 競速比賽中" : "🔥 激烈對戰中";
+        statusBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-black bg-rose-500 text-white animate-pulse";
+
+        const initTimerText = isRaceMode ? "0s" : (remainingTime + "s");
+
+        if (gameMode === "boss") {
+          document.getElementById("teacherLive1v1Panel").classList.add("hidden");
+          document.getElementById("teacherBossArenaPanel").classList.remove("hidden");
+
+          const bossName = (document.getElementById("teacherBossNameInput").value || "").trim() || "大魔王老師";
+          const diffNames = { 3: "簡單難度", 2: "一般難度", 1: "困難難度" };
+          document.getElementById("bossArenaMultBadge").textContent = diffNames[bossMultiplier] + " · 學生總分 × " + bossMultiplier;
+          document.getElementById("bossArenaTeacherLabel").textContent = "👹 " + bossName;
+          document.getElementById("teacherBossTimerLabel").textContent = isRaceMode ? "已用時間" : "剩餘時間";
+          document.getElementById("teacherBossTimer").textContent = initTimerText;
+
+          renderTeacherBossWord();
+          const bossInput = document.getElementById("teacherBossInput");
+          bossInput.value = "";
+          setTimeout(function () { bossInput.focus(); }, 100);
+        } else {
+          document.getElementById("teacherBossArenaPanel").classList.add("hidden");
+          document.getElementById("teacherLive1v1Panel").classList.remove("hidden");
+          document.getElementById("teacherTimerLabel1v1").textContent = isRaceMode ? "比賽經過時間" : "比賽剩餘時間";
+          document.getElementById("teacherTimer1v1").textContent = initTimerText;
+        }
+
+        syncAllPlayersLiveStatus();
+
+        const activeLang = getActiveLanguage();
+        const totalQuestions = activeLang === "sent" ? customSentences.length : (activeLang === "en" ? customEnWords.length : customZhWords.length);
+
+        botSimulationInterval = setInterval(function () {
+          if (matchStatus !== "playing") return;
+          Object.values(students).forEach(function (s) {
+            if (s.isBot && !s.finishedAll) {
+              const prob = activeLang === "sent" ? 0.22 : 0.42;
+              if (Math.random() < prob) {
+                s.words += 1;
+                s.combo += 1;
+                s.score += (activeLang === "sent" ? 45 : 12);
+                s.correctChars += (activeLang === "sent" ? 10 : 2);
+                s.totalChars += (activeLang === "sent" ? 10 : 2);
+                if (isRaceMode && s.words >= totalQuestions) {
+                  s.finishedAll = true;
+                  endMatchAndShowResults();
+                }
+              }
+            }
+          });
+          syncAllPlayersLiveStatus();
+        }, 1500);
+
+        matchTimerInterval = setInterval(function () {
+          if (isRaceMode) {
+            elapsedTime++;
+            const disp = elapsedTime + "s";
+            if (gameMode === "boss") {
+              document.getElementById("teacherBossTimer").textContent = disp;
+            } else {
+              document.getElementById("teacherTimer1v1").textContent = disp;
+            }
+            syncAllPlayersLiveStatus();
+          } else {
+            remainingTime--;
+            const disp = remainingTime + "s";
+            if (gameMode === "boss") {
+              document.getElementById("teacherBossTimer").textContent = disp;
+            } else {
+              document.getElementById("teacherTimer1v1").textContent = disp;
+            }
+            syncAllPlayersLiveStatus();
+            if (remainingTime <= 0) {
+              endMatchAndShowResults();
+            }
+          }
+        }, 1000);
+      }
+
+      function finishMatchEarly() {
+        if (confirm("確定要現在結束計時並結算成績嗎？")) {
+          endMatchAndShowResults();
+        }
+      }
+
+      function resetToLobby() {
+        matchStatus = "lobby";
+        document.getElementById("teacherStartBtn").classList.remove("hidden");
+        document.getElementById("teacherStopBtn").classList.add("hidden");
+        document.getElementById("teacherResetBtn").classList.add("hidden");
+
+        document.getElementById("teacherLobbyPanel").classList.remove("hidden");
+        document.getElementById("teacherLive1v1Panel").classList.add("hidden");
+        document.getElementById("teacherBossArenaPanel").classList.add("hidden");
+        document.getElementById("teacherResultPanel").classList.add("hidden");
+
+        const statusBadge = document.getElementById("teacherStatusBadge");
+        statusBadge.textContent = "等待學生加入中";
+        statusBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30";
+
+        Object.values(students).forEach(function (s) {
+          if (s.conn) s.conn.send({ type: "return_lobby" });
+        });
+        broadcastLobbyState();
+      }
+
+      function renderTeacherBossWord() {
+        const currentItem = teacherBossState.wordList[teacherBossState.wordIndex];
+        const displayEl = document.getElementById("teacherBossTargetDisplay");
+        if (!currentItem) {
+          displayEl.textContent = "🎉 全部完成！";
+          return;
+        }
+
+        if (bossSubLang === "sent") {
+          displayEl.className = "text-2xl sm:text-3xl font-black text-slate-900 tracking-normal w-full";
+          displayEl.innerHTML = renderRubyWordHTML(currentItem, false, true);
+        } else if (bossSubLang === "zh") {
+          displayEl.className = "text-4xl sm:text-5xl font-black text-slate-900 tracking-wide";
+          displayEl.innerHTML = renderRubyWordHTML(currentItem, false, false);
+        } else {
+          displayEl.className = "text-4xl sm:text-5xl font-black text-slate-900 tracking-wide";
+          const word = getTargetPlainText(currentItem).toLowerCase();
+          const meaning = getTargetEnMeaning(currentItem);
+          displayEl.innerHTML = "<div>" + escapeHTML(word) + "</div>" +
+            (meaning ? "<div class='text-xl sm:text-2xl font-bold text-rose-600 mt-1.5'>" + escapeHTML(meaning) + "</div>" : "");
+        }
+      }
+
+      function evaluateTeacherBossInput(isExplicitSubmit) {
+        if (matchStatus !== "playing" || gameMode !== "boss") return;
+        const currentItem = teacherBossState.wordList[teacherBossState.wordIndex];
+        if (!currentItem) return;
+
+        const bossInputEl = document.getElementById("teacherBossInput");
+        const targetRaw = getTargetPlainText(currentItem);
+        const typedRaw = bossInputEl.value.trim();
+        if (!typedRaw && !isExplicitSubmit) return;
+
+        const isMatch = bossSubLang === "en"
+          ? typedRaw.toLowerCase() === targetRaw.toLowerCase()
+          : typedRaw === targetRaw;
+
+        if (isMatch) {
+          teacherBossState.words += 1;
+          teacherBossState.combo += 1;
+          teacherBossState.score += calcItemScore(targetRaw, teacherBossState.combo, bossSubLang);
+          teacherBossState.correctChars += targetRaw.length;
+          teacherBossState.totalChars += targetRaw.length;
+
+          bossInputEl.value = "";
+          teacherBossState.wordIndex++;
+          document.getElementById("teacherBossComboBadge").textContent = "🔥 " + teacherBossState.combo + " 連擊";
+          playSuccessSound(teacherBossState.combo);
+
+          if (matchDuration === 0 && teacherBossState.wordIndex >= teacherBossState.wordList.length) {
+            teacherBossState.finishedAll = true;
+            renderTeacherBossWord();
+            syncAllPlayersLiveStatus();
+            endMatchAndShowResults();
+            return;
+          }
+
+          renderTeacherBossWord();
+          syncAllPlayersLiveStatus();
+        } else if (isExplicitSubmit && typedRaw.length > 0) {
+          teacherBossState.combo = 0;
+          teacherBossState.totalChars += 1;
+          document.getElementById("teacherBossComboBadge").textContent = "🔥 0 連擊";
+          bossInputEl.classList.add("animate-shake");
+          setTimeout(function () { bossInputEl.classList.remove("animate-shake"); }, 300);
+          playErrorSound();
+        }
+      }
+
+      function syncAllPlayersLiveStatus() {
+        const isRaceMode = (matchDuration === 0);
+        const timeValue = isRaceMode ? elapsedTime : remainingTime;
+
+        if (gameMode === "boss") {
+          const s1 = bossChallengers[0] ? students[bossChallengers[0]] : null;
+          const s2 = bossChallengers[1] ? students[bossChallengers[1]] : null;
+          const score1 = s1 ? s1.score : 0;
+          const score2 = s2 ? s2.score : 0;
+          const name1 = s1 ? s1.name : "學生1";
+          const name2 = s2 ? s2.name : "學生2";
+
+          const teamTotal = (score1 + score2) * bossMultiplier;
+          const bossScore = teacherBossState.score;
+
+          document.getElementById("bossArenaTeamTotal").textContent = teamTotal + " 分";
+          document.getElementById("bossArenaTeamFormula").textContent =
+            "(" + name1 + " " + score1 + " + " + name2 + " " + score2 + ") × " + bossMultiplier;
+          document.getElementById("bossArenaTeacherScore").textContent = bossScore + " 分";
+          document.getElementById("bossArenaTeacherStats").textContent =
+            "完成 " + teacherBossState.words + " 題 · 連擊 " + teacherBossState.combo;
+
+          const sumAll = teamTotal + bossScore;
+          const leftPct = sumAll === 0 ? 50 : Math.max(8, Math.min(92, Math.round((teamTotal / sumAll) * 100)));
+          document.getElementById("bossArenaTugBar").style.width = leftPct + "%";
+
+          const leadEl = document.getElementById("bossArenaLeadText");
+          if (teamTotal > bossScore) {
+            leadEl.textContent = "🛡️ 學生聯隊領先 " + (teamTotal - bossScore) + " 分！";
+          } else if (bossScore > teamTotal) {
+            leadEl.textContent = "👹 大魔王領先 " + (bossScore - teamTotal) + " 分！";
+          } else {
+            leadEl.textContent = "⚡ 雙方平手激戰中！";
+          }
+
+          [s1, s2].forEach(function (stu, idx) {
+            if (!stu || !stu.conn) return;
+            const mate = idx === 0 ? s2 : s1;
+            stu.conn.send({
+              type: "sync_boss_battle",
+              timeValue: timeValue,
+              teamTotal: teamTotal,
+              teammateName: mate ? mate.name : "（無隊友）",
+              teammateScore: mate ? mate.score : 0,
+              bossScore: bossScore
+            });
+          });
+        } else {
+          const allArr = Object.values(students);
+          const topScore = allArr.length > 0 ? Math.max.apply(null, allArr.map(function (s) { return s.score; })) : 0;
+          document.getElementById("teacherTopScore1v1").textContent = topScore + " 分";
+
+          const passedSec = isRaceMode ? elapsedTime : (matchDuration - remainingTime);
+          const cardsGrid = document.getElementById("liveMatchCardsGrid");
+          cardsGrid.innerHTML = pairs.map(function (pair, idx) {
+            const s1 = students[pair.p1];
+            const s2 = pair.p2 ? students[pair.p2] : null;
+            if (!s1) return "";
+
+            const sc1 = s1.score;
+            const sc2 = s2 ? s2.score : Math.floor(passedSec * 2.2);
+            const total = sc1 + sc2;
+            const pct1 = total === 0 ? 50 : Math.max(10, Math.min(90, Math.round((sc1 / total) * 100)));
+
+            return "<div class='glass-card rounded-3xl p-4 sm:p-5 border-2 border-indigo-100'>" +
+              "<div class='flex items-center justify-between text-xs font-black text-slate-400 mb-2'>" +
+              "<span>第 " + (idx + 1) + " 組競技場</span><span>差距 " + Math.abs(sc1 - sc2) + " 分</span></div>" +
+              "<div class='flex items-center justify-between mb-2'><div>" +
+              "<div class='font-black text-base text-indigo-700'>" + escapeHTML(s1.name) + "</div>" +
+              "<div class='text-xs font-bold text-slate-500'>完成 " + s1.words + " 題 (" + s1.correctChars + "字) · 🔥" + s1.combo + "</div></div>" +
+              "<div class='text-2xl font-black text-indigo-600 tabular-nums'>" + sc1 + "</div></div>" +
+              "<div class='relative h-4 bg-pink-100 rounded-full overflow-hidden my-2 border border-slate-200'>" +
+              "<div class='tug-bar-transition h-full bg-gradient-to-r from-indigo-500 to-cyan-400' style='width: " + pct1 + "%;'></div></div>" +
+              "<div class='flex items-center justify-between mt-2'>" +
+              "<div class='text-2xl font-black text-pink-600 tabular-nums'>" + sc2 + "</div>" +
+              "<div class='text-right'><div class='font-black text-base text-pink-700'>" + (s2 ? escapeHTML(s2.name) : "🤖 電腦陪練員") + "</div>" +
+              "<div class='text-xs font-bold text-slate-500'>" + (s2 ? ("完成 " + s2.words + " 題 (" + s2.correctChars + "字) · 🔥" + s2.combo) : "穩定配速中") + "</div></div></div></div>";
+          }).join("");
+
+          const sorted = allArr.slice().sort(function (a, b) { return b.score - a.score; });
+          document.getElementById("teacherLeaderboard1v1").innerHTML = sorted.map(function (s, rank) {
+            const medal = rank === 0 ? "🥇" : rank === 1 ? "🥈" : rank === 2 ? "🥉" : ("#" + (rank + 1));
+            const acc = s.totalChars > 0 ? Math.round((s.correctChars / s.totalChars) * 100) : 100;
+            return "<div class='flex items-center justify-between p-3 rounded-2xl bg-white border border-slate-200'>" +
+              "<div class='flex items-center gap-3'><span class='text-xl w-8 text-center font-black'>" + medal + "</span>" +
+              "<div><div class='font-black text-slate-800'>" + escapeHTML(s.name) + "</div>" +
+              "<div class='text-xs text-slate-500 font-bold'>完成 " + s.words + " 題（共 " + s.correctChars + " 字）· 正確率 " + acc + "%</div></div></div>" +
+              "<div class='text-xl font-black text-indigo-600'>" + s.score + " 分</div></div>";
+          }).join("");
+
+          pairs.forEach(function (pair) {
+            const s1 = students[pair.p1];
+            const s2 = pair.p2 ? students[pair.p2] : null;
+            const botScore = Math.floor(passedSec * 2.2);
+
+            if (s1 && s1.conn) {
+              s1.conn.send({ type: "sync_1v1_battle", timeValue: timeValue, opponentScore: s2 ? s2.score : botScore });
+            }
+            if (s2 && s2.conn) {
+              s2.conn.send({ type: "sync_1v1_battle", timeValue: timeValue, opponentScore: s1 ? s1.score : 0 });
+            }
+          });
+        }
+      }
+
+      function endMatchAndShowResults() {
+        matchStatus = "finished";
+        clearInterval(matchTimerInterval);
+        clearInterval(botSimulationInterval);
+        playCountdownSound(true);
+
+        document.getElementById("teacherStopBtn").classList.add("hidden");
+        document.getElementById("teacherResetBtn").classList.remove("hidden");
+        document.getElementById("teacherBossArenaPanel").classList.add("hidden");
+        document.getElementById("teacherResultPanel").classList.remove("hidden");
+
+        const statusBadge = document.getElementById("teacherStatusBadge");
+        statusBadge.textContent = "🏁 對戰已結算";
+        statusBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-black bg-amber-400 text-slate-900";
+
+        const headline = document.getElementById("resultWinnerHeadline");
+        const subtext = document.getElementById("resultWinnerSubtext");
+        const podium = document.getElementById("resultPodiumList");
+
+        if (gameMode === "boss") {
+          const s1 = bossChallengers[0] ? students[bossChallengers[0]] : null;
+          const s2 = bossChallengers[1] ? students[bossChallengers[1]] : null;
+          const sc1 = s1 ? s1.score : 0;
+          const sc2 = s2 ? s2.score : 0;
+          const teamTotal = (sc1 + sc2) * bossMultiplier;
+          const bossScore = teacherBossState.score;
+          const bossName = (document.getElementById("teacherBossNameInput").value || "").trim() || "大魔王老師";
+          const studentsWon = teamTotal >= bossScore;
+
+          headline.textContent = studentsWon ? "🎉 勇者學生聯隊挑戰成功！" : ("👹 " + bossName + " 守關成功！");
+          subtext.textContent = "學生聯隊 (" + sc1 + " + " + sc2 + ") × " + bossMultiplier + " = " + teamTotal + " 分  VS  " + bossName + " " + bossScore + " 分";
+
+          podium.innerHTML =
+            "<div class='p-4 rounded-2xl bg-indigo-50 border-2 border-indigo-200 flex items-center justify-between'><div>" +
+            "<div class='text-xs font-black text-indigo-600'>🛡️ 勇者學生聯隊（倍率 ×" + bossMultiplier + "）</div>" +
+            "<div class='font-black text-base text-slate-900 mt-0.5'>" + (s1 ? escapeHTML(s1.name) : "學生1") + " (" + sc1 + "分) ＋ " + (s2 ? escapeHTML(s2.name) : "學生2") + " (" + sc2 + "分)</div></div>" +
+            "<div class='text-2xl font-black text-indigo-700'>" + teamTotal + " 分</div></div>" +
+            "<div class='p-4 rounded-2xl bg-rose-50 border-2 border-rose-200 flex items-center justify-between'><div>" +
+            "<div class='text-xs font-black text-rose-600'>👹 魔王關主（完成 " + teacherBossState.words + " 題 / " + teacherBossState.correctChars + " 字）</div>" +
+            "<div class='font-black text-base text-slate-900 mt-0.5'>" + escapeHTML(bossName) + "</div></div>" +
+            "<div class='text-2xl font-black text-rose-700'>" + bossScore + " 分</div></div>";
+
+          [s1, s2].forEach(function (stu) {
+            if (stu && stu.conn) {
+              stu.conn.send({
+                type: "match_over", isWin: studentsWon,
+                summaryText: studentsWon
+                  ? ("太強了！你們聯隊以 " + teamTotal + " 分打敗了 " + bossName + " (" + bossScore + " 分)！")
+                  : ("差一點點！聯隊總分 " + teamTotal + " 分，惜敗給 " + bossName + " (" + bossScore + " 分)")
+              });
+            }
+          });
+        } else {
+          const sorted = Object.values(students).sort(function (a, b) { return b.score - a.score; });
+          const mvp = sorted[0];
+          headline.textContent = mvp ? ("👑 本場打字王：" + mvp.name) : "對戰結束！";
+          subtext.textContent = mvp ? ("以 " + mvp.score + " 分（完成 " + mvp.words + " 題，共 " + mvp.correctChars + " 字）奪得全班冠軍！") : "";
+
+          podium.innerHTML = sorted.map(function (s, idx) {
+            const medal = idx === 0 ? "🥇 冠軍" : idx === 1 ? "🥈 亞軍" : idx === 2 ? "🥉 季軍" : ("第 " + (idx + 1) + " 名");
+            return "<div class='p-3.5 rounded-2xl bg-white border border-slate-200 flex items-center justify-between'>" +
+              "<div class='flex items-center gap-3'><span class='px-2.5 py-1 rounded-xl bg-amber-100 text-amber-800 font-black text-xs'>" + medal + "</span>" +
+              "<span class='font-black text-slate-800'>" + escapeHTML(s.name) + "</span></div>" +
+              "<div class='font-black text-indigo-600'>" + s.score + " 分（" + s.words + " 題 / " + s.correctChars + " 字）</div></div>";
+          }).join("");
+
+          const passedSec = matchDuration === 0 ? elapsedTime : matchDuration;
+          pairs.forEach(function (pair) {
+            const s1 = students[pair.p1];
+            const s2 = pair.p2 ? students[pair.p2] : null;
+            const sc1 = s1 ? s1.score : 0;
+            const sc2 = s2 ? s2.score : Math.floor(passedSec * 2.2);
+
+            if (s1 && s1.conn) {
+              s1.conn.send({
+                type: "match_over", isWin: sc1 >= sc2,
+                summaryText: sc1 >= sc2
+                  ? ("恭喜獲勝！你以 " + sc1 + " 分擊敗了對手 (" + sc2 + " 分)！")
+                  : ("再接再厲！你獲得 " + sc1 + " 分，對手為 " + sc2 + " 分")
+              });
+            }
+            if (s2 && s2.conn) {
+              s2.conn.send({
+                type: "match_over", isWin: sc2 >= sc1,
+                summaryText: sc2 >= sc1
+                  ? ("恭喜獲勝！你以 " + sc2 + " 分擊敗了對手 (" + sc1 + " 分)！")
+                  : ("再接再厲！你獲得 " + sc2 + " 分，對手為 " + sc1 + " 分")
+              });
+            }
+          });
+        }
+      }
+
+      async function joinTeacherRoom() {
+        const code = document.getElementById("joinRoomCodeInput").value.trim();
+        const name = document.getElementById("joinStudentNameInput").value.trim();
+
+        if (!/^\d{4}$/.test(code)) {
+          showToast("請輸入正確的 4 位數房間號碼！", "error");
+          return;
+        }
+        if (!name) {
+          showToast("請輸入你的座號與姓名！", "error");
+          return;
+        }
+
+        const btn = document.getElementById("btnJoinRoom");
+        btn.disabled = true;
+        btn.innerHTML = "<span>⏳ 正在連線進入教室...</span>";
+        updateConnectionBadge("連線教室中...", "amber");
+
+        try {
+          await loadPeerJSLibrary();
+          role = "student";
+          roomCode = code;
+          myStudentName = name;
+
+          peer = new Peer({ debug: 1 });
+          peer.on("open", function () {
+            const hostId = "typing-king-tw-" + code;
+            hostConn = peer.connect(hostId, { reliable: true });
+
+            hostConn.on("open", function () {
+              hostConn.send({ type: "join", name: myStudentName });
+              switchView("viewStudent");
+              document.getElementById("studentMyNameDisplay").textContent = myStudentName;
+              document.getElementById("studentRoomBadge").textContent = "房號 " + roomCode;
+              updateConnectionBadge("已連線至房號 " + roomCode, "green");
+              showToast("成功加入教室大廳！", "success");
+            });
+
+            hostConn.on("data", handleHostMessage);
+
+            hostConn.on("close", function () {
+              showToast("與老師的連線已中斷", "error");
+              updateConnectionBadge("連線已斷開", "red");
+            });
+          });
+
+          peer.on("error", function () {
+            showToast("找不到該房間號碼，請確認老師螢幕上的 4 位數房號！", "error");
+            updateConnectionBadge("連線失敗", "red");
+          });
+        } catch (e) {
+          showToast("網路連線異常，請檢查網路狀態", "error");
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = "<span>⚡ 進入教室大廳</span>";
+        }
+      }
+
+      function handleHostMessage(data) {
+        if (data.type === "lobby_update") {
+          document.getElementById("studentOpponentInfo").textContent = data.opponentText;
+          document.getElementById("studentPairedPreview").textContent = data.opponentText;
+        } else if (data.type === "start_match") {
+          stuState.mode = data.mode;
+          stuState.subLang = data.subLang;
+          stuState.wordList = data.wordList || [];
+          stuState.wordIndex = 0;
+          stuState.score = 0;
+          stuState.words = 0;
+          stuState.combo = 0;
+          stuState.correctChars = 0;
+          stuState.totalChars = 0;
+          stuState.isBossMode = !!data.isBossMode;
+          stuState.opponentName = data.opponentName || "對手";
+          stuState.opponentScore = 0;
+          stuState.teammateName = data.teammateName || "";
+          stuState.teammateScore = 0;
+          stuState.multiplier = data.multiplier || 1;
+          stuState.bossName = data.bossName || "大魔王老師";
+          stuState.bossScore = 0;
+          stuState.isRaceMode = !!data.isRaceMode;
+
+          let count = 3;
+          const overlay = document.getElementById("countdownOverlay");
+          const numEl = document.getElementById("countdownNumber");
+          overlay.classList.remove("hidden");
+          numEl.textContent = count;
+          playCountdownSound(false);
+
+          const cd = setInterval(function () {
+            count--;
+            if (count > 0) {
+              numEl.textContent = count;
+              playCountdownSound(false);
+            } else if (count === 0) {
+              numEl.textContent = "GO!";
+              playCountdownSound(true);
+            } else {
+              clearInterval(cd);
+              overlay.classList.add("hidden");
+              enterStudentBattleUI(data.duration);
+            }
+          }, 850);
+        } else if (data.type === "sync_1v1_battle") {
+          document.getElementById("studentTimerDisplay").textContent = data.timeValue + "s";
+          stuState.opponentScore = data.opponentScore;
+          updateStudentTugBar();
+        } else if (data.type === "sync_boss_battle") {
+          document.getElementById("studentTimerDisplay").textContent = data.timeValue + "s";
+          stuState.teammateScore = data.teammateScore;
+          stuState.bossScore = data.bossScore;
+          updateStudentTugBar(data.teamTotal);
+        } else if (data.type === "match_over") {
+          matchStatus = "finished";
+          document.getElementById("studentBattleBox").classList.add("hidden");
+          document.getElementById("studentResultBox").classList.remove("hidden");
+
+          document.getElementById("studentResultEmoji").textContent = data.isWin ? "🏆" : "💪";
+          document.getElementById("studentResultTitle").textContent = data.isWin ? "挑戰勝利！" : "表現很棒！";
+          document.getElementById("studentResultDesc").textContent = data.summaryText;
+
+          const acc = stuState.totalChars > 0 ? Math.round((stuState.correctChars / stuState.totalChars) * 100) : 100;
+          document.getElementById("stuResScore").textContent = stuState.score;
+          document.getElementById("stuResWords").textContent = stuState.words;
+          document.getElementById("stuResAcc").textContent = acc + "%";
+        } else if (data.type === "return_lobby") {
+          matchStatus = "lobby";
+          document.getElementById("studentBattleBox").classList.add("hidden");
+          document.getElementById("studentResultBox").classList.add("hidden");
+          document.getElementById("studentWaitingBox").classList.remove("hidden");
+        }
+      }
+
+      function enterStudentBattleUI(duration) {
+        matchStatus = "playing";
+        document.getElementById("studentWaitingBox").classList.add("hidden");
+        document.getElementById("studentResultBox").classList.add("hidden");
+        document.getElementById("studentBattleBox").classList.remove("hidden");
+
+        document.getElementById("studentTimerLabel").textContent = stuState.isRaceMode ? "已用時間" : "剩餘時間";
+        document.getElementById("studentTimerDisplay").textContent = stuState.isRaceMode ? "0s" : (duration + "s");
+        document.getElementById("studentMyScoreDisplay").textContent = "0";
+        document.getElementById("studentComboBadge").textContent = "🔥 0 連擊";
+        document.getElementById("studentAccBadge").textContent = "🎯 正確率 100%";
+
+        const langBadge = document.getElementById("studentLangBadge");
+        if (stuState.subLang === "sent") {
+          langBadge.textContent = "📜 中文句子短文模式（每字 5 分）";
+        } else if (stuState.subLang === "zh") {
+          langBadge.textContent = "🀄 中文詞語注音模式";
+        } else {
+          langBadge.textContent = "🔤 英文單字模式";
+        }
+
+        const mateBar = document.getElementById("studentTeammateBar");
+        if (stuState.isBossMode) {
+          mateBar.classList.remove("hidden");
+          document.getElementById("studentTeammateText").textContent = "🛡️ 隊友：" + stuState.teammateName + " (0 分)";
+          document.getElementById("studentMultiplierTag").textContent = "聯隊總分 ×" + stuState.multiplier;
+        } else {
+          mateBar.classList.add("hidden");
+        }
+
+        updateStudentTugBar(0);
+        renderStudentTargetWord();
+
+        const inputEl = document.getElementById("studentTypingInput");
+        inputEl.value = "";
+        setTimeout(function () { inputEl.focus(); }, 100);
+      }
+
+      function renderStudentTargetWord() {
+        const currentItem = stuState.wordList[stuState.wordIndex];
+        const displayEl = document.getElementById("studentTargetWordDisplay");
+        const progBadge = document.getElementById("studentProgressBadge");
+        const total = stuState.wordList.length;
+
+        if (stuState.isRaceMode) {
+          progBadge.textContent = "進度 " + Math.min(stuState.wordIndex + 1, total) + " / " + total + " 題";
+        } else {
+          progBadge.textContent = "第 " + (stuState.wordIndex + 1) + " 題";
+        }
+
+        if (!currentItem) {
+          displayEl.textContent = "🎉 全部完成！等待結算...";
+          return;
+        }
+
+        if (stuState.subLang === "sent") {
+          displayEl.className = "text-2xl sm:text-3xl font-black text-slate-900 tracking-normal w-full";
+          displayEl.innerHTML = renderRubyWordHTML(currentItem, false, true);
+          document.getElementById("studentInputHintText").textContent = "請看著上方注音打出完整句子（包含標點符號），打完自動過關或按 Enter 送出";
+        } else if (stuState.subLang === "zh") {
+          displayEl.className = "text-4xl sm:text-6xl font-black text-slate-900 tracking-wide";
+          displayEl.innerHTML = renderRubyWordHTML(currentItem, false, false);
+          document.getElementById("studentInputHintText").textContent = "請看著上方的注音打出國字，打完按 Enter 或空白鍵送出";
+        } else {
+          displayEl.className = "text-4xl sm:text-6xl font-black text-slate-900 tracking-wide";
+          const word = getTargetPlainText(currentItem).toLowerCase();
+          const meaning = getTargetEnMeaning(currentItem);
+          const typed = document.getElementById("studentTypingInput").value.toLowerCase();
+          let html = "<div>";
+          for (let i = 0; i < word.length; i++) {
+            if (i < typed.length) {
+              if (typed[i] === word[i]) {
+                html += "<span class='text-emerald-600'>" + escapeHTML(word[i]) + "</span>";
+              } else {
+                html += "<span class='text-rose-500 underline'>" + escapeHTML(word[i]) + "</span>";
+              }
+            } else {
+              html += "<span class='text-slate-900'>" + escapeHTML(word[i]) + "</span>";
+            }
+          }
+          html += "</div>";
+          if (meaning) {
+            html += "<div class='text-xl sm:text-2xl font-bold text-indigo-600 mt-2'>" + escapeHTML(meaning) + "</div>";
+          }
+          displayEl.innerHTML = html;
+          document.getElementById("studentInputHintText").textContent = "英文單字會自動轉成小寫比對，打完自動過關！";
+        }
+      }
+
+      function updateStudentTugBar(forcedTeamTotal) {
+        if (stuState.isBossMode) {
+          const teamTotal = typeof forcedTeamTotal === "number"
+            ? forcedTeamTotal
+            : (stuState.score + stuState.teammateScore) * stuState.multiplier;
+          const bossSc = stuState.bossScore;
+
+          document.getElementById("studentLeftBarLabel").textContent = "🛡️ 勇者聯隊：" + teamTotal + " 分";
+          document.getElementById("studentRightBarLabel").textContent = "👹 " + stuState.bossName + "：" + bossSc + " 分";
+          document.getElementById("studentTeammateText").textContent =
+            "🛡️ 隊友：" + stuState.teammateName + " (" + stuState.teammateScore + " 分)";
+
+          const sum = teamTotal + bossSc;
+          const pct = sum === 0 ? 50 : Math.max(8, Math.min(92, Math.round((teamTotal / sum) * 100)));
+          document.getElementById("studentTugBar").style.width = pct + "%";
+
+          document.getElementById("studentCenterBarHint").textContent =
+            teamTotal >= bossSc ? "領先大魔王中！繼續保持！" : "快追上大魔王了！加油！";
+        } else {
+          const mySc = stuState.score;
+          const oppSc = stuState.opponentScore;
+          document.getElementById("studentLeftBarLabel").textContent = "我方 (" + myStudentName + ")：" + mySc + " 分";
+          document.getElementById("studentRightBarLabel").textContent = stuState.opponentName + "：" + oppSc + " 分";
+
+          const sum = mySc + oppSc;
+          const pct = sum === 0 ? 50 : Math.max(8, Math.min(92, Math.round((mySc / sum) * 100)));
+          document.getElementById("studentTugBar").style.width = pct + "%";
+
+          document.getElementById("studentCenterBarHint").textContent =
+            mySc > oppSc ? "🔥 你正在領先！" : mySc < oppSc ? "⚡ 加油追趕對手！" : "🤝 雙方平手！";
+        }
+      }
+
+      function evaluateStudentInput(isExplicitSubmit) {
+        if (matchStatus !== "playing") return;
+        const currentItem = stuState.wordList[stuState.wordIndex];
+        if (!currentItem) return;
+
+        const stuInputEl = document.getElementById("studentTypingInput");
+        const targetRaw = getTargetPlainText(currentItem);
+        const typedRaw = stuInputEl.value.trim();
+        if (!typedRaw && !isExplicitSubmit) return;
+
+        const isMatch = stuState.subLang === "en"
+          ? typedRaw.toLowerCase() === targetRaw.toLowerCase()
+          : typedRaw === targetRaw;
+
+        if (isMatch) {
+          stuState.words += 1;
+          stuState.combo += 1;
+          stuState.score += calcItemScore(targetRaw, stuState.combo, stuState.subLang);
+          stuState.correctChars += targetRaw.length;
+          stuState.totalChars += targetRaw.length;
+
+          stuInputEl.value = "";
+          stuState.wordIndex++;
+
+          const acc = Math.round((stuState.correctChars / stuState.totalChars) * 100);
+          document.getElementById("studentMyScoreDisplay").textContent = stuState.score;
+          document.getElementById("studentComboBadge").textContent = "🔥 " + stuState.combo + " 連擊";
+          document.getElementById("studentAccBadge").textContent = "🎯 正確率 " + acc + "%";
+
+          playSuccessSound(stuState.combo);
+          renderStudentTargetWord();
+          updateStudentTugBar();
+
+          const finishedAll = stuState.isRaceMode && stuState.wordIndex >= stuState.wordList.length;
+
+          if (hostConn && hostConn.open) {
+            hostConn.send({
+              type: "progress",
+              score: stuState.score,
+              words: stuState.words,
+              combo: stuState.combo,
+              correctChars: stuState.correctChars,
+              totalChars: stuState.totalChars,
+              finishedAll: finishedAll
+            });
+          }
+        } else if (isExplicitSubmit && typedRaw.length > 0) {
+          stuState.combo = 0;
+          stuState.totalChars += 1;
+          const acc = Math.round((stuState.correctChars / stuState.totalChars) * 100);
+          document.getElementById("studentComboBadge").textContent = "🔥 0 連擊";
+          document.getElementById("studentAccBadge").textContent = "🎯 正確率 " + acc + "%";
+
+          const card = document.getElementById("studentWordCard");
+          card.classList.add("animate-shake");
+          setTimeout(function () { card.classList.remove("animate-shake"); }, 300);
+          playErrorSound();
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        document.getElementById("brandLogoBtn").addEventListener("click", confirmReturnHome);
+        document.getElementById("homeBtn").addEventListener("click", confirmReturnHome);
+        document.getElementById("soundToggleBtn").addEventListener("click", toggleSound);
+
+        document.getElementById("btnCreateRoom").addEventListener("click", initTeacherHost);
+        document.getElementById("btnDemo1v1").addEventListener("click", function () { startDemoMode("sent"); });
+        document.getElementById("btnDemoBoss").addEventListener("click", function () { startDemoMode("boss"); });
+        document.getElementById("btnJoinRoom").addEventListener("click", joinTeacherRoom);
+
+        document.getElementById("btnAddBot").addEventListener("click", function () { addSimulatedBotStudent(); });
+        document.getElementById("teacherStartBtn").addEventListener("click", startMatchCountdown);
+        document.getElementById("teacherStopBtn").addEventListener("click", finishMatchEarly);
+        document.getElementById("teacherResetBtn").addEventListener("click", resetToLobby);
+
+        document.getElementById("modeBtnEn").addEventListener("click", function () { setGameMode("en"); });
+        document.getElementById("modeBtnZh").addEventListener("click", function () { setGameMode("zh"); });
+        document.getElementById("modeBtnSent").addEventListener("click", function () { setGameMode("sent"); });
+        document.getElementById("modeBtnBoss").addEventListener("click", function () { setGameMode("boss"); });
+
+        document.getElementById("diffBtnEasy").addEventListener("click", function () { setBossMultiplier(3); });
+        document.getElementById("diffBtnNormal").addEventListener("click", function () { setBossMultiplier(2); });
+        document.getElementById("diffBtnHard").addEventListener("click", function () { setBossMultiplier(1); });
+
+        document.getElementById("bossSubLangSelect").addEventListener("change", function (e) {
+          bossSubLang = e.target.value;
+          refreshWordBankEditor();
+        });
+
+        document.getElementById("teacherBossNameInput").addEventListener("input", function () {
+          document.getElementById("bossCardTitleDisplay").textContent = this.value.trim() || "大魔王老師";
+          broadcastLobbyState();
+        });
+
+        document.querySelectorAll(".dur-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            setDuration(Number(btn.dataset.dur));
+          });
+        });
+
+        document.getElementById("btnResetWords").addEventListener("click", resetDefaultWords);
+        document.getElementById("wordBankTextarea").addEventListener("change", updateWordBankFromTextarea);
+        document.getElementById("btnAutoPair").addEventListener("click", function () { autoPairStudents(false); });
+
+        document.getElementById("bossStudent1Select").addEventListener("change", function () {
+          bossChallengers[0] = this.value || null;
+          broadcastLobbyState();
+        });
+        document.getElementById("bossStudent2Select").addEventListener("change", function () {
+          bossChallengers[1] = this.value || null;
+          broadcastLobbyState();
+        });
+
+        document.getElementById("connectedStudentChips").addEventListener("click", function (e) {
+          const btn = e.target.closest(".remove-stu-btn");
+          if (btn && btn.dataset.removeId) {
+            removeStudent(btn.dataset.removeId);
+          }
+        });
+
+        const teacherBossInputEl = document.getElementById("teacherBossInput");
+        teacherBossInputEl.addEventListener("compositionstart", function () { teacherBossState.isComposing = true; });
+        teacherBossInputEl.addEventListener("compositionend", function () {
+          teacherBossState.isComposing = false;
+          evaluateTeacherBossInput(false);
+        });
+        teacherBossInputEl.addEventListener("input", function () {
+          if (!teacherBossState.isComposing) evaluateTeacherBossInput(false);
+        });
+        teacherBossInputEl.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" && !teacherBossState.isComposing) {
+            e.preventDefault();
+            evaluateTeacherBossInput(true);
+          }
+        });
+
+        const stuInputEl = document.getElementById("studentTypingInput");
+        stuInputEl.addEventListener("compositionstart", function () { stuState.isComposing = true; });
+        stuInputEl.addEventListener("compositionend", function () {
+          stuState.isComposing = false;
+          evaluateStudentInput(false);
+        });
+        stuInputEl.addEventListener("input", function () {
+          if (stuState.subLang === "en") renderStudentTargetWord();
+          if (!stuState.isComposing) evaluateStudentInput(false);
+        });
+        stuInputEl.addEventListener("keydown", function (e) {
+          if ((e.key === "Enter" || (e.key === " " && stuState.subLang !== "sent")) && !stuState.isComposing) {
+            e.preventDefault();
+            evaluateStudentInput(true);
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

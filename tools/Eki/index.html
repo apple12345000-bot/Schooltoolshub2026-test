@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E ki</title>
+    <style>
+        /* Google Fonts for a mechanical/slab look */
+        @import url('https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@700;900&family=Noto+Sans+TC:wght@400;700&display=swap');
+
+        :root {
+            --train-body-color: #2c3e50;
+            --train-accent-color: #AE8E4D;
+            --firebox-color: #e67e22;
+            --smoke-color: #ecf0f1;
+            --text-color-dark: #34495e;
+            --text-color-light: #ffffff;
+            --border-color: #95a5a6;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: var(--smoke-color);
+            color: var(--text-color-dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            text-align: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 800px;
+            background-color: #ffffff;
+            border: 5px solid var(--train-body-color);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        h1 {
+            font-family: 'Roboto Slab', serif;
+            color: var(--train-body-color);
+            margin-bottom: 20px;
+            border-bottom: 3px solid var(--train-accent-color);
+            padding-bottom: 15px;
+        }
+
+        .display-area {
+            background-color: var(--train-body-color);
+            color: var(--text-color-light);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            min-height: 200px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            border: 5px solid var(--train-accent-color);
+        }
+
+        #current-number {
+            font-family: 'Roboto Slab', serif;
+            font-size: 10rem;
+            font-weight: 900;
+            line-height: 1;
+            color: var(--smoke-color);
+            transition: color 0.2s, transform 0.2s;
+        }
+        
+        #current-number.pop {
+            transform: scale(1.1);
+            color: var(--firebox-color);
+        }
+
+        #game-status {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-color-light);
+            margin-top: 10px;
+            height: 30px;
+        }
+        
+        .controls {
+            margin: 20px 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .controls button {
+            padding: 15px 20px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            font-family: 'Roboto Slab', serif;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text-color-light);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.4);
+        }
+
+        #start-btn { background-color: #27ae60; }
+        #next-btn { background-color: var(--firebox-color); }
+        #reset-btn { background-color: #c0392b; }
+        #download-btn { background-color: var(--train-accent-color); }
+
+        button:disabled {
+            background-color: #7f8c8d;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        button:not(:disabled):hover {
+            transform: translateY(-3px);
+            filter: brightness(1.1);
+        }
+
+        .auto-mode-controls {
+            background-color: #bdc3c7;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .history-area {
+            margin-top: 30px;
+        }
+
+        h3 {
+            font-family: 'Roboto Slab', serif;
+            color: var(--train-body-color);
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+        }
+
+        /* --- NEW: History Grid Layout --- */
+        #history-grid {
+            display: grid;
+            /* Enforce 10 columns on desktop for a 10x2 layout */
+            grid-template-columns: repeat(10, 1fr);
+            gap: 10px;
+        }
+
+        .history-number {
+            background-color: #dfe6e9;
+            border-radius: 50%; /* This creates the "ball" effect */
+            width: 100%;
+            padding-bottom: 100%; /* Creates a square box for the circle */
+            position: relative;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .history-number span {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-color-dark);
+        }
+        
+        @media (max-width: 768px) {
+            #current-number { font-size: 7rem; }
+            /* On smaller screens, use 5 columns for a 5x4 layout */
+            #history-grid {
+                grid-template-columns: repeat(5, 1fr);
+            }
+            .history-number span {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <h1>🚂 數字列車_駅</h1>
+        <div class="display-area">
+            <div id="current-number">準備</div>
+            <div id="game-status">請設定並開始遊戲</div>
+        </div>
+
+        <div class="auto-mode-controls">
+            <label for="auto-mode-toggle">啟用自動倒數</label>
+            <input type="checkbox" id="auto-mode-toggle">
+            <input type="number" id="countdown-seconds" value="5" min="1">
+            <label for="countdown-seconds">秒</label>
+        </div>
+
+        <div class="controls">
+            <button id="start-btn">開始遊戲</button>
+            <button id="download-btn">下載遊戲紙</button>
+            <button id="next-btn">抽出下一個</button>
+            <button id="reset-btn">重新開始</button>
+        </div>
+
+        <div class="history-area">
+            <h3>已抽出數字</h3>
+            <div id="history-grid"></div>
+        </div>
+    </div>
+    
+    <script>
+        // --- DOM Elements ---
+        const currentNumberEl = document.getElementById('current-number');
+        const gameStatusEl = document.getElementById('game-status');
+        const historyGridEl = document.getElementById('history-grid');
+        const startBtn = document.getElementById('start-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const downloadBtn = document.getElementById('download-btn');
+        const autoModeToggle = document.getElementById('auto-mode-toggle');
+        const countdownInput = document.getElementById('countdown-seconds');
+
+        // --- Game State ---
+        const TOTAL_DRAWS = 20;
+        let gameSequence = []; // Holds the 20 numbers for the current game
+        let turnIndex = 0;   // Tracks the current position in the gameSequence
+        let isGameActive = false;
+        let countdownTimer = null;
+
+        /**
+         * A helper function to shuffle an array in place (Fisher-Yates shuffle)
+         */
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        // --- Game Logic Functions ---
+        function initializeGame() {
+            isGameActive = false;
+            turnIndex = 0;
+            stopCountdown();
+            
+            // --- NEW: Game Sequence Generation with Guaranteed Wild Card ---
+            // 1. Create a pool of 39 regular numbers
+            const regularNumberPool = [];
+            for (let i = 1; i <= 10; i++) { regularNumberPool.push(i); }
+            for (let i = 11; i <= 19; i++) { regularNumberPool.push(i); regularNumberPool.push(i); }
+            for (let i = 20; i <= 30; i++) { regularNumberPool.push(i); }
+
+            // 2. Shuffle the regular numbers and take the first 19
+            shuffleArray(regularNumberPool);
+            gameSequence = regularNumberPool.slice(0, 19);
+
+            // 3. Add the wild card
+            gameSequence.push('★');
+
+            // 4. Shuffle the final 20-card sequence to randomize the wild card's position
+            shuffleArray(gameSequence);
+            // --- End of new logic ---
+
+            // Reset UI
+            currentNumberEl.textContent = '準備';
+            currentNumberEl.classList.remove('pop');
+            gameStatusEl.textContent = '萬用牌模式已啟用！';
+            historyGridEl.innerHTML = '';
+            
+            startBtn.disabled = false;
+            nextBtn.disabled = true;
+            autoModeToggle.disabled = false;
+            countdownInput.disabled = false;
+            downloadBtn.style.display = '';
+        }
+
+        function startGame() {
+            if (isGameActive) return;
+            isGameActive = true;
+            
+            startBtn.disabled = true;
+            nextBtn.disabled = false;
+            autoModeToggle.disabled = true;
+            countdownInput.disabled = true;
+            downloadBtn.style.display = 'none';
+
+            drawNextNumber();
+        }
+
+        function drawNextNumber() {
+            if (!isGameActive || turnIndex >= TOTAL_DRAWS) return;
+            stopCountdown();
+
+            // Get the next number from the pre-shuffled sequence
+            const drawnNumber = gameSequence[turnIndex];
+            turnIndex++; // Move to the next turn
+
+            updateDisplay(drawnNumber);
+            updateHistory();
+
+            if (turnIndex === TOTAL_DRAWS) {
+                endGame();
+            } else {
+                updateStatus();
+                if (autoModeToggle.checked) startCountdown();
+            }
+        }
+        
+        function startCountdown() {
+            let countdownValue = parseInt(countdownInput.value, 10) || 5;
+            gameStatusEl.textContent = `下一球倒數：${countdownValue} 秒`;
+            countdownTimer = setInterval(() => {
+                countdownValue--;
+                if (countdownValue > 0) {
+                    gameStatusEl.textContent = `下一球倒數：${countdownValue} 秒`;
+                } else {
+                    drawNextNumber();
+                }
+            }, 1000);
+        }
+
+        function stopCountdown() {
+            clearInterval(countdownTimer);
+            countdownTimer = null;
+        }
+        
+        function endGame() {
+            isGameActive = false;
+            nextBtn.disabled = true;
+            stopCountdown();
+            gameStatusEl.textContent = '遊戲結束！請開始計分。';
+        }
+
+        // --- UI Update Functions ---
+        function updateDisplay(number) {
+            currentNumberEl.textContent = number;
+            currentNumberEl.classList.add('pop');
+            setTimeout(() => { currentNumberEl.classList.remove('pop'); }, 500);
+        }
+
+        function updateStatus() {
+            if (!isGameActive) return;
+            if (!autoModeToggle.checked || !countdownTimer) {
+                gameStatusEl.textContent = `第 ${turnIndex} / ${TOTAL_DRAWS} 次抽籤`;
+            }
+        }
+
+        function updateHistory() {
+            historyGridEl.innerHTML = '';
+            // Get all numbers drawn so far from the sequence
+            const drawnNumbers = gameSequence.slice(0, turnIndex);
+            drawnNumbers.forEach(num => {
+                const numberDiv = document.createElement('div');
+                numberDiv.className = 'history-number';
+                // Add a span inside the div to center the text vertically and horizontally
+                const numberSpan = document.createElement('span');
+                numberSpan.textContent = num;
+                numberDiv.appendChild(numberSpan);
+                historyGridEl.appendChild(numberDiv);
+            });
+        }
+        
+        // --- Event Listeners ---
+        startBtn.addEventListener('click', startGame);
+        nextBtn.addEventListener('click', drawNextNumber);
+        resetBtn.addEventListener('click', initializeGame);
+
+        downloadBtn.addEventListener('click', () => {
+            const link = document.createElement('a');
+            link.href = '20_express.pdf'; 
+            link.download = '20_express.pdf';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        });
+
+        // --- Initial Setup ---
+        window.onload = initializeGame;
+    </script>
+</body>
+</html>

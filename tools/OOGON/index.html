@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OOGON</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>OOGON - 分組答題遊戲</h1>
+    </header>
+
+    <main>
+        <div id="game-settings" class="settings-section">
+            <h2>遊戲設定</h2>
+            <div class="setting-item">
+                <label for="num-players">玩家數量:</label>
+                <input type="number" id="num-players" min="1" value="2">
+            </div>
+            <div class="setting-item">
+                <label for="num-questions">每位玩家的題目數量:</label>
+                <input type="number" id="num-questions" min="5" max="20" value="10">
+            </div>
+            <button id="start-game-button">開始遊戲</button>
+
+            <div id="quiz-management-section" class="settings-section">
+                <h3>題庫管理</h3>
+                <div class="setting-item">
+                    <label for="quiz-select">選擇題庫:</label>
+                    <select id="quiz-select"></select>
+                </div>
+                <div class="button-group">
+                    <button id="add-quiz-button">新增題庫</button>
+                    <button id="delete-quiz-button">刪除題庫</button>
+                    <button id="import-quiz-button">匯入題庫</button>
+                    <button id="export-quiz-button">匯出題庫</button>
+                </div>
+
+                <h4>當前題庫題目列表</h4>
+                <ul id="quiz-question-list" class="quiz-list-container"></ul>
+
+                <div class="button-group">
+                    <button id="show-add-question-section-button" class="add-question-button">新增題目</button>
+                </div>
+            </div>
+
+            </div>
+
+        <div id="game-container" style="display: none;">
+            <div id="score-board">
+                <p id="current-player-display"></p>
+                <div id="player-scores"></div>
+                <button id="abort-game-button">結束遊戲</button>
+            </div>
+
+            <div id="turn-transition-display" class="turn-transition">
+                <h2 id="turn-transition-text"></h2>
+                <button id="next-player-button">開始答題</button>
+            </div>
+
+            <div id="question-display-area" style="display: none;">
+                <div id="main-question-content">
+                    <p id="question-progress-display"></p>
+                    <h2 id="question-text"></h2>
+                    <div id="answer-options-container"></div>
+                    <p id="correct-answer-display" style="display: none;"></p>
+                    <div id="feedback"></div>
+                    <button id="next-action-button" style="display: none;"></button>
+                </div>
+
+                <div id="lifeline-sidebar">
+                    <h3>求救區</h3>
+                    <div id="lifeline-buttons">
+                        <button id="ask-teacher-button" class="lifeline-button">問老師 (刪去法)</button>
+                        <button id="ask-classmate-button" class="lifeline-button">問同學 (選人求救)</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy;2025 OOGON 分組答題遊戲</p>
+    </footer>
+
+    <div id="edit-quiz-modal" class="modal">
+        <div id="add-question-to-quiz-section" class="modal-content">
+            <span class="close-button" id="close-edit-modal">&times;</span>
+            <h3>新增/編輯題目</h3>
+            <div class="setting-item">
+                <label for="question-type-select">題目類型:</label>
+                <select id="question-type-select">
+                    <option value="multiple_choice">選擇題</option>
+                    <option value="true_false">是非題</option>
+                </select>
+            </div>
+            
+            <div id="multiple-choice-inputs" style="display: none;">
+                <div class="setting-item">
+                    <label for="mc-question-input">選擇題題目:</label>
+                    <textarea id="mc-question-input" rows="3" placeholder="輸入選擇題題目內容"></textarea>
+                </div>
+                <div class="setting-item">
+                    <label for="option1-input">選項 A:</label>
+                    <input type="text" id="option1-input" placeholder="選項 A">
+                </div>
+                <div class="setting-item">
+                    <label for="option2-input">選項 B:</label>
+                    <input type="text" id="option2-input" placeholder="選項 B">
+                </div>
+                <div class="setting-item">
+                    <label for="option3-input">選項 C:</label>
+                    <input type="text" id="option3-input" placeholder="選項 C">
+                </div>
+                <div class="setting-item">
+                    <label for="option4-input">選項 D:</label>
+                    <input type="text" id="option4-input" placeholder="選項 D">
+                </div>
+                <div class="setting-item">
+                    <label for="correct-option-select">正確答案:</label>
+                    <select id="correct-option-select">
+                        <option value="0">A</option>
+                        <option value="1">B</option>
+                        <option value="2">C</option>
+                        <option value="3">D</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="true-false-inputs" style="display: none;">
+                <div class="setting-item">
+                    <label for="tf-question-input">是非題題目:</label>
+                    <textarea id="tf-question-input" rows="3" placeholder="輸入是非題題目內容"></textarea>
+                </div>
+                <div class="setting-item">
+                    <label for="tf-correct-answer-select">正確答案:</label>
+                    <select id="tf-correct-answer-select">
+                        <option value="true">是 (O)</option>
+                        <option value="false">非 (X)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="setting-item">
+                <label for="points-input">本題分數:</label>
+                <input type="number" id="points-input" min="5" value="10">
+            </div>
+
+            <div class="button-group">
+                <button id="save-question-button">儲存題目</button>
+                <button id="cancel-add-question-button">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="final-score-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-button" id="close-final-score-modal">&times;</span>
+            <h2>遊戲結束！最終得分</h2>
+            <div id="final-scores-display"></div>
+            <button id="restart-game-button">重新開始</button>
+        </div>
+    </div>
+    
+    <div id="select-player-modal" class="modal">
+        <div class="modal-content">
+            <h3>選擇一位你想求救的同學</h3>
+            <div id="player-selection-list"></div>
+            <button id="cancel-player-selection-button" class="cancel-button">取消</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,337 @@
+/* style.css */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    margin: 0;
+    background-color: #FFFDE7; /* 淺黃色背景 */
+    color: #333;
+}
+
+header {
+    background-color: #FFC107; /* 黃色主題色 */
+    color: white;
+    padding: 1rem 0;
+    text-align: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    position: relative;
+    z-index: 200;
+}
+
+h1 {
+    margin: 0;
+    font-size: 2.5rem;
+}
+
+main {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* 【修改2】移除 #add-question-to-quiz-section 的樣式，讓它由 modal 控制 */
+#game-settings {
+    background-color: #ffffff;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    margin-bottom: 20px;
+    width: 100%;
+    max-width: 600px;
+    box-sizing: border-box;
+}
+
+.setting-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 15px;
+}
+
+.setting-item label {
+    font-weight: bold;
+    color: #FFA000;
+}
+
+.setting-item input, .setting-item select, .setting-item textarea {
+    padding: 10px;
+    border: 1px solid #FFECB3;
+    border-radius: 6px;
+    font-size: 1rem;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+button {
+    background-color: #FFC107;
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1.1rem;
+    transition: all 0.3s ease;
+    margin-top: 10px;
+}
+
+button:hover {
+    background-color: #FFB300;
+    transform: translateY(-2px);
+}
+
+.button-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 15px;
+}
+
+#game-container {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 1200px;
+}
+
+#score-board {
+    width: 100%;
+    padding: 15px;
+    box-sizing: border-box;
+    background-color: #fffde7ea;
+    backdrop-filter: blur(5px);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 2px solid #FFD54F;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+#player-scores {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    justify-content: center;
+    margin-top: 10px;
+}
+
+.player-score {
+    background-color: #FFF9C4;
+    border: 2px solid #FFF176;
+    padding: 10px 15px;
+    border-radius: 8px;
+    font-weight: bold;
+    color: #F57F17;
+    transition: all 0.3s ease;
+}
+
+.player-score.current {
+    background-color: #FFD54F;
+    color: white;
+    border-color: #FFA000;
+    transform: scale(1.1);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+#current-player-display {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #E65100;
+    text-align: center;
+}
+
+#abort-game-button {
+    background-color: #f44336;
+    font-size: 0.9rem;
+    padding: 8px 15px;
+    position: absolute;
+    top: 15px;
+    right: 20px;
+}
+
+/* === 新版面配置樣式 === */
+.turn-transition {
+    background-color: #FFF8E1;
+    padding: 40px;
+    border-radius: 12px;
+    text-align: center;
+    width: 100%;
+    max-width: 600px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+#question-display-area {
+    display: flex;
+    flex-wrap: wrap; /* 在小螢幕時換行 */
+    width: 100%;
+    gap: 20px;
+}
+
+#main-question-content {
+    flex: 3; /* 佔用較大空間 */
+    min-width: 300px; /* 最小寬度 */
+    background-color: #FFF8E1;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+#lifeline-sidebar {
+    flex: 1; /* 佔用較小空間 */
+    min-width: 200px;
+    background-color: #fff;
+    padding: 20px;
+    border-radius: 12px;
+    border: 2px solid #FFECB3;
+    text-align: center;
+}
+
+#lifeline-sidebar h3 {
+    margin-top: 0;
+    color: #FFA000;
+}
+
+#lifeline-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.lifeline-button {
+    width: 100%;
+    background-color: #4CAF50; /* 綠色代表可用 */
+    font-size: 1rem;
+    padding: 12px;
+    margin-top: 0;
+}
+
+.lifeline-button.used {
+    background-color: #9E9E9E;
+    cursor: not-allowed;
+    transform: none;
+}
+.lifeline-button.used:hover {
+    background-color: #9E9E9E;
+}
+
+#question-progress-display {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #FFA000;
+    margin-bottom: 10px;
+}
+
+#answer-options-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    margin: 20px 0;
+}
+
+.answer-option-button {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    font-size: 1.1rem;
+    background-color: #fff;
+    border: 2px solid #FFECB3;
+    color: #FFA000;
+}
+.answer-option-button:disabled {
+    background-color: #f0f0f0;
+    color: #aaa;
+    cursor: not-allowed;
+}
+/* === END 新版面配置樣式 === */
+
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.6);
+    justify-content: center;
+    align-items: center;
+}
+.modal.show-modal {
+    display: flex;
+}
+.modal-content {
+    background-color: #FFF8E1;
+    padding: 30px;
+    border-radius: 15px;
+    width: 90%;
+    max-width: 500px;
+    text-align: center;
+    position: relative;
+}
+.close-button {
+    color: #AAAAAA;
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* 【修改2】為編輯表單的 modal-content 添加特定樣式 */
+#add-question-to-quiz-section.modal-content {
+    max-width: 650px;
+    max-height: 85vh;
+    overflow-y: auto; /* 內容過多時可滾動 */
+    text-align: left; /* 表單內元素靠左對齊 */
+}
+
+#add-question-to-quiz-section.modal-content h3 {
+    text-align: center;
+    width: 100%;
+    margin-top: 0;
+    margin-bottom: 20px;
+}
+
+#player-selection-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 20px 0;
+    max-height: 50vh;
+    overflow-y: auto;
+}
+
+.cancel-button {
+    background-color: #9E9E9E;
+}
+
+@media (max-width: 768px) {
+    h1 { font-size: 1.8rem; }
+    #abort-game-button { position: static; margin-top: 15px; }
+}
+
+#next-action-button {
+    margin: 25px auto 0;
+    padding: 15px 30px;
+    font-size: 1.2rem;
+    font-weight: bold;
+    display: block;
+    width: 50%;
+    min-width: 200px;
+    border: 2px solid #FFA000;
+    background-color: #FFB300;
+}
+
+#next-action-button:hover {
+    background-color: #FFA000;
+    transform: scale(1.05);
+}

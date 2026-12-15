@@ -1,0 +1,61 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>教育工具中央管理</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans TC",system-ui,sans-serif;background:#f4f6fb;color:#17233b}
+header{background:linear-gradient(135deg,#173a7d,#0e7c86);color:#fff;padding:44px 24px 34px}header div,main{max-width:1180px;margin:auto}
+h1{margin:0 0 10px;font-size:clamp(30px,5vw,52px)}header p{opacity:.92;line-height:1.7;max-width:760px}
+.toolbar{position:sticky;top:0;background:#f4f6fbee;backdrop-filter:blur(8px);padding:16px 24px;z-index:5;border-bottom:1px solid #dbe2ef}
+.toolbar div{max-width:1180px;margin:auto;display:flex;gap:10px;flex-wrap:wrap}input{flex:1;min-width:220px;padding:12px 16px;border:1px solid #cbd5e1;border-radius:999px;font-size:16px}
+button{border:1px solid #cbd5e1;background:#fff;border-radius:999px;padding:10px 15px;cursor:pointer}button.on{background:#173a7d;color:#fff}
+main{padding:10px 24px 56px}h2{margin:38px 0 16px;font-size:26px}h2 span{font-size:14px;background:#e2e8f0;border-radius:999px;padding:3px 10px;margin-left:10px;vertical-align:middle}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}.card{background:#fff;border:1px solid #dbe2ef;border-radius:18px;padding:20px;box-shadow:0 8px 24px #173a7d12;display:flex;flex-direction:column}
+.tag{color:#0e7c86;font-weight:700;font-size:13px}h3{margin:8px 0;font-size:20px;line-height:1.4}p{color:#52627d;line-height:1.65;flex:1}
+.actions{display:flex;justify-content:space-between;align-items:center;gap:10px}.open{background:#173a7d;color:#fff;text-decoration:none;padding:10px 14px;border-radius:10px;font-weight:700}.src{color:#64748b;font-size:13px}
+footer{text-align:center;color:#64748b;padding:28px;line-height:1.7}.hide{display:none}
+</style></head><body><header><div><h1>教育工具中央管理</h1><p>彙整課堂工具，依班級經營、分組答題、數學邏輯、語文、社會歷史與財金教育分類。點「開啟工具」即可在新分頁快速啟動部署後的網頁。</p></div></header>
+<div class="toolbar"><div><input id="q" type="search" placeholder="搜尋工具名稱或關鍵字…"><button data-filter="全部">全部</button><button data-filter="班級經營">班級經營</button><button data-filter="分組答題">分組答題</button><button data-filter="數學與邏輯">數學與邏輯</button><button data-filter="語文">語文</button><button data-filter="社會・歷史・公民">社會・歷史・公民</button><button data-filter="財金教育">財金教育</button><button data-filter="其他工具">其他工具</button></div></div>
+<main id="main"><section data-cat="班級經營"><h2>班級經營<span>2</span></h2><div class="grid"><article class="card" data-cat="班級經營" data-text="抽座位與抽卡 Seki 隨機分配座位、抽選卡片，可匯出紀錄。">
+        <div class="tag">班級經營</div><h3>抽座位與抽卡</h3><p>隨機分配座位、抽選卡片，可匯出紀錄。</p>
+        <div class="actions"><a class="open" href="tools/Seki/" target="_blank" rel="noopener">開啟工具 ↗</a></div></article><article class="card" data-cat="班級經營" data-text="班級閱讀紀錄 Reading 學生登記閱讀進度，另有閱讀紀錄查詢頁。">
+        <div class="tag">班級經營</div><h3>班級閱讀紀錄</h3><p>學生登記閱讀進度，另有閱讀紀錄查詢頁。</p>
+        <div class="actions"><a class="open" href="tools/Reading/" target="_blank" rel="noopener">開啟工具 ↗</a></div></article></div></section><section data-cat="分組答題"><h2>分組答題<span>3</span></h2><div class="grid"><article class="card" data-cat="分組答題" data-text="分組答題遊戲 Yukata（新版） Yukada_V2 支援搶答、圖形題、複合圖形題與事件卡。">
+        <div class="tag">分組答題</div><h3>分組答題遊戲 Yukata（新版）</h3><p>支援搶答、圖形題、複合圖形題與事件卡。</p>
+        <div class="actions"><a class="open" href="tools/Yukada_V2/" target="_blank" rel="noopener">開啟工具 ↗</a></div></article><article class="card" data-cat="分組答題" data-text="分組答題遊戲 Yukata Yukata 題庫管理、選擇題與事件卡的分組競賽。">
+        <div class="tag">分組答題</div><h3>分組答題遊戲 Yukata</h3><p>題庫管理、選擇題與事件卡的分組競賽。</p>
+        <div class="actions"><a class="open" href="tools/Yukata/" target="_blank" rel="noopener">開啟工具 ↗</a></div></article><article class="card" data-cat="分組答題" data-text="OOGON 分組答題遊戲 OOGON 可自建題庫，含求救機制的分組答題。">
+        <div class="tag">分組答題</div><h3>OOGON 分組答題遊戲</h3><p>可自建題庫，含求救機制的分組答題。</p>
+        <div class="actions"><a class="open" href="tools/OOGON/" target="_blank" rel="noopener">開啟工具 ↗</a></div></article></div></section><section data-cat="數學與邏輯"><h2>數學與邏輯<span>6</span></h2><div class="grid"><article class="card" data-cat="數學與邏輯" data-text="周長與面積遊戲 Hako Hako 在方格上練習周長與面積，含排行榜。">
+        <div class="tag">數學與邏輯</div><h3>周長與面積遊戲 Hako</h3><p>在方格上練習周長與面積，含排行榜。</p>
+        <div class="actions"><a class="open" href="tools/Hako/" target="_blank" rel="noopener">開啟工具 ↗</a></div></article><article class="card" data-cat="數學與邏輯" data-text="數字列車 Eki Eki 抽數字遊戲，可下載遊戲紙。">
+        <div class="tag">數學與邏輯</div><h3>數字列車 Eki</h3><p>抽數字遊戲，可下載遊戲紙。</p>
+        <div class="actions"><a class="open" href="tools/Eki/" target="_blank" rel="noopener">開啟工具 ↗</a></div></article><article class="card" data-cat="數學與邏輯" data-text="關盒子 Saikoro Saikoro 用剩餘數字湊出骰子總和的湊數遊戲。">
+        <div class="tag">數學與邏輯</div><h3>關盒子 Saikoro</h3><p>用剩餘數字湊出骰子總和的湊數遊戲。</p>
+        <div class="actions"><a class="open" href="tools/Saikoro/" target="_blank" rel="noopener">開啟工具 ↗</a></div></article><article class="card" data-cat="數學與邏輯" data-text="猜數字 Ushi Ushi 幾 A 幾 B 四位數推理遊戲。">
+        <div class="tag">數學與邏輯</div><h3>猜數字 Ushi</h3><p>幾 A 幾 B 四位數推理遊戲。</p>
+        <div class="actions"><a class="open" href="tools/Ushi/" target="_blank" rel="noopener">開啟工具 ↗</a></div></article><article class="card" data-cat="數學與邏輯" data-text="找規律 Kan Kan 觀察數字線索、推斷遺失項的推理遊戲。">
+        <div class="tag">數學與邏輯</div><h3>找規律 Kan</h3><p>觀察數字線索、推斷遺失項的推理遊戲。</p>
+        <div class="actions"><a class="open" href="tools/Kan/" target="_blank" rel="noopener">開啟工具 ↗</a></div></article><article class="card" data-cat="數學與邏輯" data-text="骰子決策 Kake Kake 擲骰累分與見好就收的機率決策遊戲。">
+        <div class="tag">數學與邏輯</div><h3>骰子決策 Kake</h3><p>擲骰累分與見好就收的機率決策遊戲。</p>
+        <div class="actions"><a class="open" href="tools/Kake/" target="_blank" rel="noopener">開啟工具 ↗</a></div></article></div></section><section data-cat="語文"><h2>語文<span>2</span></h2><div class="grid"><article class="card" data-cat="語文" data-text="打字王爭霸戰 typing-game 三年級中英文打字對決，含注音與魔王戰。">
+        <div class="tag">語文</div><h3>打字王爭霸戰</h3><p>三年級中英文打字對決，含注音與魔王戰。</p>
+        <div class="actions"><a class="open" href="tools/typing-game/" target="_blank" rel="noopener">開啟工具 ↗</a></div></article><article class="card" data-cat="語文" data-text="蘭陽好宜家・閩南語記憶配對王 115Laniunn 閩南語圖卡配對與台語讀音參考。">
+        <div class="tag">語文</div><h3>蘭陽好宜家・閩南語記憶配對王</h3><p>閩南語圖卡配對與台語讀音參考。</p>
+        <div class="actions"><a class="open" href="tools/115Laniunn/" target="_blank" rel="noopener">開啟工具 ↗</a></div></article></div></section><section data-cat="社會・歷史・公民"><h2>社會・歷史・公民<span>3</span></h2><div class="grid"><article class="card" data-cat="社會・歷史・公民" data-text="臺灣戰後經濟轉型人生模擬 1945-2000 1945–2000 年歷史抉擇與職業結構模擬。">
+        <div class="tag">社會・歷史・公民</div><h3>臺灣戰後經濟轉型人生模擬</h3><p>1945–2000 年歷史抉擇與職業結構模擬。</p>
+        <div class="actions"><a class="open" href="tools/1945-2000/" target="_blank" rel="noopener">開啟工具 ↗</a></div></article><article class="card" data-cat="社會・歷史・公民" data-text="台灣科技島國策 Techtree 1987 年轉型與永續抉擇的國策模擬。">
+        <div class="tag">社會・歷史・公民</div><h3>台灣科技島國策</h3><p>1987 年轉型與永續抉擇的國策模擬。</p>
+        <div class="actions"><a class="open" href="tools/Techtree/" target="_blank" rel="noopener">開啟工具 ↗</a></div></article><article class="card" data-cat="社會・歷史・公民" data-text="台灣轉型抉擇 taiwan_reigns_swipe 朝野連線對決，雙時代課堂劇本。">
+        <div class="tag">社會・歷史・公民</div><h3>台灣轉型抉擇</h3><p>朝野連線對決，雙時代課堂劇本。</p>
+        <div class="actions"><a class="open" href="tools/taiwan_reigns_swipe/" target="_blank" rel="noopener">開啟工具 ↗</a></div></article></div></section><section data-cat="財金教育"><h2>財金教育<span>2</span></h2><div class="grid"><article class="card" data-cat="財金教育" data-text="班級商業投資模擬 kabu 全班連線的股票投資競賽。">
+        <div class="tag">財金教育</div><h3>班級商業投資模擬</h3><p>全班連線的股票投資競賽。</p>
+        <div class="actions"><a class="open" href="tools/kabu/" target="_blank" rel="noopener">開啟工具 ↗</a></div></article><article class="card" data-cat="財金教育" data-text="人生財務航道 invest 52 週身心、保險與現金流模擬。">
+        <div class="tag">財金教育</div><h3>人生財務航道</h3><p>52 週身心、保險與現金流模擬。</p>
+        <div class="actions"><a class="open" href="tools/invest/" target="_blank" rel="noopener">開啟工具 ↗</a></div></article></div></section><section data-cat="其他工具"><h2>其他工具<span>1</span></h2><div class="grid"><article class="card" data-cat="其他工具" data-text="座位保護時間換算 Seatscore 等效分鐘數換算圖表，教育用途待確認。">
+        <div class="tag">其他工具</div><h3>座位保護時間換算</h3><p>等效分鐘數換算圖表，教育用途待確認。</p>
+        <div class="actions"><a class="open" href="tools/Seatscore/" target="_blank" rel="noopener">開啟工具 ↗</a></div></article></div></section><p id="empty" class="hide">找不到符合的工具。</p></main>
+<footer>工具資料以本機儲存為主；連線對戰工具透過 PeerJS 公開信令連接師生裝置。</footer>
+<script>
+let filter='全部';const q=document.getElementById('q');
+function apply(){let any=false;document.querySelectorAll('.card').forEach(c=>{const ok=(filter==='全部'||c.dataset.cat===filter)&&c.dataset.text.toLowerCase().includes(q.value.trim().toLowerCase());c.classList.toggle('hide',!ok);if(ok)any=true});document.querySelectorAll('section').forEach(s=>s.classList.toggle('hide',![...s.querySelectorAll('.card')].some(c=>!c.classList.contains('hide'))));document.getElementById('empty').classList.toggle('hide',any)}
+document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('on',x===b));apply()});
+document.querySelector('[data-filter="全部"]').classList.add('on');q.oninput=apply;
+</script></body></html>

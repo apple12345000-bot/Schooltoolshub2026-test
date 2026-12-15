@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="zh-TW"><head><meta charset="UTF-8"><title>班級閱讀紀錄（本機版）</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{font-family:"Noto Sans TC",system-ui,sans-serif;background:#f0f8ff;display:flex;justify-content:center;min-height:100vh;margin:0;padding:20px;box-sizing:border-box}.container{background:#fff;padding:30px 40px;border-radius:15px;box-shadow:0 8px 16px #0002;width:100%;max-width:460px;height:fit-content}h2{color:#357abd;text-align:center}.form-group{margin-bottom:15px}label{display:block;margin-bottom:5px;font-weight:700;color:#444}input{width:100%;padding:10px;border:2px solid #e0e0e0;border-radius:8px;font-size:16px;box-sizing:border-box}button,.btn{display:block;background:#4a90e2;color:#fff;border:0;padding:14px 20px;border-radius:8px;font-size:18px;font-weight:700;cursor:pointer;width:100%;margin-top:15px;text-align:center;text-decoration:none;box-sizing:border-box}.btn-certify{background:#f59e0b}.note{color:#64748b;font-size:14px;line-height:1.6}#lastPageInfo{color:#e67e22;font-weight:700;margin-top:6px;min-height:20px}#success{display:none;text-align:center}.summary{background:#f8f9fa;border:2px dashed #357abd;border-radius:8px;padding:20px;text-align:left;line-height:2}</style></head><body>
+<div class="container"><h2>📚 班級閱讀紀錄</h2><p class="note">本機版：紀錄只存在這台裝置的瀏覽器，不會傳送到任何外部後端。老師可在查詢頁匯出 CSV。</p>
+<form id="f">
+<div class="form-group"><label>1. 班級</label><input id="classNum" required placeholder="例如：四忠"></div>
+<div class="form-group"><label>2. 座號</label><input id="studentNum" type="number" min="1" required></div>
+<div class="form-group"><label>3. 姓名</label><input id="studentName" required></div>
+<div class="form-group"><label>4. 今天讀了哪一本書？</label><input id="book" required list="books"><datalist id="books"></datalist><div id="lastPageInfo"></div></div>
+<div class="form-group"><label>這本書總頁數（選填，填了才能判斷完讀）</label><input id="totalPages" type="number" min="1"></div>
+<div class="form-group"><label>5. 這次看到了第幾頁？</label><input id="pages" type="number" min="1" required></div>
+<button type="submit">送出紀錄</button>
+<a class="btn" style="background:#6c757d" href="research.html">老師查詢／匯出紀錄</a>
+</form>
+<div id="success"><h3 style="color:#28a745">🎉 紀錄成功！</h3><div class="summary" id="summary"></div>
+<div id="cert" style="display:none"><p style="color:#d97706;font-weight:700">恭喜你讀完這本書了！</p><a class="btn btn-certify" href="https://read.tc.edu.tw/index_2020.php" target="_blank" rel="noopener">🏆 點擊前往認證系統</a></div>
+<button onclick="location.reload()">下一位同學登記</button></div></div>
+<script>
+const KEY='readingRecordsLocalV1';
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}};
+const $=id=>document.getElementById(id);
+function refreshBooks(){const books=[...new Set(load().map(r=>r.book))];$('books').innerHTML=books.map(b=>'<option value="'+b.replace(/"/g,'&quot;')+'">').join('')}
+function checkLast(){const recs=load().filter(r=>r.classNum===$('classNum').value.trim()&&String(r.studentNum)===$('studentNum').value&&r.book===$('book').value.trim());$('lastPageInfo').textContent=recs.length?('📌 上次讀到第 '+recs[recs.length-1].pages+' 頁'):( $('book').value?'💡 這是你第一次讀這本書喔！':'')}
+['classNum','studentNum','book'].forEach(id=>$(id).addEventListener('input',checkLast));refreshBooks();
+$('f').addEventListener('submit',e=>{e.preventDefault();const r={date:new Date().toISOString(),classNum:$('classNum').value.trim(),studentNum:$('studentNum').value,studentName:$('studentName').value.trim(),book:$('book').value.trim(),totalPages:$('totalPages').value,pages:$('pages').value};const recs=load();recs.push(r);localStorage.setItem(KEY,JSON.stringify(recs));
+$('f').style.display='none';$('success').style.display='block';
+$('summary').textContent='';[['班級',r.classNum],['座號',r.studentNum+' 號'],['姓名',r.studentName],['書籍',r.book],['目前進度','第 '+r.pages+' 頁']].forEach(([k,v])=>{const d=document.createElement('div');d.textContent=k+'：'+v;$('summary').appendChild(d)});
+if(r.totalPages&&Number(r.pages)>=Number(r.totalPages))$('cert').style.display='block';});
+</script></body></html>

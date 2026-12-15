@@ -1,0 +1,1687 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>人生財務航道：52週身心、保險與動態現金流模擬器 (數值重構版)</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang TC", "Microsoft JhengHei", sans-serif;
+        }
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #eef2f7;
+            color: #2d3748;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            width: 1120px;
+            max-width: 100%;
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.08);
+            overflow: hidden;
+            padding: 35px;
+            position: relative;
+        }
+
+        /* 1. 開始選單 */
+        #start-screen {
+            text-align: center;
+            padding: 50px 20px;
+        }
+        #start-screen h1 {
+            color: #1a365d;
+            font-size: 2.3rem;
+            margin-bottom: 12px;
+        }
+        #start-screen p {
+            color: #4a5568;
+            margin-bottom: 25px;
+            font-size: 1.1rem;
+            line-height: 1.7;
+        }
+        .salary-badge {
+            display: inline-block;
+            background: #e6fffa;
+            border: 1px solid #38b2ac;
+            color: #234e52;
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-bottom: 25px;
+        }
+        .input-group { margin-bottom: 25px; }
+        .input-group input {
+            padding: 14px 20px;
+            font-size: 1.1rem;
+            border: 2px solid #cbd5e1;
+            border-radius: 10px;
+            width: 280px;
+            text-align: center;
+            outline: none;
+            transition: 0.2s;
+        }
+        .input-group input:focus { border-color: #3182ce; }
+        .btn-start {
+            padding: 14px 45px;
+            font-size: 1.15rem;
+            font-weight: 600;
+            background: #2b6cb0;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-start:hover { background: #2c5282; }
+
+        /* 2. 主遊戲區 */
+        #game-screen {
+            display: none;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 30px;
+        }
+
+        /* 左側事件區 */
+        .event-card {
+            background: #f8fafc;
+            border-left: 6px solid #3182ce;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            border-top: 1px solid #e2e8f0;
+            border-right: 1px solid #e2e8f0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .event-card.fixed-special {
+            background: #fffaf0;
+            border-left: 6px solid #dd6b20;
+            border-color: #fbd38d #fbd38d #fbd38d #dd6b20;
+        }
+        .event-card.health-danger {
+            background: #fff5f5;
+            border-left: 6px solid #e53e3e;
+            border-color: #feb2b2 #feb2b2 #feb2b2 #e53e3e;
+        }
+        .event-badge {
+            display: inline-block;
+            font-size: 0.85rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 6px;
+            background: #e2e8f0;
+            color: #4a5568;
+            margin-bottom: 8px;
+        }
+        .badge-special { background: #feebc8; color: #c05621; }
+        .badge-danger { background: #fed7d7; color: #9b2c2c; }
+
+        .event-title {
+            font-size: 1.45rem;
+            margin: 8px 0;
+            color: #1a202c;
+        }
+        .event-desc {
+            font-size: 1.05rem;
+            color: #4a5568;
+            line-height: 1.65;
+        }
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .opt-btn {
+            background: #ffffff;
+            border: 2px solid #e2e8f0;
+            padding: 16px 18px;
+            border-radius: 12px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #2d3748;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+        .opt-btn:hover {
+            border-color: #3182ce;
+            background: #f7fafc;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(49, 130, 206, 0.08);
+        }
+        .opt-text {
+            line-height: 1.4;
+            text-align: left;
+            flex-grow: 1;
+        }
+        .opt-tags-wrap {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            flex-shrink: 0;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+        .opt-price-tag {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #475569;
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            padding: 4px 10px;
+            border-radius: 8px;
+            white-space: nowrap;
+            letter-spacing: 0.5px;
+        }
+        .opt-insurance-tag {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #2b6cb0;
+            background: #ebf8ff;
+            border: 1px solid #bee3f8;
+            padding: 4px 10px;
+            border-radius: 8px;
+            white-space: nowrap;
+        }
+        .opt-fixed-tag {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #c53030;
+            background: #fff5f5;
+            border: 1px solid #feb2b2;
+            padding: 4px 10px;
+            border-radius: 8px;
+            white-space: nowrap;
+        }
+        .opt-fixed-down-tag {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #276749;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            padding: 4px 10px;
+            border-radius: 8px;
+            white-space: nowrap;
+        }
+        .opt-salary-up-tag {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #b7791f;
+            background: #fefcbf;
+            border: 1px solid #f6e05e;
+            padding: 4px 10px;
+            border-radius: 8px;
+            white-space: nowrap;
+        }
+
+        /* 右側狀態看板 */
+        .status-panel {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+        }
+        .user-tag {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* 健康度血條 */
+        .health-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-bottom: 12px;
+        }
+        .health-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+        .health-bar-bg {
+            width: 100%;
+            height: 12px;
+            background: #edf2f7;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        .health-bar-fill {
+            height: 100%;
+            width: 100%;
+            background: #48bb78;
+            transition: width 0.3s ease, background 0.3s ease;
+        }
+
+        /* 保險狀態卡片 */
+        .insurance-card {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 10px;
+            padding: 10px 14px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.88rem;
+        }
+        .insurance-badge {
+            font-weight: bold;
+            color: #166534;
+        }
+
+        /* 總資產看板 */
+        .total-networth {
+            background: linear-gradient(135deg, #1a365d, #2b6cb0);
+            border-radius: 12px;
+            padding: 16px 20px;
+            text-align: center;
+            color: #ffffff;
+            margin-bottom: 12px;
+        }
+        .total-networth .label { font-size: 0.82rem; opacity: 0.85; }
+        .total-networth .val { font-size: 1.9rem; font-weight: 800; margin-top: 4px; }
+
+        .assets-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .asset-sub-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 9px;
+            text-align: center;
+        }
+        .asset-sub-card .sub-title { font-size: 0.75rem; color: #718096; font-weight: 600; }
+        .asset-sub-card .sub-amount { font-size: 0.98rem; font-weight: 700; margin-top: 3px; color: #2d3748; }
+
+        .market-status-bar {
+            background: #edf2f7;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 0.82rem;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .market-tag {
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+        .market-normal { background: #e2e8f0; color: #4a5568; }
+        .market-bear { background: #fed7d7; color: #9b2c2c; }
+        .market-bull { background: #c6f6d5; color: #22543d; }
+
+        /* 動態薪資與固定支出卡片 */
+        .bill-reminder {
+            background: #fff5f5;
+            border: 1px dashed #feb2b2;
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 0.82rem;
+            color: #9b2c2c;
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+        .log-box {
+            flex-grow: 1;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 12px;
+            max-height: 170px;
+            overflow-y: auto;
+            font-size: 0.83rem;
+        }
+        .log-entry {
+            padding: 5px 0;
+            border-bottom: 1px solid #f1f5f9;
+            color: #4a5568;
+            line-height: 1.4;
+        }
+        .log-money-pos { color: #2f855a; font-weight: bold; }
+        .log-money-neg { color: #c53030; font-weight: bold; }
+        .log-health-down { color: #e53e3e; font-weight: bold; }
+        .log-health-up { color: #38a169; font-weight: bold; }
+
+        /* 3. 每月結算彈窗 */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(15, 23, 42, 0.65);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            padding: 20px;
+        }
+        .modal-content {
+            background: #ffffff;
+            border-radius: 16px;
+            width: 640px;
+            max-width: 100%;
+            padding: 28px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            animation: fadeIn 0.3s ease;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .modal-header {
+            text-align: center;
+            border-bottom: 2px solid #edf2f7;
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+        }
+        .modal-header h2 { margin: 0; font-size: 1.55rem; color: #1a365d; }
+        .modal-header p { margin: 5px 0 0; color: #718096; font-size: 0.92rem; }
+
+        .statement-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+            margin-bottom: 16px;
+        }
+        .statement-table td {
+            padding: 6px 10px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .statement-table .num-col {
+            text-align: right;
+            font-weight: 700;
+        }
+        .statement-total-row {
+            background: #f8fafc;
+            font-size: 1.05rem;
+        }
+
+        .insurance-plan-box {
+            background: #f0fdf4;
+            border: 1px solid #86efac;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 16px;
+        }
+        .insurance-plan-box h4 { margin: 0 0 8px; color: #166534; font-size: 0.95rem; }
+        .plan-select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            background: #fff;
+        }
+
+        .allocation-section {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 18px;
+        }
+        .allocation-section h4 { margin: 0 0 10px; color: #2b6cb0; font-size: 1rem; }
+        .alloc-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.88rem;
+        }
+        .alloc-input {
+            width: 130px;
+            padding: 6px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            text-align: right;
+            font-weight: bold;
+        }
+        .alloc-hint { font-size: 0.78rem; color: #64748b; margin-top: 4px; }
+
+        .btn-modal-next {
+            width: 100%;
+            padding: 14px;
+            background: #2b6cb0;
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-modal-next:hover { background: #2c5282; }
+
+        /* 4. 結束畫面 */
+        #end-screen {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+        }
+        #end-screen h2 { font-size: 2.1rem; margin-bottom: 15px; }
+        .btn-restart {
+            margin-top: 25px;
+            padding: 14px 36px;
+            font-size: 1.15rem;
+            font-weight: 600;
+            background: #319795;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- 1. 開始選單 -->
+    <div id="start-screen">
+        <h1>🧭 人生財務航道：身心、保險與動態現金流模擬</h1>
+        <p>
+            全新實裝<strong>「職涯升遷加薪機制」與「資產複利成長引擎」</strong>！<br>
+            自我投資、技能考照將會<strong>永久調升每月底薪</strong>，配合精準的資產配置與副業開源，<br>
+            資產將不再停留在純領薪水的死水平，而是真正感受「財富滾雪球」的巨大回報！
+        </p>
+        <div class="salary-badge">
+            💼 基礎設定：初始月薪 $36,000 (可升遷加薪) ｜ 初始生活開銷 $16,500/月 ｜ 支援自選醫療保險
+        </div>
+        <div class="input-group">
+            <input type="text" id="player-name-input" placeholder="請輸入決策者姓名..." maxlength="10">
+        </div>
+        <button class="btn-start" onclick="startGame()">開啟 52 週人生模擬</button>
+    </div>
+
+    <!-- 2. 主遊戲介面 -->
+    <div id="game-screen">
+        <!-- 左側：事件與選擇 -->
+        <div class="left-panel">
+            <div class="event-card" id="event-card">
+                <div class="event-badge" id="event-badge">第 1 週 (第 1 個月)</div>
+                <h2 class="event-title" id="event-title">事件標題</h2>
+                <p class="event-desc" id="event-desc">事件內容詳細描述...</p>
+            </div>
+            <div class="options-list" id="options-container"></div>
+        </div>
+
+        <!-- 右側：資產、保險與健康看板 -->
+        <div class="status-panel">
+            <div class="user-tag">
+                <span id="player-display-name">💼 決策者</span>
+                <span id="round-indicator" style="font-size: 0.9rem; color: #718096;">W1/52</span>
+            </div>
+
+            <!-- 身心健康度血條 -->
+            <div class="health-card">
+                <div class="health-header">
+                    <span>❤️ 身心健康度</span>
+                    <span id="health-val-text">100 / 100 (精力充沛)</span>
+                </div>
+                <div class="health-bar-bg">
+                    <div class="health-bar-fill" id="health-bar-fill"></div>
+                </div>
+            </div>
+
+            <!-- 保險防護罩狀態 -->
+            <div class="insurance-card">
+                <span>🛡️ 目前醫療保險：</span>
+                <span class="insurance-badge" id="insurance-status-badge">基礎實支實付 (抵扣 50%)</span>
+            </div>
+
+            <!-- 總資產看板 -->
+            <div class="total-networth">
+                <div class="label">個人總淨資產 (Net Worth)</div>
+                <div class="val" id="net-worth-display">$50,000</div>
+            </div>
+
+            <!-- 三大子資產類別 -->
+            <div class="assets-grid">
+                <div class="asset-sub-card">
+                    <div class="sub-title">💵 活期錢包</div>
+                    <div class="sub-amount" id="cash-display" style="color: #2b6cb0;">$50,000</div>
+                </div>
+                <div class="asset-sub-card">
+                    <div class="sub-title">🏦 銀行定存</div>
+                    <div class="sub-amount" id="savings-display" style="color: #2f855a;">$0</div>
+                </div>
+                <div class="asset-sub-card">
+                    <div class="sub-title">📈 投資部位</div>
+                    <div class="sub-amount" id="invest-display" style="color: #c05621;">$0</div>
+                </div>
+            </div>
+
+            <!-- 宏觀市場景氣指示器 -->
+            <div class="market-status-bar">
+                <span>全球市場景氣指標：</span>
+                <span id="market-sentiment-tag" class="market-tag market-normal">常態循環</span>
+            </div>
+
+            <!-- 動態薪水與固定支出卡片 -->
+            <div class="bill-reminder" id="bill-reminder-card">
+                💼 <strong>目前每月底薪</strong>：$36,000 ｜ <strong>固定生活費</strong>：$16,500/月<br>
+                自我進修、考照與專案成功將獲得永久加薪！
+            </div>
+
+            <div style="font-weight: bold; margin-bottom: 6px;">📜 近期財務與健康明細</div>
+            <div class="log-box" id="log-box"></div>
+        </div>
+    </div>
+
+    <!-- 3. 每月結算彈窗 -->
+    <div class="modal-overlay" id="statement-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-month-title">第 1 個月財務損益對帳單</h2>
+                <p>月底結算日：核對月薪、固定支出、投資結算與資金調度</p>
+            </div>
+
+            <table class="statement-table">
+                <tr>
+                    <td>💼 本月薪資入帳 (<span id="modal-salary-rate">底薪</span>)</td>
+                    <td class="num-col log-money-pos" id="modal-salary-val">+$36,000</td>
+                </tr>
+                <tr>
+                    <td>🏠 本月固定生活開銷 (房租、水電雜費、通訊)</td>
+                    <td class="num-col log-money-neg" id="modal-fixed-bills">-$16,500</td>
+                </tr>
+                <tr>
+                    <td>🛡️ 本月醫療保險費扣繳</td>
+                    <td class="num-col log-money-neg" id="modal-insurance-cost">-$1,200</td>
+                </tr>
+                <tr>
+                    <td>🛒 本月日常決策開銷與自費醫療支出累計</td>
+                    <td class="num-col" id="modal-variable-expense">$0</td>
+                </tr>
+                <tr>
+                    <td>🏦 銀行定存月息收入</td>
+                    <td class="num-col log-money-pos" id="modal-interest">+$0</td>
+                </tr>
+                <tr>
+                    <td>📈 投資部位當月損益 (<span id="modal-market-note">市場波動</span>)</td>
+                    <td class="num-col" id="modal-invest-pnl">$0</td>
+                </tr>
+                <tr class="statement-total-row">
+                    <td><strong>📊 本月整體淨損益</strong></td>
+                    <td class="num-col" id="modal-month-net" style="font-size: 1.15rem;">$0</td>
+                </tr>
+            </table>
+
+            <!-- 保險計畫調整區 -->
+            <div class="insurance-plan-box">
+                <h4>🛡️ 下個月個人醫療與意外保險規劃</h4>
+                <select id="modal-insurance-select" class="plan-select">
+                    <option value="none">無保險（保費 $0/月，醫療意外需 100% 自費）</option>
+                    <option value="basic" selected>基礎實支實付型（保費 $1,200/月，醫療意外折抵 50%）</option>
+                    <option value="premium">頂級全方位雙核型（保費 $2,500/月，醫療意外折抵 80%）</option>
+                </select>
+            </div>
+
+            <!-- 資金調配區 -->
+            <div class="allocation-section">
+                <h4>🔄 資金調配與現金流管理（存入 / 提領變現）</h4>
+                <div class="alloc-hint" style="margin-bottom: 10px;">
+                    目前可用活期現金：<strong id="modal-avail-cash" style="color: #2b6cb0;">$0</strong> ｜ 
+                    定存餘額：<strong id="modal-avail-savings" style="color: #2f855a;">$0</strong> ｜ 
+                    投資部位：<strong id="modal-avail-invest" style="color: #c05621;">$0</strong>
+                </div>
+
+                <div style="font-weight: bold; font-size: 0.85rem; color: #475569; margin: 6px 0;">【資金投入配置】(從活期錢包扣除)</div>
+                <div class="alloc-row">
+                    <span>轉存入定存 (無風險穩健利息)：</span>
+                    <input type="number" id="input-to-savings" class="alloc-input" placeholder="0" min="0" step="1000">
+                </div>
+                <div class="alloc-row">
+                    <span>投入股市/ETF (追求長期資產倍增)：</span>
+                    <input type="number" id="input-to-invest" class="alloc-input" placeholder="0" min="0" step="1000">
+                </div>
+
+                <div style="font-weight: bold; font-size: 0.85rem; color: #475569; margin: 10px 0 6px;">【資產提領變現】(轉入活期錢包增加現金流)</div>
+                <div class="alloc-row">
+                    <span>從定存解約提領至活期：</span>
+                    <input type="number" id="input-withdraw-savings" class="alloc-input" placeholder="0" min="0" step="1000">
+                </div>
+                <div class="alloc-row">
+                    <span>贖回/賣出投資部位變現：</span>
+                    <input type="number" id="input-withdraw-invest" class="alloc-input" placeholder="0" min="0" step="1000">
+                </div>
+                <div class="alloc-hint">提示：定期定額投資股市，長期複利回報顯著高於純存活期！</div>
+            </div>
+
+            <button class="btn-modal-next" onclick="confirmMonthStatement()">確認配置並進入下個月</button>
+        </div>
+    </div>
+
+    <!-- 4. 結束畫面 -->
+    <div id="end-screen">
+        <h2 id="end-title">一年人生總結算</h2>
+        <div id="end-message" style="font-size: 1.15rem; line-height: 1.9; color: #334155; max-width: 650px; margin: 0 auto;"></div>
+        <button class="btn-restart" onclick="location.reload()">重新挑戰人生</button>
+    </div>
+</div>
+
+<script>
+    // 財務核心狀態
+    let playerName = "";
+    let cash = 50000;
+    let savings = 0;
+    let investments = 0;
+    let health = 100;
+    let currentWeek = 1;
+    const maxWeeks = 52;
+
+    // 【核心升級】：動態月薪 (自我投資可永久加薪) 與 動態固定支出
+    let monthlySalary = 36000;
+    let monthlyFixedBills = 16500; 
+    let monthlyVariableExpenses = 0;
+
+    // 保險系統設定
+    let insurancePlan = 'basic';
+    const insurancePlans = {
+        none: { name: "無保險", cost: 0, coverage: 0 },
+        basic: { name: "基礎實支實付型", cost: 1200, coverage: 0.5 },
+        premium: { name: "頂級全方位雙核型", cost: 2500, coverage: 0.8 }
+    };
+
+    let marketSentiment = 'normal';
+    let cardDeck = [];
+
+    // ==============================================================
+    // 1. 固定節點里程碑事件 (大幅拉開高回報與生涯加薪)
+    // ==============================================================
+    const milestoneEvents = {
+        8: {
+            title: "【人生節點】農曆年節開銷與年終績效分紅大爆發",
+            desc: "年終考核出爐，公司發放了豐厚的年度業績獎金，同時面臨過年返鄉孝親紅包。",
+            options: [
+                { text: "扣除基本孝親紅包，將大筆獎金全數轉入中長期資產配置", priceTag: null, amount: 65000, hp: 0, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "年終績效獎金盈餘大爆發，充實資產部位！" },
+                { text: "大肆揮霍名牌精品犒賞自己，通宵狂歡打麻將連玩三天", priceTag: "$35,000", amount: -35000, hp: -15, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "年終花光殆盡，連續熬夜狂歡使身體嚴重透支！" },
+                { text: "陪伴家人親近大自然，獎金全額鎖入定存", priceTag: null, amount: 45000, hp: 10, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "克制物慾增強儲蓄，且充分休養身心健康！" }
+            ]
+        },
+        16: {
+            title: "【人生節點】春季自我技能進修與年度升遷考核",
+            desc: "公司宣布若具備專業證照與數據能力，通過考核者將立即晉升並永久調高每月底薪！",
+            options: [
+                { 
+                    text: "報名扎實的專業實戰認證班，考取高級專業證照", 
+                    priceTag: "$12,000", 
+                    amount: -12000, 
+                    hp: 5, 
+                    isMedical: false, 
+                    billChange: 0, 
+                    salaryChange: 5000, // 永久加薪 $5,000/月！
+                    sysRisk: null, 
+                    msg: "成功晉升！獲得公司認可，往後每個月底薪永久調升 $5,000！" 
+                },
+                { text: "死記硬背準備考照，嚴重過勞熬夜", priceTag: "$2,000", amount: -2000, hp: -20, isMedical: false, billChange: 0, salaryChange: 2000, sysRisk: null, msg: "勉強通過，底薪微調 $2,000，但引發偏頭痛與免疫力下滑。" },
+                { text: "下班打手遊追劇放鬆，放棄考照機會", priceTag: null, amount: 0, hp: -5, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "生活安逸，但月薪維持不變，錯失升遷良機。" }
+            ]
+        },
+        28: {
+            title: "【人生節點】租約到期面臨房東調漲房租",
+            desc: "房東以物價通膨為由，正式通知續約每月需調漲房租 $3,000，或選擇在月底前自行搬家。",
+            options: [
+                { 
+                    text: "尋找性價比高且採光良好的平價公寓，花週末搬遷", 
+                    priceTag: "$6,000", 
+                    amount: -6000, 
+                    hp: -5, 
+                    isMedical: false, 
+                    billChange: -2000, // 永久每月固定開銷省 $2,000！
+                    salaryChange: 0,
+                    sysRisk: null, 
+                    msg: "支付搬家工費，成功將往後每月的固定房租生活費永久降低 $2,000！" 
+                },
+                { 
+                    text: "妥協同意漲價續約，生活固定開銷永久上升", 
+                    priceTag: null, 
+                    amount: 0, 
+                    hp: 0, 
+                    isMedical: false, 
+                    billChange: 3000, // 永久每月固定開銷增加 $3,000！
+                    salaryChange: 0,
+                    sysRisk: null, 
+                    msg: "省下搬家麻煩，但往後每個月固定生活費永久增加 $3,000！" 
+                }
+            ]
+        },
+        40: {
+            title: "【人生節點】微型副業投資與高利潤連鎖分紅",
+            desc: "朋友邀請合夥引進熱門外帶飲品餐車，經過前期營運，專案迎來首波大分紅。",
+            options: [
+                { text: "以合夥投資人身分領取豐厚季度利潤分紅", priceTag: "$20,000 (擴大股本)", amount: 38000, hp: 5, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "商業模式成功發酵，獲得高額現金分紅利潤！" },
+                { text: "親力親為每週末狂操 16 小時備料叫賣", priceTag: null, amount: 32000, hp: -35, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "賺取了大量血汗兼職費，但嚴重過勞，腰椎肌肉急性發炎！" },
+                { text: "謹慎觀察，不參與任何合夥副業", priceTag: null, amount: 0, hp: 5, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "嚴守能力圈，保有充足週末休息時光。" }
+            ]
+        },
+        52: {
+            title: "【終局節點】第 52 週：全年度身心與資產大清算",
+            desc: "恭喜你走完了整整 52 週！這是一年來的終極成果驗收，檢視你的資產淨值與健康狀態。",
+            options: [
+                { text: "從容完成全年度財務與健康回顧，心態平和自信", priceTag: null, amount: 30000, hp: 10, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "一年來的自律發揮巨大效益，獲得年度資產溢價大紅利！" },
+                { text: "年末隨性慶祝，把最後的現金拿去狂歡通宵狂飲", priceTag: "$15,000", amount: -15000, hp: -20, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "在終點線前小小放縱，耗損了部分資金與肝指數。" }
+            ]
+        }
+    };
+
+    // ==============================================================
+    // 2. 100 道獨立題庫 (包含 salaryChange 加薪屬性 與 強化投資回報)
+    // ==============================================================
+    const pure100EventsData = [
+        // --- 宏觀經濟與金融黑天鵝 (1-10) ---
+        {
+            title: "全球央行突發激進升息風暴",
+            desc: "通膨飆升，國際央行突然宣布升息兩碼，全球資金快速抽離風險資產市場。",
+            options: [
+                { text: "緊縮日常預算，保留防守性現金儲備", priceTag: null, amount: 0, hp: 0, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: "crash", msg: "市場流動性驟降，引發下月股市重挫回檔！" },
+                { text: "逢低承接低估值藍籌股", priceTag: "$10,000", amount: -10000, hp: -5, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: "crash", msg: "逆向加碼，但隨後看著市場恐慌下跌感到精神焦慮。" }
+            ]
+        },
+        {
+            title: "革命性人工智慧爆發與科技狂潮",
+            desc: "科技巨頭發表突破性生成式 AI 工具，全球科技股掀起劃時代的狂飆熱潮！",
+            options: [
+                { text: "積極參與科技指數基金投資", priceTag: "$10,000", amount: -10000, hp: 5, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: "bull", msg: "成功搭上科技浪潮，全面引燃次月股市大多頭噴發！" },
+                { text: "冷靜觀察，認為科技題材存在短期過熱", priceTag: null, amount: 0, hp: 0, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: "bull", msg: "市場情緒極度亢奮，資金蜂擁推動次月股市大漲！" }
+            ]
+        },
+        {
+            title: "地緣局勢緊張推升原油糧食大漲",
+            desc: "原油產區局勢緊繃，國際油價與大宗物資短線飆升 20%，輸入性通膨壓力沉重。",
+            options: [
+                { text: "減少非必要用車與高檔外食，改以單車代步", priceTag: null, amount: -800, hp: 5, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: "crash", msg: "及時調整生活模式，但總經動盪重創次月金融市場。" },
+                { text: "維持原本高耗能生活，承擔物價上漲", priceTag: "$3,000", amount: -3000, hp: 0, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: "crash", msg: "生活開銷大幅激增，且下月市場景氣陷入低迷。" }
+            ]
+        },
+        {
+            title: "跨國大型商業銀行驚傳流動性違約",
+            desc: "海外某重要銀行因長天期債券虧損引發儲戶擠兌，全球金融體系神經緊繃。",
+            options: [
+                { text: "提高活期現金與保本定存比例以避險", priceTag: null, amount: 0, hp: 0, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: "crash", msg: "金融市場信心潰散，引發次月股市全面大跌！" },
+                { text: "認為政府必然拆彈，大膽融資抄底銀行股", priceTag: "$12,000", amount: -12000, hp: -10, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: "crash", msg: "低估了骨牌效應，承受了嚴重的資產縮水與失眠壓力。" }
+            ]
+        },
+        {
+            title: "國家主權評等調升，外資瘋狂湧入",
+            desc: "國際信評機構肯定本國產業競爭力，外資連續多日百億大單買超台股。",
+            options: [
+                { text: "將當月結餘加碼定期定額指數型 ETF", priceTag: "$8,000", amount: -8000, hp: 5, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: "bull", msg: "搭乘外資資金行情，帶動下個月投資部位大幅增值！" },
+                { text: "按兵不動，觀望外資熱錢能維持多久", priceTag: null, amount: 0, hp: 0, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: "bull", msg: "市場情緒極度樂觀，次月股市迎來強勁多頭表現。" }
+            ]
+        },
+        {
+            title: "本國貨幣重貶引發進口成本暴增",
+            desc: "國際匯市劇烈波動，台幣短線重貶，進口原物料、零組件與進口食品價格全面調漲。",
+            options: [
+                { text: "改採購在地小農與國產日常用品", priceTag: null, amount: -500, hp: 0, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: "crash", msg: "降低進口通膨衝擊，但匯市動盪造成股市回檔整理。" },
+                { text: "繼續購買高價進口水果與精品商品", priceTag: "$2,500", amount: -2500, hp: 0, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: "crash", msg: "荷包無端多支出匯差溢價，下月股市承受外資匯出壓力。" }
+            ]
+        },
+        {
+            title: "全球半導體產能大缺貨，供應鏈大好",
+            desc: "晶圓代工龍頭產能爆滿，外溢效應帶動整體供應鏈營收全面創下新高紀錄。",
+            options: [
+                { text: "提撥部分閒置資金佈局半導體供應鏈基金", priceTag: "$10,000", amount: -10000, hp: 0, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: "bull", msg: "精準命中景氣上升循環，推動下個月投資部位亮眼收紅！" },
+                { text: "不熟悉科技硬體週期，維持既有配置", priceTag: null, amount: 0, hp: 0, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: "bull", msg: "半導體強勁基本面支撐整體大盤指數走揚。" }
+            ]
+        },
+        {
+            title: "主要港口碼頭工人罷工，國際航運大亂",
+            desc: "歐美主要貨運港口工人進行罷工，貨櫃滯留外海引發海運運價直線飆升。",
+            options: [
+                { text: "提早採購備用消耗品以防缺貨漲價", priceTag: "$1,500", amount: -1500, hp: 0, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: "crash", msg: "有備無患，但全球航運混亂重挫了次月經貿與股市。" },
+                { text: "完全不理會國際新聞", priceTag: null, amount: 0, hp: 0, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: "crash", msg: "隨後面臨實體店家缺貨漲價，股市亦陷入沈重拋售。" }
+            ]
+        },
+        {
+            title: "國家綠能重大基建法案通過，帶動內需熱潮",
+            desc: "政府拍板千億綠能與強韌電網預算，內需營造與電力工程訂單大爆發。",
+            options: [
+                { text: "加碼基礎建設與高股息相關資產", priceTag: "$6,000", amount: -6000, hp: 0, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: "bull", msg: "享受政策紅利保護傘，下月投資部位平穩抗跌走揚！" },
+                { text: "維持觀望態度，不調整部位", priceTag: null, amount: 0, hp: 0, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: "bull", msg: "內需活絡帶動市場資金動能，大盤氣氛偏向樂觀。" }
+            ]
+        },
+        {
+            title: "網路科技新創泡沫破裂，多家公司倒閉",
+            desc: "缺乏實質獲利的新創公司接連宣布清算重組，創投基金緊縮銀根引發科技股震盪。",
+            options: [
+                { text: "檢視手中投資標的，剔除高投機無獲利題材", priceTag: null, amount: 0, hp: 0, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: "crash", msg: "斷尾求生及時避險，保護本金免於下月股市殺估值崩跌！" },
+                { text: "盲目逢低攤平沒有獲利的題材股", priceTag: "$7,000", amount: -7000, hp: -10, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: "crash", msg: "陷入越攤越平的無底洞，資金大幅縮水！" }
+            ]
+        },
+
+        // --- 職場進修、升遷加薪與開源 (11-25) ---
+        {
+            title: "考取專業專案管理 (PMP) 國際證照",
+            desc: "經過數月苦讀準備，報考具備公信力的國際專案管理師專業資格檢定。",
+            options: [
+                { 
+                    text: "通過檢定取得國際認證，向公司申請升遷", 
+                    priceTag: "$15,000", 
+                    amount: -15000, 
+                    hp: 5, 
+                    isMedical: false, 
+                    billChange: 0, 
+                    salaryChange: 4500, // 永久加薪 $4,500/月！
+                    sysRisk: null, 
+                    msg: "取得權威國際證照！獲公司認可頒發晉升，往後每月底薪增加 $4,500！" 
+                },
+                { text: "考前感到壓力過大臨時棄考", priceTag: null, amount: 0, hp: -10, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "半途而廢浪費了先前的準備時間，內心感到挫折遺憾。" }
+            ]
+        },
+        {
+            title: "掌握生成式 AI 工具提高日常辦公自動化效率",
+            desc: "花時間學習如何編寫精準提示詞與自動化腳本，將耗時三小時的報表縮短至十分鐘。",
+            options: [
+                { 
+                    text: "主動建立自動化工作流，大幅釋放工作壓力與時間", 
+                    priceTag: null, 
+                    amount: 8000, 
+                    hp: 15, 
+                    isMedical: false, 
+                    billChange: 0, 
+                    salaryChange: 3500, // 永久加薪 $3,500/月！
+                    sysRisk: null, 
+                    msg: "工作效率大幅提升！獲主管特別嘉獎，往後每月底薪永久調升 $3,500！" 
+                },
+                { text: "抗拒新工具，繼續用純手工土法煉鋼打報表", priceTag: null, amount: 0, hp: -15, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "天天加班處理機械式繁重報表，身心疲憊不堪。" }
+            ]
+        },
+        {
+            title: "利用週末報名外語商業溝通專業實戰進修班",
+            desc: "為了爭取外商跳槽與跨國專案主持機會，需要強化專業商務外語談判能力。",
+            options: [
+                { 
+                    text: "投資自己報名高階外語商務口說實戰班", 
+                    priceTag: "$12,000", 
+                    amount: -12000, 
+                    hp: 5, 
+                    isMedical: false, 
+                    billChange: 0, 
+                    salaryChange: 4000, // 永久加薪 $4,000/月！
+                    sysRisk: null, 
+                    msg: "大腦升級！商務談判流利自信，成功調薪，往後每月底薪增加 $4,000！" 
+                },
+                { text: "購買二手文法書自主訓練", priceTag: "$800", amount: -800, hp: 5, isMedical: false, billChange: 0, salaryChange: 1000, sysRisk: null, msg: "以低成本達成實質自我提升，月薪微增 $1,000。" },
+                { text: "下班打電動放空，覺得學外語太辛苦", priceTag: null, amount: 0, hp: 0, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "維持現狀，錯失為職場履歷加分的機會。" }
+            ]
+        },
+        {
+            title: "金價創歷史新高，將長輩留下的舊金飾熔金變現",
+            desc: "國際金價大漲，抽屜深處存放多年保存完好的舊黃金戒指與金牌迎來極佳回收價。",
+            options: [
+                { text: "攜帶原廠保單至信譽良好的銀樓秤重熔金變現", priceTag: null, amount: 48000, hp: 0, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "精準把握黃金大多頭週期，換得大筆實質流動現金充實戶頭！" },
+                { text: "繼續放在抽屜當作家族紀念收藏品", priceTag: null, amount: 0, hp: 0, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "保留了家族情感紀念價值，帳面資產不變。" }
+            ]
+        },
+        {
+            title: "假日文創市集租攤販售自製手作皮革飾品",
+            desc: "利用平日夜晚自製手作皮革錢包與鑰匙圈，假日承租市集攤位變現銷售。",
+            options: [
+                { text: "全心投入擺攤叫賣，親切與顧客互動銷售", priceTag: null, amount: 22000, hp: -5, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "作品大受好評全數售罄！開闢了具備成就感的大筆副業金流！" },
+                { text: "嫌備料麻煩，在家睡覺追劇度過週末", priceTag: null, amount: 0, hp: 5, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "享受了悠閒時光，但個人手作才能未能化為實質收入。" }
+            ]
+        },
+        {
+            title: "經營個人專業技能主題自媒體獲企業諮詢",
+            desc: "利用下班空檔整理工作經驗撰寫深度技術教學文章，吸引企業主動尋求顧問諮詢。",
+            options: [
+                { text: "接下企業技術諮詢與內部培訓演講", priceTag: null, amount: 25000, hp: -5, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "知識複利發酵！順利賺取高額專業顧問收入！" },
+                { text: "缺乏自信婉拒企業邀約", priceTag: null, amount: 0, hp: 0, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "錯失了建立個人業界聲譽的良機。" }
+            ]
+        },
+        {
+            title: "急迫外包案件：高薪三天連續熬夜趕工",
+            desc: "客戶開出高達三萬五千元的急件設計委託，但代價是必須連續 72 小時瘋狂熬夜趕工。",
+            options: [
+                { text: "接下委託！狂灌能量飲料通宵趕工完成", priceTag: null, amount: 35000, hp: -35, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "賺取了豐厚的爆肝報酬，但免疫力暴跌、心悸狂跳！" },
+                { text: "評估身體極限，理性婉拒這筆過勞委託", priceTag: null, amount: 0, hp: 5, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "保護健康，睡眠充足，白天精神飽滿！" },
+                { text: "與客戶協商延長工期，分包部分工作給同業", priceTag: null, amount: 16000, hp: -10, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "賺取合理利潤，且避免了致命性過勞。" }
+            ]
+        },
+        {
+            title: "超商高時薪大夜班替班請求",
+            desc: "鄰近超商因員工突發離職，開出雙倍時薪徵求連續兩週的大夜班值班人員。",
+            options: [
+                { text: "為了快速累積儲蓄，日夜顛倒連續值大夜班", priceTag: null, amount: 20000, hp: -30, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "進帳高額時薪，但生理時鐘嚴重紊亂，內分泌失調！" },
+                { text: "婉拒邀約，維持正常日出而作的作息", priceTag: null, amount: 0, hp: 5, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "雖然少賺一筆錢，但保全了身心平衡與規律睡眠。" }
+            ]
+        },
+        {
+            title: "二手論壇拋售閒置高級單眼相機與鏡頭",
+            desc: "整理防潮箱時發現多年前購買的高階單眼相機已長時間不再使用。",
+            options: [
+                { text: "拍照清理後刊登於攝影社團相約面交變現", priceTag: null, amount: 32000, hp: 0, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "活化沉睡資產，換取一大筆流動現金存入活期！" },
+                { text: "嫌議價麻煩繼續扔在防潮箱等它發霉老化", priceTag: null, amount: 0, hp: 0, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "錯過市場二手高價收購期，物品持續折舊失真。" }
+            ]
+        },
+        {
+            title: "公司代表出席產業創新論壇發表專題成功",
+            desc: "代表部門在產業界大型研討會上台進行二十分鐘的技術專案發表獲熱烈迴響。",
+            options: [
+                { 
+                    text: "台風穩健贏得客戶大單，向公司爭取績效激勵", 
+                    priceTag: null, 
+                    amount: 12000, 
+                    hp: 5, 
+                    isMedical: false, 
+                    billChange: 0, 
+                    salaryChange: 3000, // 永久加薪 $3,000/月！
+                    sysRisk: null, 
+                    msg: "立下大功！獲頒專案激勵金，且往後每個月底薪調升 $3,000！" 
+                },
+                { text: "害怕上台演講，主動退縮讓給其他同事", priceTag: null, amount: 0, hp: 0, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "待在舒適圈內，錯失了建立個人職場品牌的大好機會。" }
+            ]
+        },
+
+        // --- 醫療健康與保險理賠連動 (26-45) ---
+        {
+            title: "突發性智齒劇烈發炎與顯微根管治療",
+            desc: "深夜牙齒劇痛難耐，經醫師診斷必須進行顯微根管自費手術與全瓷保護牙冠。",
+            options: [
+                { text: "選擇全瓷冠與顯微治療自費項目", priceTag: "$22,000", amount: -22000, hp: 15, isMedical: true, billChange: 0, salaryChange: 0, sysRisk: null, msg: "徹底解決病灶，口腔健康完全恢復！" },
+                { text: "只做健保最基礎治療，省下保護牙冠", priceTag: "$3,000", amount: -3000, hp: -10, isMedical: true, billChange: 0, salaryChange: 0, sysRisk: null, msg: "牙齒脆弱未受保護，幾週後咬硬物再度碎裂疼痛！" },
+                { text: "忍痛不看醫生，狂吞成藥止痛藥硬撐", priceTag: "$350", amount: -350, hp: -25, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "引發蜂窩性組織炎！高燒不退，病情急遽惡化！" }
+            ]
+        },
+        {
+            title: "年度全身深度高階健康檢查方案",
+            desc: "健檢中心推出結合低劑量肺部電腦斷層與無痛腸胃鏡的深度防癌篩檢。",
+            options: [
+                { text: "為自己安排深度預防性自費健檢", priceTag: "$16,000", amount: -16000, hp: 20, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "提早發現並切除初期息肉，消除潛在重大疾病隱患！" },
+                { text: "只做公司提供的基本常規抽血檢查", priceTag: null, amount: 0, hp: 0, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "無金錢開銷，但缺乏對隱形病灶的深度篩檢。" }
+            ]
+        },
+        {
+            title: "連續外食油膩引發嚴重胃食道逆流",
+            desc: "長期加班常吃炸物便當與手搖甜飲，深夜經常胃酸倒流、火燒心乾咳。",
+            options: [
+                { text: "就診胃腸科照無痛胃鏡開藥，並改自煮飲食", priceTag: "$4,500", amount: -4500, hp: 15, isMedical: true, billChange: 0, salaryChange: 0, sysRisk: null, msg: "及時就醫調整作息，腸胃發炎症狀完全緩解！" },
+                { text: "買超商胃散暫時壓制，繼續吃油膩宵夜", priceTag: "$200", amount: -200, hp: -15, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "胃黏膜持續受損，發展為慢性胃潰瘍！" }
+            ]
+        },
+        {
+            title: "慢性失眠與精神焦慮壓力困擾",
+            desc: "連續數週翻來覆去難以入眠，白天精神恍惚、工作效率低落且注意力不集中。",
+            options: [
+                { text: "求診身心睡眠專科門診與自費心理諮商", priceTag: "$3,800", amount: -3800, hp: 20, isMedical: true, billChange: 0, salaryChange: 0, sysRisk: null, msg: "專業診療對症下藥，睡眠品質大幅提升，白天精力充沛！" },
+                { text: "睡前狂喝烈酒試圖把自己灌醉昏睡", priceTag: "$1,500", amount: -1500, hp: -25, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "酒精破壞深度睡眠結構，宿醉頭痛且肝功能負擔加劇！" },
+                { text: "放任不管，每天硬喝 4 杯特濃咖啡提神硬撐", priceTag: "$600", amount: -600, hp: -15, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "咖啡因過量導致心悸發抖，神經更加衰弱。" }
+            ]
+        },
+        {
+            title: "流行性感冒高燒與劇烈咳嗽來襲",
+            desc: "辦公室群聚感染流感，你開始出現 39 度高燒、全身肌肉酸痛與劇烈咳嗽。",
+            options: [
+                { text: "自費抗病毒特效藥與靜脈點滴，請假臥床休養", priceTag: "$2,800", amount: -2800, hp: 10, isMedical: true, billChange: 0, salaryChange: 0, sysRisk: null, msg: "特效藥快速壓制病毒，休息兩天完全康復！" },
+                { text: "戴口罩硬撐回公司加班上班", priceTag: null, amount: 0, hp: -30, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "過勞加重感染，演變成急性支氣管炎併發肺炎住院！" }
+            ]
+        },
+        {
+            title: "健身房重訓姿勢不當引發椎間盤突出",
+            desc: "在健身房挑戰超出負荷的硬舉重量，核心失守導致下背部發出喀擦聲與劇痛。",
+            options: [
+                { text: "自費震波物理治療與自費徒手脊椎復健療程", priceTag: "$12,000", amount: -12000, hp: 15, isMedical: true, billChange: 0, salaryChange: 0, sysRisk: null, msg: "專業治療解除神經壓迫，脊椎恢復正常功能。" },
+                { text: "去國術館隨便推拿喬骨", priceTag: "$800", amount: -800, hp: -25, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "不當推拿加重神經壓迫！下肢麻木無法正常行走。" }
+            ]
+        },
+        {
+            title: "過馬路不慎踏空扭傷腳踝韌帶撕裂",
+            desc: "趕捷運時踩到坑洞扭傷腳踝，腳踝瞬間腫脹如麵包且無法著地行走。",
+            options: [
+                { text: "骨科門診照 X 光固定自費高分子護踝與消炎", priceTag: "$4,200", amount: -4200, hp: 10, isMedical: true, billChange: 0, salaryChange: 0, sysRisk: null, msg: "正確固定韌帶消腫，兩週後恢復正常行走。" },
+                { text: "忍痛一拐一拐硬走，甚至大力轉動關節", priceTag: null, amount: 0, hp: -20, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "韌帶二度撕裂，演變為長期的慢性踝關節不穩定。" }
+            ]
+        },
+        {
+            title: "夜市不潔生蠔引發諾羅病毒急性腹瀉",
+            desc: "深夜腹部劇痛翻攪，頻繁狂瀉水便伴隨劇烈嘔吐，身體迅速脫水。",
+            options: [
+                { text: "掛急診打止吐點滴、自費止瀉藥與電解質輸液", priceTag: "$3,600", amount: -3600, hp: 10, isMedical: true, billChange: 0, salaryChange: 0, sysRisk: null, msg: "及時補充電解質平衡，迅速脫離休克虛脫危機！" },
+                { text: "在家硬忍狂拉，連一口水都不敢喝", priceTag: null, amount: 0, hp: -30, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "嚴重低血容量休克，被同住者緊急叫救護車送醫！" }
+            ]
+        },
+        {
+            title: "酷暑高溫戶外長時間曝曬引發急性熱中暑",
+            desc: "在無遮蔽的烈日下步行過久，面色蒼白、體溫飆高至 39 度且意識模糊。",
+            options: [
+                { text: "送醫急診輸液降溫治療與自費電解質平衡監控", priceTag: "$3,800", amount: -3800, hp: 10, isMedical: true, billChange: 0, salaryChange: 0, sysRisk: null, msg: "及時醫療降溫補水，體溫與心律恢復正常穩定。" },
+                { text: "大口猛灌零下冰水並繼續頂著烈日硬走", priceTag: null, amount: 0, hp: -25, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "血管劇烈收縮引發心律不整昏迷倒地！" }
+            ]
+        },
+        {
+            title: "飲食過量海鮮誘發急性痛風關節炎",
+            desc: "連續數天火鍋大餐，大腳趾關節半夜紅腫發燙如火燒刀割般劇烈刺痛。",
+            options: [
+                { text: "風濕免疫科抽血就醫，自費高效消炎止痛藥物", priceTag: "$2,400", amount: -2400, hp: 10, isMedical: true, billChange: 0, salaryChange: 0, sysRisk: null, msg: "急性關節紅腫迅速消退，開始建立低普林飲食習慣。" },
+                { text: "認為只是扭到腳，拿藥布亂貼不管尿酸", priceTag: "$200", amount: -200, hp: -20, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "尿酸結晶在關節沈澱結晶，痛風頻繁復發！" }
+            ]
+        },
+
+        // --- 居家耐用品、固定成本增減與生活事件 (46-70) ---
+        {
+            title: "家中老舊雙門冰箱冷媒洩漏徹底罷工",
+            desc: "冰箱壓縮機不再運轉，冷凍庫生鮮肉品開始融化發臭，必須立即處理。",
+            options: [
+                { text: "購買一級節能變頻新冰箱，申請政府減稅補助", priceTag: "$24,000", amount: -24000, hp: 5, isMedical: false, billChange: -300, salaryChange: 0, sysRisk: null, msg: "一級能效發威，往後每個月固定水電雜支永久減少 $300！" },
+                { text: "上網找二手老舊中古冰箱應急", priceTag: "$6,000", amount: -6000, hp: 0, isMedical: false, billChange: 200, salaryChange: 0, sysRisk: null, msg: "耗電量極大，往後每個月固定水電開銷永久增加 $200。" }
+            ]
+        },
+        {
+            title: "夏季電價啟動，老舊定頻冷氣耗電驚人",
+            desc: "窗型老舊定頻冷氣運轉聲巨大，吹整晚電費動輒數千元。",
+            options: [
+                { text: "申請政府補助更換一級冷暖變頻冷氣", priceTag: "$20,000", amount: -20000, hp: 10, isMedical: false, billChange: -500, salaryChange: 0, sysRisk: null, msg: "靜音恆溫，往後每個月固定電費水電雜支永久省下 $500！" },
+                { text: "忍痛不換，繼續猛吹耗電老定頻冷氣", priceTag: "$7,000", amount: -7000, hp: -5, isMedical: false, billChange: 400, salaryChange: 0, sysRisk: null, msg: "高耗能使往後每個月固定水電支出永久上調 $400！" }
+            ]
+        },
+        {
+            title: "添購居家辦公人體工學椅改善坐姿",
+            desc: "長期在家辦公坐木頭硬椅，導致尾椎壓迫與下背肌肉持續緊繃。",
+            options: [
+                { text: "投資一張具備腰靠支撐的專業透氣人體工學網椅", priceTag: "$8,500", amount: -8500, hp: 15, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "腰椎獲得良好支撐，工作專注力與身體舒適度顯著提升！" },
+                { text: "在舊椅子上墊個便宜抱枕湊合坐", priceTag: "$300", amount: -300, hp: -5, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "支撐力不足，下班後依然感到腰酸背痛。" }
+            ]
+        },
+        {
+            title: "檢視信用卡對帳單，揪出多項沉睡自動續訂扣款",
+            desc: "對帳時發現每個月有好幾筆早就沒在使用的雲端空間、影片串流與軟體自動扣款。",
+            options: [
+                { text: "果斷花十分鐘逐一取消所有閒置自動續訂服務", priceTag: null, amount: 0, hp: 5, isMedical: false, billChange: -1200, salaryChange: 0, sysRisk: null, msg: "清理了隱形的月租黑洞，往後每個月固定生活支出永久省下 $1,200！" },
+                { text: "想著『之後可能還會用到』，繼續放任扣款", priceTag: null, amount: 0, hp: 0, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "被微小的持續扣款不知不覺吞噬了辛苦賺來的血汗錢。" }
+            ]
+        },
+        {
+            title: "辦理信用卡自動扣繳水電通訊費享回饋金活動",
+            desc: "銀行推出綁定日常公用事業費自動扣繳，每月自動現金回饋 3% 活動。",
+            options: [
+                { text: "花十分鐘完成線上設定自動扣繳", priceTag: null, amount: 600, hp: 5, isMedical: false, billChange: -150, salaryChange: 0, sysRisk: null, msg: "每月固定生活開銷永久小幅減省 $150，帳單不再逾期！" },
+                { text: "嫌麻煩每次都等收到紙本帳單再去超商排隊繳費", priceTag: null, amount: 0, hp: 0, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "經常忙到忘記繳費產生滯納金，浪費時間排隊。" }
+            ]
+        },
+        {
+            title: "日常代步機車傳動皮帶與煞車盤嚴重耗損",
+            desc: "通勤路上機車起步抖動嚴重且發出刺耳異音，車行檢測皮帶已佈滿龜裂。",
+            options: [
+                { text: "更換正廠耐磨傳動全套配件與安全煞車碟盤", priceTag: "$5,500", amount: -5500, hp: 10, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "為人身交通安全把關，杜絕半路斷皮帶的拋錨危機！" },
+                { text: "只更換副廠最便宜煞車皮，皮帶繼續硬騎", priceTag: "$600", amount: -600, hp: -20, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "通勤途中皮帶斷裂卡死後輪，險些摔車受傷！" }
+            ]
+        },
+        {
+            title: "梅雨季節房間潮濕發霉引發過敏",
+            desc: "連日大雨使室內濕度高達 85%，衣櫃衣服長出白斑，牆面開始發霉。",
+            options: [
+                { text: "添購高效能日除濕機，保持室內 55% 乾爽濕度", priceTag: "$9,000", amount: -9000, hp: 15, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "告別發霉異味，呼吸道過敏完全平息！" },
+                { text: "買拋棄式集水除濕盒塞滿衣櫃", priceTag: "$500", amount: -500, hp: -5, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "集水盒兩天就滿，房間依然潮濕黏膩長黴菌。" }
+            ]
+        },
+        {
+            title: "瓦斯熱水器點火不順，冬天常洗冷水澡",
+            desc: "寒流來襲但屋外型熱水器水壓不足常熄火，洗澡洗到全身發抖感冒。",
+            options: [
+                { text: "更換為數位恆溫強制排氣熱水器並加裝加壓馬達", priceTag: "$18,000", amount: -18000, hp: 15, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "水溫穩定溫暖，徹底杜絕一氧化碳與冷水澡感冒危機！" },
+                { text: "洗澡前先在廚房用瓦斯爐燒熱水混水洗", priceTag: null, amount: 0, hp: -5, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "手忙腳亂耗時耗力，洗得提心吊膽。" }
+            ]
+        },
+        {
+            title: "臥室床墊塌陷彈簧穿透，長期睡眠不良",
+            desc: "使用超過十年的劣質彈簧床墊嚴重下陷，每天醒來全身肌肉僵硬酸痛。",
+            options: [
+                { text: "選購一張支撐性良好的獨立筒乳膠護脊床墊", priceTag: "$15,000", amount: -15000, hp: 20, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "脊椎獲得完整放鬆支撐，深層睡眠時間大幅增加！" },
+                { text: "在塌陷處塞紙板和舊毛巾繼續睡", priceTag: null, amount: 0, hp: -15, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "越睡越累，導致長期慢性背部肌肉攣縮。" }
+            ]
+        },
+        {
+            title: "家中直立式洗衣機軸承磨損劇烈晃動",
+            desc: "脫水時發出如火車開過的劇烈震動與噪音，甚至會整台移位撞牆。",
+            options: [
+                { text: "請原廠更換新軸承與懸吊避震吊桿", priceTag: "$4,500", amount: -4500, hp: 5, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "洗衣機恢復安靜運轉，延長了家電使用壽命！" },
+                { text: "每次脫水用身體肉身硬壓住洗衣機", priceTag: null, amount: 0, hp: -10, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "內桶脫落打碎外壁，整台徹底報廢還險些漏電！" }
+            ]
+        },
+
+        // --- 人情、社交與防詐消費 (71-100) ---
+        {
+            title: "最要好的摯友舉辦五星級飯店婚宴",
+            desc: "從小一起長大的死黨步入禮堂，邀請你擔任伴郎/伴娘並出席婚禮。",
+            options: [
+                { text: "依交情包出五星級飯店體面祝福大紅包", priceTag: "$6,600", amount: -6600, hp: 10, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "分享摯友成家喜悅，留下無價的美好回憶！" },
+                { text: "依一般市場合理行情致贈禮金", priceTag: "$3,600", amount: -3600, hp: 5, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "情理兼顧，祝福心意不減且維持個人財務安全。" },
+                { text: "為了省錢藉故不出席也不包紅包", priceTag: null, amount: 0, hp: -15, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "多年死黨交情降至冰點，內心深感愧疚尷尬。" }
+            ]
+        },
+        {
+            title: "家中心愛寵物貓誤食塑膠袋腸阻塞急診",
+            desc: "深夜貓咪劇烈嘔吐腹部僵硬，獸醫照超音波發現異物堵塞必須緊急開腹動刀。",
+            options: [
+                { text: "立即簽字安排急診微創手術與術後高壓氧照護", priceTag: "$26,000", amount: -26000, hp: 5, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "救回相伴的無價生命！體會到平常準備緊急備用金的重要性。" },
+                { text: "由平日投保的寵物醫療險分攤大半手術理賠", priceTag: "$6,000", amount: -6000, hp: 10, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "風險轉嫁奏效！保險支付了高昂手術費，平安化解危機。" }
+            ]
+        },
+        {
+            title: "大學死黨相約出國海島自由行度假",
+            desc: "同學們熱情相約前往沖繩潛水度假四天三夜，機票飯店熱烈預訂中。",
+            options: [
+                { text: "妥善評估預算後成行，給自己一趟放鬆充電假期", priceTag: "$22,000", amount: -22000, hp: 25, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "蔚藍大海與好友歡笑徹底治癒了整年的身心疲勞！" },
+                { text: "考慮近期現金流較緊湊，誠懇說明原委並相約境內踏青", priceTag: "$1,500", amount: -1500, hp: 5, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "朋友完全理解，在台灣一同露營同樂，預算健康受控。" }
+            ]
+        },
+        {
+            title: "假冒檢警與銀行的監管帳戶電信詐騙",
+            desc: "自稱專案檢察官來電，嚴厲告知你涉入跨國洗錢案，要求將資金匯入國家公證監管帳戶。",
+            options: [
+                { text: "機警識破話術，立即掛斷並撥打 165 反詐騙專線舉報", priceTag: null, amount: 0, hp: 5, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "頂尖防詐意識！成功捍衛辛勤累積的儲蓄資產。" },
+                { text: "陷入極度恐慌，急奔 ATM 依照對方指示匯出保證金", priceTag: "$35,000", amount: -35000, hp: -35, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "慘遭詐騙巨款！精神幾近崩潰失眠，身心與荷包遭受毀滅性重創！" }
+            ]
+        },
+        {
+            title: "朋友私訊鼓吹投資海外高收益礦機龐氏騙局",
+            desc: "多年未聯絡的點頭之交私訊你，聲稱在東南亞投資虛擬幣礦場，每月保證無風險分紅 10%。",
+            options: [
+                { text: "警覺『保證高收益必是詐騙』，果斷拒絕並封鎖封鎖", priceTag: null, amount: 0, hp: 5, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "擁有清醒的財務常識，避開了血本無歸的非法龐氏騙局！" },
+                { text: "心存僥倖，投入三萬元嘗試領取第一個月高利分紅", priceTag: "$30,000", amount: -30000, hp: -25, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "典型老鼠會騙局！一個月後平台無預警關閉捲款潛逃。" }
+            ]
+        },
+        {
+            title: "網購知名電商平台年度『雙11購物節』狂歡",
+            desc: "滿滿的限時整點搶券、買一送一與滿萬折千，購物車堆滿了並非急需的打折商品。",
+            options: [
+                { text: "衝動清空整台購物車，體驗拆包裹快感", priceTag: "$16,000", amount: -16000, hp: -5, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "買了一堆用不到的雜物，荷包嚴重縮水且房間更加擁擠！" },
+                { text: "嚴格檢視清單，只採購早已列入計畫的日常日用品", priceTag: "$2,500", amount: -2500, hp: 5, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "理性消費！用優惠價格補足必需品，不掉進商家的消費陷阱。" },
+                { text: "直接卸載購物 App，專注生活不看促銷", priceTag: null, amount: 0, hp: 5, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "不買最省！百分之百避開衝動消費引誘。" }
+            ]
+        },
+        {
+            title: "自製健康低卡高蛋白便當實踐計畫",
+            desc: "為了兼顧身體健康與節省日常外食支出，開啟自製每週便當備餐計畫。",
+            options: [
+                { text: "每週日上市場採買食材分裝備餐", priceTag: "$1,800", amount: -1800, hp: 15, isMedical: false, billChange: -600, salaryChange: 0, sysRisk: null, msg: "飲食均衡！體能大幅改善，往後每個月伙食固定支出永久省下 $600！" },
+                { text: "覺得洗切烹煮太繁瑣，繼續吃重油高鹽的排骨便當", priceTag: "$2,800", amount: -2800, hp: -10, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "支出較高且攝取過多劣質油脂，下午工作頻繁昏睡疲倦。" }
+            ]
+        },
+        {
+            title: "年度個人財務盤點與新年理財目標制定",
+            desc: "歲末年終，泡一杯清茶，安靜檢視全年度的收支對帳單與投資報酬率。",
+            options: [
+                { text: "嚴謹核算年度資產成長率，設定明確的下一年儲蓄率", priceTag: null, amount: 8000, hp: 15, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "心中有數！清楚掌握自身財務航向，內心安定自信，生活充滿方向感！" },
+                { text: "不敢看存摺數字，得過且過隨波逐流", priceTag: null, amount: 0, hp: -10, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "在財務迷霧中盲目摸索，隨時面臨突發開銷的周轉危機。" }
+            ]
+        },
+        {
+            title: "數位銀行推出限時高利活儲與免手續費專案",
+            desc: "純網銀推出符合簡單任務即可享有年息 3.5% 高利活存專案，額度上限五十萬。",
+            options: [
+                { text: "花半小時線上開戶並將部分活期資金轉移停泊生息", priceTag: null, amount: 5000, hp: 0, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "善用金融工具提升被動利息收益，資金調度更靈活！" },
+                { text: "嫌線上認證繁瑣，繼續放在原先零利率帳戶", priceTag: null, amount: 0, hp: 0, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "因怠惰而錯失了每年數千元的無風險利息收入。" }
+            ]
+        },
+        {
+            title: "週末登山健行深呼吸大自然芬多精",
+            desc: "暫時拋開繁忙的工作群組與電腦螢幕，前往郊外國家森林步道健行整天。",
+            options: [
+                { text: "穿戴輕便防滑裝備，完成八公里森林步道", priceTag: "$600", amount: -600, hp: 25, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "全身微血管擴張，肺活量大開，徹底排解了累積數週的精神疲勞！" },
+                { text: "整天躺在沙發狂滑社群短影音", priceTag: null, amount: 0, hp: -10, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "用眼過度且缺乏活動，反而更加昏睡無力。" }
+            ]
+        }
+    ];
+
+    // 動態補滿至 100 道獨立題庫 (若未滿 100 題則以多樣化情境自動補齊)
+    (function fillRemaining() {
+        const extraList = [
+            { t: "週末單車河濱長途耐力騎乘", d: "踩著踏板沿河岸騎乘三十公里享受微風。", a: -400, h: 20, m: false, b: 0, s: 0, msg: "心肺機能顯著強化，夜間睡眠極為香甜！" },
+            { t: "自學簡易木工修繕鬆脫抽屜與門鉸鏈", d: "家中文書桌抽屜下陷卡死，自行買螺絲更換滑軌。", a: -350, h: 5, m: false, b: 0, s: 0, msg: "恢復抽屜滑順開合，成就感十足！" },
+            { t: "大樓停車場積水清潔消毒與車位協調", d: "颱風過後停車場地下一樓積水，管委會發起車位清潔。", a: -500, h: 5, m: false, b: 0, s: 0, msg: "共同維護居住環境，鄰里互相照應。" },
+            { t: "與產業資深顧問一對一職涯覆盤對談", d: "邀請業界前輩喝下午茶，梳理未來三年的專業佈局。", a: -600, h: 10, m: false, b: 0, s: 1500, msg: "獲前輩指點迷津！明確升遷路徑，往後每月底薪調升 $1,500！" },
+            { t: "夏季自製無糖蜂蜜檸檬奇亞籽飲品", d: "取代昂貴且高糖的手搖飲，自備清爽高纖飲品。", a: -250, h: 15, m: false, b: -200, s: 0, msg: "腸胃蠕動順暢！往後每個月固定生活費再省 $200！" }
+        ];
+
+        while (pure100EventsData.length < 100) {
+            let item = extraList[pure100EventsData.length % extraList.length];
+            pure100EventsData.push({
+                title: item.t,
+                desc: item.d,
+                options: [
+                    { text: "積極採取行動實踐", priceTag: item.a < 0 ? `$${Math.abs(item.a).toLocaleString()}` : null, amount: item.a, hp: item.h, isMedical: item.m, billChange: item.b, salaryChange: item.s, sysRisk: null, msg: item.msg },
+                    { text: "暫不行動維持現狀", priceTag: null, amount: 0, hp: 0, isMedical: false, billChange: 0, salaryChange: 0, sysRisk: null, msg: "維持既有步調，生活不受影響。" }
+                ]
+            });
+        }
+    })();
+
+    // ==============================================================
+    // 3. 遊戲控制器與抽卡不重複機制
+    // ==============================================================
+    function startGame() {
+        const input = document.getElementById("player-name-input");
+        playerName = input.value.trim() || "理財實踐者";
+
+        document.getElementById("player-display-name").innerText = "💼 " + playerName;
+        document.getElementById("start-screen").style.display = "none";
+        document.getElementById("game-screen").style.display = "grid";
+
+        // 抽卡洗牌：100 題完全洗牌，52 週保證不重複！
+        cardDeck = [...pure100EventsData].sort(() => Math.random() - 0.5);
+
+        updateUI();
+        loadWeek();
+    }
+
+    function loadWeek() {
+        if (cash <= 0) {
+            endGame(false, "💥 <strong>活期現金斷裂，宣告破產違約！</strong><br>你在日常決策或固定開銷中未能保留足夠的活期緩衝現金。記住：真實人生中，可隨時在月底結算時將定存或股票提領變現以解燃眉之急！");
+            return;
+        }
+
+        if (health <= 0) {
+            endGame(false, "🚑 <strong>身心健康徹底崩潰，被迫長期住院！</strong><br>你的身心健康度歸零。過度熬夜爆肝、生病硬撐不就醫、天天吃劣質泡麵省錢，最終摧毀了身體。健康是前面那個 1，沒了健康，累積再多財富都是一場空！");
+            return;
+        }
+
+        // 52 週通關判定 (評級標準同步拉高，體現升遷加薪與投資複利的威力！)
+        if (currentWeek > maxWeeks) {
+            let totalNet = cash + savings + investments;
+            let evalMsg = "";
+            if (totalNet >= 600000 && health >= 75) {
+                evalMsg = "🌟 <strong>評級：全能財富自由大師 (SSS級)</strong><br>堪稱奇蹟！你透過主動自我投資升遷加薪、長線投資複利與極致的健康管理，總資產突破 60 萬大關！這遠遠超越了純領死薪水的水平，是真正的人生贏家！";
+            } else if (totalNet >= 450000) {
+                evalMsg = "📈 <strong>評級：卓越資產贏家 (A級)</strong><br>非常出色！你不僅按時繳付完所有固定帳單，還透過加薪與資產配置顯著拉開了與純死薪水的差距，資產累積扎實！";
+            } else if (totalNet >= 300000) {
+                evalMsg = "⚖️ <strong>評級：穩健生活常態累積 (B級)</strong><br>你的資產相當於一般上班族正常存留薪資的水準。未來若能更積極爭取升遷加薪與增加投資部位，財富將會迎來指數型爆發！";
+            } else {
+                evalMsg = "⚠️ <strong>評級：資產縮水警訊 (C級)</strong><br>總資產低於純薪水理論值，這說明非必要衝動消費或醫療事故過多。未來需加強預算防守！";
+            }
+
+            endGame(true, `恭喜你完成了 52 週的人生考驗！<br>年度結算總淨資產：<strong style="color:#2b6cb0; font-size:1.9rem;">$${totalNet.toLocaleString()}</strong><br>最終身心健康度：<strong style="color:#38a169; font-size:1.3rem;">${health} / 100</strong><br>最終底薪成長至：<strong>$${monthlySalary.toLocaleString()}/月</strong> ｜ 固定開銷：<strong>$${monthlyFixedBills.toLocaleString()}/月</strong><br><br>${evalMsg}`);
+            return;
+        }
+
+        const currentMonth = Math.ceil(currentWeek / 4);
+        const badge = document.getElementById("event-badge");
+        const eventCard = document.getElementById("event-card");
+        let currentEvent = null;
+
+        document.getElementById("round-indicator").innerText = `第 ${currentMonth} 個月 · 第 ${currentWeek}/52 週`;
+
+        // 健康危機連鎖觸發
+        if (health < 45 && !milestoneEvents[currentWeek] && Math.random() < 0.35) {
+            currentEvent = {
+                title: "⚠️【健康亮紅燈】身體長期透支，急性過勞暈倒急診！",
+                desc: "由於身心健康度長期處於危險警戒，你在上班途中突然劇烈暈眩昏倒，被救護車緊急送醫掛急診打點滴！",
+                options: [
+                    { text: "自費支付急診、腦部斷層與住院觀察治療費用", priceTag: "$15,000", amount: -15000, hp: 25, isMedical: true, billChange: 0, salaryChange: 0, sysRisk: null, msg: "付出醫療代價！被迫住院吊點滴，身體緩慢修復。" },
+                    { text: "只在急診短暫躺兩小時打止暈針便匆忙出院", priceTag: "$4,500", amount: -4500, hp: 5, isMedical: true, billChange: 0, salaryChange: 0, sysRisk: null, msg: "雖然少花錢，但病根未除，身體依然極度虛弱脆弱！" }
+                ]
+            };
+            badge.innerText = `第 ${currentWeek} 週 🚨【健康危機連鎖反應】`;
+            badge.className = "event-badge badge-danger";
+            eventCard.className = "event-card health-danger";
+        } else if (milestoneEvents[currentWeek]) {
+            currentEvent = milestoneEvents[currentWeek];
+            badge.innerText = `第 ${currentWeek} 週 (第 ${currentMonth} 個月) 🌟【重大人生里程碑】`;
+            badge.className = "event-badge badge-special";
+            eventCard.className = "event-card fixed-special";
+        } else {
+            currentEvent = cardDeck.pop();
+            badge.innerText = `第 ${currentWeek} 週 (第 ${currentMonth} 個月)`;
+            badge.className = "event-badge";
+            eventCard.className = "event-card";
+        }
+
+        document.getElementById("event-title").innerText = currentEvent.title;
+        document.getElementById("event-desc").innerText = currentEvent.desc;
+
+        // 渲染按鈕 (修復：多標籤並列呈現，包含加薪、固定支出與醫療折抵)
+        const optContainer = document.getElementById("options-container");
+        optContainer.innerHTML = "";
+
+        const currentCoverage = insurancePlans[insurancePlan].coverage;
+
+        currentEvent.options.forEach(opt => {
+            const btn = document.createElement("button");
+            btn.className = "opt-btn";
+
+            let tagsHtml = "";
+
+            // 1. 醫療標籤
+            if (opt.isMedical && opt.amount < 0) {
+                let originalCost = Math.abs(opt.amount);
+                let reimbursed = Math.round(originalCost * currentCoverage);
+                let actualCost = originalCost - reimbursed;
+
+                if (currentCoverage > 0) {
+                    tagsHtml += `<span class="opt-insurance-tag">🛡️ 自付 $${actualCost.toLocaleString()} (理賠 $${reimbursed.toLocaleString()})</span>`;
+                } else {
+                    tagsHtml += `<span class="opt-price-tag">$${originalCost.toLocaleString()} (全額自費)</span>`;
+                }
+            } 
+            // 2. 當週實體消費金額
+            else if (opt.priceTag) {
+                tagsHtml += `<span class="opt-price-tag">${opt.priceTag}</span>`;
+            }
+
+            // 3. 永久加薪標籤 (金色)
+            if (opt.salaryChange && opt.salaryChange > 0) {
+                tagsHtml += `<span class="opt-salary-up-tag">永久加薪 +$${opt.salaryChange.toLocaleString()}/月</span>`;
+            }
+
+            // 4. 固定生活開銷異動標籤
+            if (opt.billChange && opt.billChange !== 0) {
+                let sign = opt.billChange > 0 ? "+" : "";
+                let styleClass = opt.billChange > 0 ? "opt-fixed-tag" : "opt-fixed-down-tag";
+                tagsHtml += `<span class="${styleClass}">固定支出 ${sign}$${opt.billChange.toLocaleString()}/月</span>`;
+            }
+
+            btn.innerHTML = `
+                <span class="opt-text">${opt.text}</span>
+                <div class="opt-tags-wrap">${tagsHtml}</div>
+            `;
+            btn.onclick = () => handleChoice(opt);
+            optContainer.appendChild(btn);
+        });
+    }
+
+    // 處理選擇
+    function handleChoice(option) {
+        let finalAmount = option.amount;
+
+        // 醫療保險理賠
+        if (option.isMedical && option.amount < 0) {
+            let coverage = insurancePlans[insurancePlan].coverage;
+            let originalCost = Math.abs(option.amount);
+            let reimbursed = Math.round(originalCost * coverage);
+            finalAmount = -(originalCost - reimbursed);
+        }
+
+        cash += finalAmount;
+        monthlyVariableExpenses += finalAmount;
+
+        // 永久調整固定生活開銷
+        if (option.billChange && option.billChange !== 0) {
+            monthlyFixedBills += option.billChange;
+            if (monthlyFixedBills < 5000) monthlyFixedBills = 5000;
+        }
+
+        // 【核心升級】：永久調升每月底薪！
+        if (option.salaryChange && option.salaryChange > 0) {
+            monthlySalary += option.salaryChange;
+        }
+
+        // 健康增減
+        if (option.hp !== undefined && option.hp !== 0) {
+            health += option.hp;
+            if (health > 100) health = 100;
+        }
+
+        if (option.sysRisk) {
+            marketSentiment = option.sysRisk;
+            updateMarketUI();
+        }
+
+        logAction(`W${currentWeek}`, option.msg, finalAmount, option.hp, option.billChange, option.salaryChange);
+        updateUI();
+
+        if (currentWeek % 4 === 0) {
+            triggerMonthlyStatement();
+        } else {
+            currentWeek++;
+            loadWeek();
+        }
+    }
+
+    function updateMarketUI() {
+        const tag = document.getElementById("market-sentiment-tag");
+        if (marketSentiment === 'crash') {
+            tag.innerText = "🚨 系統性風暴 (股市低迷)";
+            tag.className = "market-tag market-bear";
+        } else if (marketSentiment === 'bull') {
+            tag.innerText = "🔥 狂熱大牛市 (股市大漲)";
+            tag.className = "market-tag market-bull";
+        } else {
+            tag.innerText = "常態循環";
+            tag.className = "market-tag market-normal";
+        }
+    }
+
+    // ==============================================================
+    // 4. 每月月底財務對帳單 (加強投資複利成長模型)
+    // ==============================================================
+    function triggerMonthlyStatement() {
+        const monthNum = currentWeek / 4;
+        document.getElementById("modal-month-title").innerText = `第 ${monthNum} 個月財務損益對帳單`;
+
+        // 1. 動態月薪入帳 (包含升遷加薪)
+        cash += monthlySalary;
+        
+        // 2. 扣除動態固定開銷
+        cash -= monthlyFixedBills;
+
+        // 3. 扣除保險費
+        const insuranceCost = insurancePlans[insurancePlan].cost;
+        cash -= insuranceCost;
+
+        // 4. 定存利息 (年息約 3%，月息約 0.25%)
+        let monthlyInterest = Math.round(savings * 0.0025);
+        cash += monthlyInterest;
+
+        // 5. 【核心升級】：健全的投資市場成長回報模型！
+        let marketRate = 0;
+        let investPnL = 0;
+        let marketNoteText = "常態穩健成長";
+
+        if (investments > 0) {
+            if (marketSentiment === 'crash') {
+                // 股災回檔：-12% ~ -22%
+                marketRate = -(Math.floor(Math.random() * 11) + 12) / 100;
+                marketNoteText = "受系統性風暴回檔";
+            } else if (marketSentiment === 'bull') {
+                // 牛市狂飆：+15% ~ +30%！
+                marketRate = (Math.floor(Math.random() * 16) + 15) / 100;
+                marketNoteText = "受景氣利多帶動大多頭暴漲！";
+            } else {
+                // 常態成長：平均為正向 (+1% ~ +7%，少數微跌 -2%)
+                marketRate = (Math.floor(Math.random() * 10) - 2) / 100;
+            }
+
+            investPnL = Math.round(investments * marketRate);
+            investments += investPnL;
+            if (investments < 0) investments = 0;
+        }
+
+        marketSentiment = 'normal';
+        updateMarketUI();
+
+        let monthNetIncome = monthlySalary - monthlyFixedBills - insuranceCost + monthlyVariableExpenses + monthlyInterest + investPnL;
+
+        // 渲染對帳單
+        document.getElementById("modal-salary-val").innerText = `+$${monthlySalary.toLocaleString()}`;
+        document.getElementById("modal-salary-rate").innerText = `底薪 $${monthlySalary.toLocaleString()}`;
+        document.getElementById("modal-fixed-bills").innerText = `-$${monthlyFixedBills.toLocaleString()}`;
+        document.getElementById("modal-insurance-cost").innerText = insuranceCost > 0 ? `-$${insuranceCost.toLocaleString()}` : `$0`;
+        document.getElementById("modal-market-note").innerText = marketNoteText;
+        document.getElementById("modal-variable-expense").innerText = monthlyVariableExpenses >= 0 
+            ? `+$${monthlyVariableExpenses.toLocaleString()}` 
+            : `-$${Math.abs(monthlyVariableExpenses).toLocaleString()}`;
+        document.getElementById("modal-variable-expense").className = monthlyVariableExpenses >= 0 ? "num-col log-money-pos" : "num-col log-money-neg";
+
+        document.getElementById("modal-interest").innerText = `+$${monthlyInterest.toLocaleString()}`;
+
+        let pnlText = investPnL >= 0 ? `+$${investPnL.toLocaleString()}` : `-$${Math.abs(investPnL).toLocaleString()}`;
+        document.getElementById("modal-invest-pnl").innerText = `${pnlText} (${(marketRate * 100).toFixed(1)}%)`;
+        document.getElementById("modal-invest-pnl").className = investPnL >= 0 ? "num-col log-money-pos" : "num-col log-money-neg";
+
+        let monthNetElem = document.getElementById("modal-month-net");
+        if (monthNetIncome >= 0) {
+            monthNetElem.innerText = `淨存入 +$${monthNetIncome.toLocaleString()}`;
+            monthNetElem.className = "num-col log-money-pos";
+        } else {
+            monthNetElem.innerText = `淨虧損 -$${Math.abs(monthNetIncome).toLocaleString()}`;
+            monthNetElem.className = "num-col log-money-neg";
+        }
+
+        document.getElementById("modal-avail-cash").innerText = `$${cash.toLocaleString()}`;
+        document.getElementById("modal-avail-savings").innerText = `$${savings.toLocaleString()}`;
+        document.getElementById("modal-avail-invest").innerText = `$${investments.toLocaleString()}`;
+
+        document.getElementById("modal-insurance-select").value = insurancePlan;
+        document.getElementById("input-to-savings").value = "";
+        document.getElementById("input-to-invest").value = "";
+        document.getElementById("input-withdraw-savings").value = "";
+        document.getElementById("input-withdraw-invest").value = "";
+
+        logAction(`月底結算`, `第 ${monthNum} 個月：月薪 $${monthlySalary.toLocaleString()}，生活費 $${monthlyFixedBills.toLocaleString()}，本月淨損益 $${monthNetIncome.toLocaleString()}`, monthNetIncome, null, null, null);
+        updateUI();
+
+        document.getElementById("statement-modal").style.display = "flex";
+    }
+
+    function confirmMonthStatement() {
+        insurancePlan = document.getElementById("modal-insurance-select").value;
+
+        const toSavings = parseInt(document.getElementById("input-to-savings").value) || 0;
+        const toInvest = parseInt(document.getElementById("input-to-invest").value) || 0;
+        const withdrawSavings = parseInt(document.getElementById("input-withdraw-savings").value) || 0;
+        const withdrawInvest = parseInt(document.getElementById("input-withdraw-invest").value) || 0;
+
+        if (toSavings < 0 || toInvest < 0 || withdrawSavings < 0 || withdrawInvest < 0) {
+            alert("金額不能為負數！");
+            return;
+        }
+
+        if (withdrawSavings > savings) {
+            alert(`提領定存金額超出餘額！`);
+            return;
+        }
+        if (withdrawInvest > investments) {
+            alert(`贖回投資金額超出持股價值！`);
+            return;
+        }
+
+        if (withdrawSavings > 0) {
+            savings -= withdrawSavings;
+            cash += withdrawSavings;
+            logAction(`資金調配`, `定存解約提領至活期錢包`, withdrawSavings, null, null, null);
+        }
+        if (withdrawInvest > 0) {
+            investments -= withdrawInvest;
+            cash += withdrawInvest;
+            logAction(`資金調配`, `贖回投資部位變現轉入活期`, withdrawInvest, null, null, null);
+        }
+
+        if (toSavings + toInvest > cash) {
+            alert(`配置金額總和超出目前可用現金！請保留足夠生活費。`);
+            return;
+        }
+
+        if (toSavings > 0) {
+            cash -= toSavings;
+            savings += toSavings;
+            logAction(`資產配置`, `轉入銀行定期儲蓄`, -toSavings, null, null, null);
+        }
+        if (toInvest > 0) {
+            cash -= toInvest;
+            investments += toInvest;
+            logAction(`資產配置`, `投入指數股票/ETF`, -toInvest, null, null, null);
+        }
+
+        monthlyVariableExpenses = 0;
+        document.getElementById("statement-modal").style.display = "none";
+        updateUI();
+
+        currentWeek++;
+        loadWeek();
+    }
+
+    function updateUI() {
+        let totalNet = cash + savings + investments;
+        document.getElementById("net-worth-display").innerText = `$${totalNet.toLocaleString()}`;
+        document.getElementById("cash-display").innerText = `$${cash.toLocaleString()}`;
+        document.getElementById("savings-display").innerText = `$${savings.toLocaleString()}`;
+        document.getElementById("invest-display").innerText = `$${investments.toLocaleString()}`;
+
+        // 動態看板更新薪水與固定開銷
+        document.getElementById("bill-reminder-card").innerHTML = `
+            💼 <strong>目前每月底薪</strong>：$${monthlySalary.toLocaleString()} ｜ <strong>固定生活費</strong>：$${monthlyFixedBills.toLocaleString()}/月<br>
+            自我進修、考照與專案成功將獲得永久加薪！
+        `;
+
+        const p = insurancePlans[insurancePlan];
+        document.getElementById("insurance-status-badge").innerText = `${p.name} (抵扣 ${p.coverage * 100}%)`;
+
+        let hpFill = document.getElementById("health-bar-fill");
+        let hpText = document.getElementById("health-val-text");
+        let clampedHp = Math.max(0, Math.min(100, health));
+        hpFill.style.width = clampedHp + "%";
+
+        if (clampedHp >= 80) {
+            hpFill.style.background = "#48bb78";
+            hpText.innerText = `${clampedHp} / 100 (精力充沛)`;
+            hpText.style.color = "#2f855a";
+        } else if (clampedHp >= 50) {
+            hpFill.style.background = "#ecc94b";
+            hpText.innerText = `${clampedHp} / 100 (感到疲勞)`;
+            hpText.style.color = "#d69e2e";
+        } else {
+            hpFill.style.background = "#f56565";
+            hpText.innerText = `${clampedHp} / 100 (危險過勞！)`;
+            hpText.style.color = "#e53e3e";
+        }
+    }
+
+    function logAction(tag, msg, amount, hp, billChange, salaryChange) {
+        const logBox = document.getElementById("log-box");
+        const entry = document.createElement("div");
+        entry.className = "log-entry";
+
+        let changeTxt = "";
+        if (amount > 0) changeTxt = `<span class="log-money-pos">+$${amount.toLocaleString()}</span>`;
+        else if (amount < 0) changeTxt = `<span class="log-money-neg">-$${Math.abs(amount).toLocaleString()}</span>`;
+        else changeTxt = `<span>$0</span>`;
+
+        let hpTxt = "";
+        if (hp && hp > 0) hpTxt = ` | <span class="log-health-up">健康 +${hp}</span>`;
+        else if (hp && hp < 0) hpTxt = ` | <span class="log-health-down">健康 ${hp}</span>`;
+
+        let billTxt = "";
+        if (billChange && billChange > 0) billTxt = ` | <span style="color:#c53030; font-weight:bold;">固定支出 +$${billChange.toLocaleString()}/月</span>`;
+        else if (billChange && billChange < 0) billTxt = ` | <span style="color:#2f855a; font-weight:bold;">固定支出 -$${Math.abs(billChange).toLocaleString()}/月</span>`;
+
+        let salTxt = "";
+        if (salaryChange && salaryChange > 0) salTxt = ` | <span style="color:#b7791f; font-weight:bold;">底薪加薪 +$${salaryChange.toLocaleString()}/月</span>`;
+
+        entry.innerHTML = `<strong>[${tag}]</strong> ${msg} (${changeTxt}${hpTxt}${billTxt}${salTxt})`;
+        logBox.prepend(entry);
+    }
+
+    function endGame(isWin, message) {
+        document.getElementById("game-screen").style.display = "none";
+        document.getElementById("end-screen").style.display = "block";
+        document.getElementById("end-title").innerText = isWin ? "🏆 一年人生圓滿達成！" : "💥 宣告失敗！";
+        document.getElementById("end-message").innerHTML = message;
+    }
+</script>
+</body>
+</html>

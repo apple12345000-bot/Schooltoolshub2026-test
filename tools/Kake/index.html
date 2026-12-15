@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>賭 (Kake)</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=Cinzel:wght@700&display=swap');
+
+        :root {
+            /* --- NEW: Casino Color Palette --- */
+            --bg-color: #1a1a1a; /* Dark background */
+            --table-green: #0a3d24; /* Poker table green */
+            --gold-text: #ffd700; /* Gold for text and borders */
+            --white-text: #ecf0f1; /* Off-white for readability */
+            --red-accent: #c0392b; /* Casino red */
+            --chip-gray: #6b7280; /* Gray for reset chip */
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--white-text);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 1200px;
+            background-color: var(--table-green);
+            border: 5px solid var(--gold-text);
+            border-radius: 20px;
+            padding: 25px 35px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), inset 0 0 15px rgba(0,0,0,0.5);
+            text-align: center;
+        }
+
+        h1 {
+            /* NEW: Elegant casino font */
+            font-family: 'Cinzel', serif;
+            color: var(--gold-text);
+            font-size: 3.5rem;
+            margin-top: 0;
+            margin-bottom: 25px;
+            text-shadow: 2px 2px 5px rgba(0,0,0,0.7);
+        }
+
+        .main-content {
+            display: flex;
+            gap: 30px;
+            text-align: left;
+            align-items: stretch; 
+        }
+
+        .rules-column {
+            flex: 4;
+            display: flex;
+        }
+
+        .game-column {
+            flex: 6;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .rules {
+            background-color: rgba(0,0,0,0.2);
+            border: 2px solid var(--gold-text);
+            border-radius: 10px;
+            padding: 20px;
+            width: 100%;
+        }
+        .rules h2 {
+            margin-top: 0;
+            color: var(--gold-text);
+            border-bottom: 2px solid;
+            padding-bottom: 8px;
+            font-family: 'Cinzel', serif;
+        }
+        .rules ol {
+            padding-left: 25px;
+            line-height: 1.8;
+            font-size: 1rem;
+        }
+        .rules strong, .rules .disaster {
+            color: var(--red-accent);
+            font-weight: bold;
+        }
+
+        .game-display {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            padding: 20px;
+            background-color: rgba(0,0,0,0.2);
+            border-radius: 20px;
+            width: 100%;
+            flex-grow: 1; 
+        }
+
+        .score-container {
+            margin-bottom: 20px;
+        }
+        .score-container p {
+            font-family: 'Cinzel', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 0 0 10px 0;
+            color: var(--white-text);
+        }
+        #round-score {
+            font-family: 'Cinzel', serif;
+            font-size: 8rem;
+            color: var(--gold-text);
+            line-height: 1;
+            text-shadow: 3px 3px 8px rgba(0,0,0,0.5);
+        }
+
+        #die-display {
+            font-size: 6rem;
+            text-shadow: 2px 2px 5px rgba(0,0,0,0.5);
+        }
+
+        #game-status {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--white-text);
+            min-height: 30px;
+            margin-top: 20px;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        /* --- NEW: Casino Chip Buttons --- */
+        .controls button {
+            width: 120px;
+            height: 120px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            font-family: 'Noto Sans TC', sans-serif;
+            border: 8px solid white;
+            border-radius: 50%; /* Make it a circle */
+            cursor: pointer;
+            transition: all 0.2s;
+            color: white;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.5), inset 0 0 10px rgba(0,0,0,0.3);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.7);
+        }
+        #roll-btn { background-color: #2a9d8f; } /* Teal */
+        #hold-btn { background-color: var(--red-accent); }
+        #reset-btn { background-color: var(--chip-gray); }
+        .controls button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 18px rgba(0,0,0,0.6), inset 0 0 10px rgba(0,0,0,0.3);
+        }
+        .controls button:disabled {
+            background-color: #333;
+            color: #777;
+            border-color: #555;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+        }
+
+        @media (max-width: 900px) {
+            .main-content { flex-direction: column; }
+            h1 { font-size: 2.5rem; }
+            #round-score { font-size: 6rem; }
+            .controls button { width: 100px; height: 100px; font-size: 1.1rem; border-width: 6px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <h1>🎲 賭 (Kake)</h1>
+        
+        <div class="main-content">
+            <div class="rules-column">
+                <div class="rules">
+                    <h2>遊戲規則</h2>
+                    <ol>
+                        <li><strong>目標：</strong>成為第一位總分累積到 100 分的玩家。</li>
+                        <li><strong>流程：</strong>老師點擊綠色籌碼 <strong>[擲骰子]</strong>，累加「本回合分數」。</li>
+                        <li><strong>決策：</strong>每擲一次後，玩家要決定「繼續」或「收下」。
+                            <ul>
+                                <li><strong>繼續 (Roll)：</strong>留在場上，挑戰更高分數，但承擔風險。</li>
+                                <li><strong>收下 (Hold)：</strong>將「本回合分數」加入總分，結束此回合。</li>
+                            </ul>
+                        </li>
+                        <li><span class="disaster">爆了！ (Bust)：</span>如果不幸擲出 <strong>1</strong>，本回合分數立刻**歸零**！所有還在場上的玩家都不能得分。</li>
+                        <li><strong>結束回合：</strong>老師點擊紅色籌碼 <strong>[收下分數]</strong>，代表回合結束。選擇「收下」的玩家登記分數，然後準備下一回合。</li>
+                    </ol>
+                </div>
+            </div>
+            
+            <div class="game-column">
+                <div class="game-display">
+                    <div class="score-container">
+                        <p>本回合分數</p>
+                        <div id="round-score">0</div>
+                    </div>
+                    <div id="die-display">🎲</div>
+                    <p id="game-status">點擊綠色籌碼開始！</p>
+                </div>
+        
+                <div class="controls">
+                    <button id="roll-btn">擲骰子</button>
+                    <button id="hold-btn">收下分數</button>
+                    <button id="reset-btn">新牌局</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DOM Elements ---
+        const roundScoreEl = document.getElementById('round-score');
+        const dieDisplayEl = document.getElementById('die-display');
+        const gameStatusEl = document.getElementById('game-status');
+        const rollBtn = document.getElementById('roll-btn');
+        const holdBtn = document.getElementById('hold-btn');
+        const resetBtn = document.getElementById('reset-btn');
+
+        // --- Game State ---
+        let roundScore = 0;
+        const diceUnicode = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+
+        function newGame() {
+            roundScore = 0;
+            updateUI();
+            gameStatusEl.textContent = '點擊綠色籌碼開始！';
+            rollBtn.disabled = false;
+            holdBtn.disabled = false;
+            holdBtn.textContent = "收下分數";
+        }
+
+        function updateUI() {
+            roundScoreEl.textContent = roundScore;
+        }
+
+        function handleRoll() {
+            rollBtn.disabled = true;
+            holdBtn.disabled = true;
+            gameStatusEl.textContent = '滾動中...';
+
+            const animationDuration = 1000;
+            const animationInterval = 80;
+
+            const animation = setInterval(() => {
+                const randomFace = diceUnicode[Math.floor(Math.random() * 6)];
+                dieDisplayEl.textContent = randomFace;
+            }, animationInterval);
+
+            setTimeout(() => {
+                clearInterval(animation);
+
+                const dieValue = Math.floor(Math.random() * 6) + 1;
+                dieDisplayEl.textContent = diceUnicode[dieValue - 1];
+
+                if (dieValue === 1) {
+                    roundScore = 0;
+                    updateUI();
+                    gameStatusEl.textContent = '💥 爆了！本回合分數歸零！';
+                    holdBtn.textContent = "下一回合";
+                    holdBtn.disabled = false;
+                } else {
+                    roundScore += dieValue;
+                    updateUI();
+                    gameStatusEl.textContent = `擲出了 ${dieValue}！`;
+                    holdBtn.textContent = "收下分數";
+                    rollBtn.disabled = false;
+                    holdBtn.disabled = false;
+                }
+            }, animationDuration);
+        }
+        
+        function handleHold() {
+            if (rollBtn.disabled) {
+                 gameStatusEl.textContent = '準備開始新回合！';
+            } else {
+                 gameStatusEl.textContent = `回合結束！得分為 ${roundScore} 分。`;
+            }
+            setTimeout(newGame, 1500);
+        }
+
+        // --- Event Listeners ---
+        rollBtn.addEventListener('click', handleRoll);
+        holdBtn.addEventListener('click', handleHold);
+        resetBtn.addEventListener('click', newGame);
+
+        // --- Initial Load ---
+        newGame();
+    </script>
+</body>
+</html>

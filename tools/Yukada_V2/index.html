@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yukata</title>
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body);"></script>
+</head>
+<body>
+    <header>
+        <h1>分組答題遊戲_Yukata</h1>
+    </header>
+    <main>
+        <div id="game-settings" class="settings-section">
+            <h2>遊戲設定</h2>
+            <div class="setting-item">
+                <label for="num-players">玩家數量:</label>
+                <input type="number" id="num-players" min="2" value="2">
+            </div>
+            <div class="setting-item">
+                <label for="num-questions">題目數量:</label>
+                <input type="number" id="num-questions" min="5" max="30" value="10">
+            </div>
+            <div class="setting-item-checkbox">
+                <input type="checkbox" id="enable-steal-answer" checked>
+                <label for="enable-steal-answer">開啟搶答機制</label>
+            </div>
+            <div class="setting-item">
+                <label for="countdown-time">每題秒數:</label>
+                <input type="number" id="countdown-time" min="5" value="30">
+            </div>
+            <div class="button-group">
+                <button id="start-game-button">開始遊戲</button>
+            </div>
+            <div id="quiz-management-section" class="settings-section">
+                <h3>題庫管理</h3>
+                <div class="setting-item">
+                    <label for="quiz-select">選擇題庫:</label>
+                    <select id="quiz-select"></select>
+                </div>
+                <div class="button-group">
+                    <button id="add-quiz-button">新增題庫</button>
+                    <button id="delete-quiz-button">刪除題庫</button>
+                    <button id="import-quiz-button">匯入題庫</button>
+                    <button id="export-quiz-button">匯出題庫</button>
+                </div>
+                <h4>當前題庫題目列表</h4>
+                <ul id="quiz-question-list" class="quiz-list-container"></ul>
+                <div class="button-group">
+                    <button id="show-add-question-section-button" class="add-question-button">新增題目</button>
+                </div>
+            </div>
+        </div>
+        <div id="edit-quiz-modal" class="modal">
+            <div id="add-question-to-quiz-section" class="modal-content">
+                <button class="close-button" id="close-edit-modal" aria-label="關閉編輯視窗">&times;</button>
+                <h3>新增/編輯題目</h3>
+                <div class="setting-item">
+                    <label for="question-type-select">題目類型:</label>
+                    <select id="question-type-select">
+                        <option value="normal_question">標準題目</option>
+                        <option value="shape_question">圖形題</option>
+                        <option value="composite_shape">複合圖形題</option>
+                        <option value="multiple_choice">選擇題</option>
+                        <option value="event_card">事件卡</option>
+                    </select>
+                </div>
+                <div id="normal-question-inputs" style="display: none;">
+                    <div class="setting-item"><label for="question-input">題目:</label><textarea id="question-input" rows="3" placeholder="輸入題目內容"></textarea></div>
+                    <div class="setting-item"><label for="answer-input">答案:</label><input type="text" id="answer-input" placeholder="輸入答案"></div>
+                    <div class="setting-item"><label for="image-url-input">圖片網址 (選填):</label><input type="text" id="image-url-input" placeholder="貼上圖片的網址"></div>
+                </div>
+                <div id="shape-question-inputs" style="display: none;">
+                    <div class="setting-item"><label for="shape-question-input">題目:</label><textarea id="shape-question-input" rows="3" placeholder="輸入題目內容"></textarea></div>
+                    <div class="setting-item"><label for="shape-answer-input">答案:</label><input type="text" id="shape-answer-input" placeholder="輸入答案"></div>
+                    <fieldset class="drawer-fieldset">
+                        <legend>圖形繪製器</legend>
+                        <div class="setting-item">
+                            <label for="shape-type-select">圖形類型:</label>
+                            <select id="shape-type-select">
+                                <option value="rectangle">矩形</option>
+                                <option value="number_line">數線</option>
+                            </select>
+                        </div>
+                        <div id="rectangle-controls" class="drawer-controls">
+                            <label for="drawer-width-shape" class="visually-hidden">寬度</label>
+                            <input type="number" id="drawer-width-shape" placeholder="寬度">
+                            <label for="drawer-height-shape" class="visually-hidden">高度</label>
+                            <input type="number" id="drawer-height-shape" placeholder="高度">
+                            <label for="drawer-unit-shape" class="visually-hidden">單位</label>
+                            <input type="text" id="drawer-unit-shape" placeholder="單位(例:cm)">
+                        </div>
+                        <div id="number-line-controls" class="drawer-controls" style="display: none;">
+                             <label for="nl-start" class="visually-hidden">數線起點</label>
+                             <input type="number" id="nl-start" placeholder="數線起點">
+                             <label for="nl-end" class="visually-hidden">數線終點</label>
+                             <input type="number" id="nl-end" placeholder="數線終點">
+                             <label for="nl-ticks" class="visually-hidden">標示點(用,分隔)</label>
+                             <input type="text" id="nl-ticks" placeholder="標示點(用,分隔)">
+                             <label for="nl-question-mark" class="visually-hidden">問題點(例:A)</label>
+                             <input type="text" id="nl-question-mark" placeholder="問題點(例:A)">
+                        </div>
+                        <button type="button" id="draw-button-shape">繪製/更新圖形</button>
+                        <canvas id="drawing-canvas-shape" width="400" height="200"></canvas>
+                    </fieldset>
+                    <div class="setting-item"><label for="shape-image-url-input">圖片網址 / Data URL:</label><input type="text" id="shape-image-url-input" placeholder="手動貼上網址或由繪製器生成"></div>
+                </div>
+                <div id="composite-shape-inputs" style="display: none;">
+                    <div class="setting-item"><label for="composite-question-input">題目:</label><textarea id="composite-question-input" rows="3" placeholder="例如：請問下圖面積為何？"></textarea></div>
+                    <div class="setting-item"><label for="composite-answer-input">答案:</label><input type="text" id="composite-answer-input" placeholder="輸入答案"></div>
+                    <div class="setting-item">
+                        <p class="setting-label">每格代表的單位與長度:</p>
+                        <div class="drawer-controls">
+                            <label for="composite-unit-length" class="visually-hidden">單位長度</label>
+                            <input type="number" id="composite-unit-length" value="1" min="1">
+                            <label for="composite-unit-name" class="visually-hidden">單位名稱</label>
+                            <input type="text" id="composite-unit-name" value="cm">
+                        </div>
+                    </div>
+                    <fieldset class="drawer-fieldset">
+                        <legend>複合圖形編輯器</legend>
+                        <canvas id="composite-shape-canvas" width="300" height="300"></canvas>
+                        <div id="composite-editor-feedback" class="editor-feedback"></div>
+                        <div class="button-group">
+                            <button type="button" id="clear-composite-button">清除選取</button>
+                        </div>
+                    </fieldset>
+                    <input type="hidden" id="composite-image-url-input">
+                </div>
+                <div id="multiple-choice-inputs" style="display: none;">
+                    <div class="setting-item"><label for="mc-question-input">選擇題題目:</label><textarea id="mc-question-input" rows="3" placeholder="輸入選擇題題目內容"></textarea></div>
+                    <div class="setting-item"><label for="option1-input">選項 A:</label><input type="text" id="option1-input" placeholder="選項 A"></div>
+                    <div class="setting-item"><label for="option2-input">選項 B:</label><input type="text" id="option2-input" placeholder="選項 B"></div>
+                    <div class="setting-item"><label for="option3-input">選項 C:</label><input type="text" id="option3-input" placeholder="選項 C"></div>
+                    <div class="setting-item"><label for="option4-input">選項 D:</label><input type="text" id="option4-input" placeholder="選項 D"></div>
+                    <div class="setting-item"><label for="correct-option-select">正確答案:</label><select id="correct-option-select"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select></div>
+                </div>
+                <div id="event-card-inputs" style="display: none;">
+                    <div class="setting-item">
+                        <label for="event-type-select">事件類型:</label>
+                        <select id="event-type-select">
+                            <option value="fixed_points">固定增減點數</option><option value="double_score">分數加倍</option><option value="swap_score">分數交換</option><option value="random_score">隨機增減點數</option><option value="equalize_scores">平分全場分數</option>
+                        </select>
+                    </div>
+                    <div class="setting-item" id="event-description-container"><label for="event-description-input">事件描述:</label><textarea id="event-description-input" rows="3" placeholder="輸入事件描述"></textarea></div>
+                    <div class="setting-item" id="event-points-container"><label for="event-points-input">事件點數:</label><input type="number" id="event-points-input" value="0" placeholder="正數獎勵，負數懲罰"></div>
+                </div>
+                <div class="setting-item" id="points-input-container"><label for="points-input">分數:</label><input type="number" id="points-input" min="5" value="10"></div>
+                <div class="button-group"><button id="save-question-button">儲存題目</button><button id="cancel-add-question-button">取消</button></div>
+            </div>
+        </div>
+
+        <div id="game-container" style="display: none;">
+            <div id="score-board">
+                <p id="current-player-display"></p>
+                <div id="player-scores"></div>
+            </div>
+            <div id="game-board"></div>
+            <div id="question-modal" class="modal">
+                <div class="modal-content">
+                    <button class="close-button" aria-label="關閉問題視窗">&times;</button>
+                    <div id="question-text"></div>
+                    <div id="multiple-choice-options" style="display: none;"></div>
+                    <button id="show-answer-button">顯示答案</button>
+                    <p id="correct-answer-display" style="display: none;"></p>
+                    <div class="judgment-buttons" style="display: none;">
+                        <button id="mark-correct-button" class="judgment-button correct-button">正確</button>
+                        <button id="mark-incorrect-button" class="judgment-button incorrect-button">錯誤</button>
+                    </div>
+                    <div id="timer-display"></div>
+                    <div id="steal-options-container" class="button-group" style="display: none;"></div>
+                    <div id="feedback" style="margin-top: 15px;"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy;2025 分組答題遊戲</p>
+    </footer>
+
+    <div id="final-score-modal" class="modal">
+        <div class="modal-content">
+             <button class="close-button" id="close-final-score-modal" aria-label="關閉最終得分視窗">&times;</button>
+             <h2>遊戲結束！最終得分</h2>
+             <div id="final-scores-display"></div>
+             <button id="restart-game-button">重新開始</button>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
